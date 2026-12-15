@@ -355,6 +355,15 @@ body:not(.offline) #connectBox, body:not(.offline) #offFoot { display: none; }
 body.offline .hacts, body.offline #keepLine { display: none !important; }
 .connectbox { max-width: 820px; margin: 0 auto; padding: 18px 22px 16px; border-radius: 22px; text-align: left; background: var(--glass); border: 1px solid var(--line2);
   box-shadow: 0 18px 50px rgba(0, 0, 0, .25); }
+/* 📲 앱으로 설치 띠 (인터넷 주소로 연 아이 화면) */
+.installbar { max-width: 820px; margin: 14px auto 0; display: flex; align-items: center; gap: 14px; padding: 14px 16px 14px 20px; border-radius: 20px; text-align: left;
+  background: linear-gradient(120deg, rgba(255, 210, 63, .16), rgba(255, 140, 66, .12)); border: 1px solid rgba(255, 210, 63, .45); }
+.installbar .ibig { flex: none; font-size: var(--fs-xl); }
+.installbar .itxt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; line-height: 1.45; }
+.installbar .itxt > span { color: #d3d8f0; font-size: var(--fs-sm); }
+.installbar .ilater { flex: none; background: none; border: 0; color: var(--dim); font-size: 18px; padding: 6px 8px; cursor: pointer; border-radius: 10px; }
+.installbar .ilater:hover { background: var(--glass2); color: var(--text); }
+@media (max-width: 760px) { .installbar { flex-wrap: wrap; padding: 14px; } .installbar .itxt { flex: 1 1 calc(100% - 90px); } .installbar #installGo { flex: 1 1 auto; justify-content: center; } }
 .connectbox .cstate { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: var(--fs-md); line-height: 1.5; }
 .connectbox .cplug { flex: none; font-size: var(--fs-xl); }
 .connectbox.busy .cplug { animation: wave 1.2s ease-in-out infinite; }
@@ -714,7 +723,7 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<script>window.GB_APP = true; if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
+<script>window.GB_APP = true; if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {})); addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.GB_INSTALL = e; dispatchEvent(new Event('gb-install')); });</script>
 </head>
 <body>
 <!-- 버튼 아이콘 모음: <svg class="ic"><use href="#i-이름"/></svg> (선 굵기·끝 모양은 style.css 의 .ic)
@@ -775,6 +784,7 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
         <button id="tResume" class="btn btn-xl btn-fix hidden"></button>
       </div>
       <div id="connectBox" class="connectbox"></div><!-- 멀리 있는 아이: 아빠 공방에 안 붙어 있을 때 -->
+      <div id="installBar" class="installbar hidden" aria-live="polite"></div><!-- 인터넷 주소로 연 아이 화면: 앱으로 설치 -->
     </div>
     <div class="shelfhead"><h2 id="shelfTitle">🎮 우리 집 게임</h2><span id="gcount" class="count"></span></div>
     <div id="gameGrid" class="ggrid"></div>
@@ -3143,6 +3153,49 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
     if (closable && $('closeM')) $('closeM').onclick = hideModal;
   }
   function hideModal() { $('modal').classList.add('hidden'); }
+
+  // ── 📲 앱으로 설치 (인터넷 주소로 연 아이 화면만) ──
+  // 크롬 · 엣지가 "이 페이지는 앱으로 설치할 수 있어요"(beforeinstallprompt)라고 알려 주면 처음 화면에 설치 띠를 보여 준다.
+  // 휴대폰은 홈 화면 아이콘, 컴퓨터는 바탕화면 · 시작 메뉴 아이콘 + 주소창 없는 창. 이미 앱으로 열었으면 안 보인다.
+  const standalone = () => ['standalone', 'fullscreen', 'minimal-ui'].some((m) => matchMedia(`(display-mode: ${m})`).matches) || navigator.standalone === true;
+  const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  let installed = false;
+  function drawInstall() {
+    const bar = $('installBar');
+    if (!bar) return;
+    if (installed) {
+      bar.innerHTML = `<span class="ibig">✅</span><span class="itxt"><b>설치했어요!</b><span>이제 ${TOUCH ? '홈 화면' : '바탕화면 · 시작 메뉴'}의 <b>🎮 게임 공방</b> 아이콘으로 열면 돼요.</span></span>`;
+      bar.classList.remove('hidden');
+      return;
+    }
+    const later = Number(localStorage.getItem('gongbang.installLater') || 0) > Date.now();
+    const can = APP && !standalone() && !later && !!(window.GB_INSTALL || IOS);
+    bar.classList.toggle('hidden', !can);
+    if (!can) return;
+    bar.innerHTML = `<span class="ibig">${TOUCH ? '📲' : '🖥️'}</span>
+      <span class="itxt"><b>공방을 앱으로 설치해요</b><span>${TOUCH ? '홈 화면에 🎮 아이콘이 생겨요. 한 번 누르면 화면 가득 열려요.' : '바탕화면 · 시작 메뉴에 🎮 아이콘이 생겨요. 주소창 없는 창으로 바로 열려요.'}</span></span>
+      <button class="btn btn-lg btn-make" id="installGo">${ic('download')}앱 설치</button>
+      <button class="ilater" id="installLater" title="일주일 동안 안 보기" aria-label="일주일 동안 안 보기">✕</button>`;
+    $('installGo').onclick = installNow;
+    $('installLater').onclick = () => { localStorage.setItem('gongbang.installLater', String(Date.now() + 7 * 864e5)); drawInstall(); };
+  }
+  async function installNow() {
+    const ev = window.GB_INSTALL;
+    if (!ev) { // 아이폰 · 아이패드 사파리는 버튼으로 설치를 못 열어서 방법만 알려 준다
+      showModal(`<h3>📲 아이폰 · 아이패드에 설치하기</h3><p class="hint">사파리 아래쪽의 <b>공유 버튼</b>(네모에서 위로 나가는 화살표)을 누르고, <b>홈 화면에 추가</b>를 눌러요.</p><div class="btns"><button class="btn btn-make" id="closeM">알겠어요</button></div>`, true);
+      return;
+    }
+    window.GB_INSTALL = null; // 설치 창은 한 번만 열 수 있다 (취소하면 브라우저가 나중에 다시 알려 준다)
+    try {
+      await ev.prompt();
+      const r = await ev.userChoice;
+      if (r && r.outcome === 'accepted') installed = true;
+    } catch (e) { /* 창을 못 열었으면 띠만 다시 그린다 */ }
+    drawInstall();
+  }
+  addEventListener('gb-install', drawInstall);
+  addEventListener('appinstalled', () => { installed = true; window.GB_INSTALL = null; drawInstall(); });
+  drawInstall();
 
   // ── 시작: 처음 화면부터 (마지막에 만들던 게임은 처음 화면의 "이어서 만들기"로 바로 갈 수 있다) ──
   function start() {
