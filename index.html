@@ -1,0 +1,3185 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<meta name="theme-color" content="#121739">
+<title>게임 공방</title>
+<!-- 제목용 둥근 글꼴 (인터넷이 없으면 맑은 고딕으로 보임) -->
+<!-- 공방 글꼴: 본문 Pretendard (읽기 쉬운 화면 글꼴), 제목·큰 버튼 Jua (둥글고 귀여운 글꼴). 게임마다 쓰는 글꼴은 게임이 따로 정한다 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<style>
+/* ───────── 우리 집 게임 공방: 밤하늘 게임 공방 ─────────
+   색 정하기
+   · 바탕: 깊은 남색 밤하늘 + 천천히 움직이는 오로라 + 반짝이는 별
+   · 할 일마다 색이 하나:  ▶ 놀기 = 초록   ✨ 만들기 = 노랑·주황   🛠️ 고치기 = 보라
+   · 그 밖의 버튼은 반투명 유리 + 흰 글자 (글자 대비 4.5:1 이상) */
+:root {
+  --bg0: #0a0d24;
+  --bg1: #121739;
+  --glass: rgba(22, 27, 62, .86);
+  --glass2: rgba(255, 255, 255, .08);
+  --glass3: rgba(255, 255, 255, .14);
+  --line: rgba(170, 182, 255, .18);
+  --line2: rgba(190, 200, 255, .34);
+  --text: #f3f5ff;
+  --dim: #b7bee0;
+  --yellow: #ffd23f;
+  --mint: #3ee6a8;
+  --blue: #6aa8ff;
+  --coral: #ff6b81;
+  --violet: #a68bff;
+  --g-play: linear-gradient(135deg, #52f2b5 0%, #17b986 100%);
+  --g-make: linear-gradient(135deg, #ffdc52 0%, #ff9b3d 100%);
+  --g-fix: linear-gradient(135deg, #6b4fe8 0%, #4536c0 100%);
+  --g-kid: linear-gradient(135deg, #7cb6ff 0%, #5a8cff 100%);
+  --g-del: linear-gradient(135deg, #c9303c 0%, #9c1b27 100%);
+  --fun: "Jua", "Pretendard Variable", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; /* 제목 · 큰 버튼 */
+  --body: "Pretendard Variable", Pretendard, "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif; /* 나머지 모든 글 */
+  --mono: Consolas, "D2Coding", monospace;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  /* 글자 크기는 이 단계에서만 고른다 (숫자를 바로 쓰지 않기) */
+  --fs-xs: 12px; --fs-sm: 13px; --fs-md: 14px; --fs-base: 16px; --fs-lg: 18px; --fs-xl: 20px;
+  --fs-2xl: 23px; --fs-3xl: 26px; --fs-4xl: 34px; --fs-5xl: 42px; --fs-6xl: 52px;
+  /* 버튼 높이 · 둥글기 */
+  --h-sm: 34px; --h-md: 42px; --h-lg: 50px; --h-xl: 60px;
+  --r-sm: 10px; --r-md: 12px; --r-lg: 14px; --r-xl: 18px;
+  --hh: 64px; /* 맨 위 줄 높이 (휴대폰은 56) */
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  color: var(--text); font-family: var(--body); font-size: var(--fs-base); letter-spacing: -.01em;
+  display: flex; flex-direction: column; overflow: hidden;
+  background:
+    radial-gradient(1100px 650px at 8% -12%, #2b2273 0%, transparent 62%),
+    radial-gradient(900px 620px at 108% 8%, #0e4a6e 0%, transparent 58%),
+    radial-gradient(800px 500px at 50% 120%, #3a1a5e 0%, transparent 60%),
+    linear-gradient(180deg, var(--bg1), var(--bg0));
+}
+button { font: inherit; color: inherit; border: 0; cursor: pointer; border-radius: 12px; }
+button:disabled { opacity: .45; cursor: default; }
+button:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+.hidden { display: none !important; }
+.spacer { flex: 1; }
+
+/* ── 배경: 오로라 + 별 ── */
+.aurora { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.aurora i { position: absolute; width: 55vmax; height: 55vmax; border-radius: 50%; filter: blur(90px); opacity: .32; mix-blend-mode: screen; will-change: transform; }
+.aurora i:nth-child(1) { background: #6c4dff; left: -14vmax; top: -18vmax; animation: drift1 26s ease-in-out infinite alternate; }
+.aurora i:nth-child(2) { background: #12c7b3; right: -18vmax; top: 8vmax; opacity: .22; animation: drift2 32s ease-in-out infinite alternate; }
+.aurora i:nth-child(3) { background: #ff4fa3; left: 26vmax; bottom: -30vmax; opacity: .18; animation: drift3 38s ease-in-out infinite alternate; }
+@keyframes drift1 { to { transform: translate(18vmax, 12vmax) scale(1.15); } }
+@keyframes drift2 { to { transform: translate(-16vmax, 10vmax) scale(.9); } }
+@keyframes drift3 { to { transform: translate(-12vmax, -14vmax) scale(1.2); } }
+.bgfx { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+body[data-view=make] .aurora i { animation-play-state: paused; }
+body[data-view=play] .aurora, body[data-view=play] .bgfx { display: none; }
+
+/* ── 맨 위 줄 ── */
+header {
+  height: var(--hh); flex: none; display: flex; align-items: center; gap: 10px; padding: 0 18px;
+  background: rgba(9, 12, 32, .62); border-bottom: 1px solid var(--line); position: relative; z-index: 6;
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+}
+.brand { display: flex; align-items: center; gap: 10px; cursor: pointer; white-space: nowrap; }
+.brand .logo { width: 40px; height: 40px; display: grid; place-items: center; font-size: 22px; border-radius: 12px; background: var(--g-make);
+  box-shadow: 0 4px 16px rgba(255, 170, 60, .35); animation: bob 3.2s ease-in-out infinite; }
+.brand .bname { font-family: var(--fun); font-size: var(--fs-2xl); letter-spacing: -.2px; }
+@keyframes bob { 50% { transform: translateY(-3px) rotate(-6deg); } }
+.ptitle { font-family: var(--fun); font-size: var(--fs-2xl); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; margin-left: 4px; }
+body[data-view=home] #homeBtn, body:not([data-view=home]) #brand { display: none; }
+body.remote .dadonly { display: none; }
+.sep { width: 1px; height: 30px; background: var(--line2); margin: 0 2px; }
+.status { display: flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 999px; background: var(--glass2); border: 1px solid var(--line); color: #d3d8f0; font-size: var(--fs-sm); white-space: nowrap; }
+.status .dot { width: 10px; height: 10px; border-radius: 50%; background: #7a82a8; }
+.status.working { color: var(--text); background: rgba(255, 210, 63, .14); border-color: rgba(255, 210, 63, .4); }
+.status.working .dot { background: var(--yellow); box-shadow: 0 0 10px var(--yellow); animation: pulse 1s infinite; }
+.status.stopping .dot { background: var(--coral); }
+.status.fake::after { content: "연습 모드"; margin-left: 6px; padding: 2px 8px; border-radius: 999px; background: var(--violet); color: #1b1530; font-size: var(--fs-xs); font-weight: 700; }
+@keyframes pulse { 50% { opacity: .35; transform: scale(.8); } }
+.meter { display: flex; flex-direction: column; gap: 5px; font-size: var(--fs-sm); color: #d3d8f0; min-width: 140px; }
+.meter .bar { height: 7px; border-radius: 4px; background: var(--glass3); overflow: hidden; }
+.meter .bar div { height: 100%; width: 0; background: var(--g-play); transition: width .4s; }
+.meter.warn .bar div { background: var(--g-make); }
+.meter.over .bar div { background: var(--coral); }
+
+/* ── 버튼: 모든 버튼은 .btn 하나에서 ──
+   색 (할 일마다 하나)      .btn 짙은 남색(보통) · .btn-play 초록(하기) · .btn-make 노랑(만들기·내려받기)
+                            .btn-fix 보라(이어서 만들기) · .btn-danger 빨강(지우기) · .btn-ghost 바탕 없음(덜 중요)
+   크기 (한 줄에는 같은 크기) .btn-sm 34 · (보통) 42 · .btn-lg 50 · .btn-xl 60 · 아이콘만 .btn-icon
+   아이콘                   <svg class="ic"><use href="#i-play"/></svg>  (index.html 맨 위 그림 모음, app.js 의 ic('play'))
+   글자는 모두 주아체, 아래쪽 두께(--edge)가 있어서 누르면 쑥 들어간다. */
+.btn {
+  --bg: #2b3274; --bg-hi: #353d87; --ink: var(--text); --edge: #161a46; --edge-h: 4px;
+  --h: var(--h-md); --px: 16px; --fs: var(--fs-base); --r: var(--r-md);
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: .4em; flex: none;
+  height: var(--h); padding: 0 var(--px); border: 0; border-radius: var(--r); background: var(--bg); color: var(--ink);
+  font-family: var(--fun); font-weight: 400; font-size: var(--fs); line-height: 1; white-space: nowrap; text-decoration: none; cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 var(--edge-h) 0 var(--edge), 0 calc(var(--edge-h) + 4px) 12px rgba(0, 0, 0, .3);
+  transition: transform .12s var(--ease), box-shadow .12s var(--ease), background-color .15s, color .15s;
+}
+.btn:hover:not(:disabled) { background: var(--bg-hi); transform: translateY(-1px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 calc(var(--edge-h) + 1px) 0 var(--edge), 0 calc(var(--edge-h) + 7px) 16px rgba(0, 0, 0, .34); }
+.btn:active:not(:disabled) { transform: translateY(calc(var(--edge-h) - 1px)); transition-duration: .04s;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 1px 0 var(--edge), 0 2px 5px rgba(0, 0, 0, .3); }
+.btn:disabled { opacity: .45; cursor: default; }
+.btn:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
+.btn > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.ic { width: 1.15em; height: 1.15em; flex: none; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.btn-play { --bg: #2bd598; --bg-hi: #44e3a9; --ink: #04301f; --edge: #138a61; }
+.btn-make { --bg: #ffc83d; --bg-hi: #ffd462; --ink: #3a2200; --edge: #cc8411; }
+.btn-fix { --bg: #7259f2; --bg-hi: #8069f8; --ink: #fff; --edge: #4330b0; }
+.btn-danger { --bg: #d63a43; --bg-hi: #e24c55; --ink: #fff; --edge: #8c1c24; }
+.btn-ghost, .btn-ghost:hover:not(:disabled), .btn-ghost:active:not(:disabled) { --edge-h: 0px; box-shadow: none; }
+.btn-ghost { --bg: transparent; --bg-hi: rgba(255, 255, 255, .09); --ink: var(--dim); }
+.btn-ghost:hover:not(:disabled) { color: var(--text); transform: none; }
+.btn-ghost:active:not(:disabled) { transform: scale(.97); }
+.btn-ghost.btn-warn { --ink: #ffb3ba; --bg-hi: rgba(255, 90, 104, .16); }
+.btn-ghost.btn-warn:hover:not(:disabled) { color: #ffd3d7; }
+.btn-sm { --h: var(--h-sm); --px: 12px; --fs: var(--fs-md); --r: var(--r-sm); --edge-h: 3px; }
+.btn-lg { --h: var(--h-lg); --px: 22px; --fs: var(--fs-lg); --r: var(--r-lg); }
+.btn-xl { --h: var(--h-xl); --px: 30px; --fs: var(--fs-2xl); --r: var(--r-xl); --edge-h: 5px; max-width: 100%; }
+.btn-icon { width: var(--h); padding: 0; }
+.btn-icon .ic { width: 1.3em; height: 1.3em; }
+.btn.on { --bg: #124a40; --bg-hi: #17594c; --ink: var(--mint); --edge: #0a2b25; } /* 켜져 있음 (🌐 아이 접속 열림) */
+/* 글자처럼 보이는 작은 버튼 (카드의 '소개 보기') */
+.btn-link { display: inline-flex; align-items: center; gap: .3em; padding: 2px 4px; background: none; border-radius: 6px; color: #d3d8f0; font-size: var(--fs-xs); font-weight: 700; }
+.btn-link:hover { color: var(--yellow); }
+
+/* ── 만들기 화면 (세 칸) ── */
+main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(300px, 25%) 12px minmax(0, 1fr) 12px minmax(280px, 23%); gap: 0; padding: 12px; position: relative; z-index: 1; }
+body:not([data-view=make]) main { visibility: hidden; }
+body[data-view=make] main { animation: fadeIn .35s ease both; }
+.col { min-height: 0; display: flex; flex-direction: column; background: var(--glass); border: 1px solid var(--line); border-radius: 20px; overflow: hidden;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, .28); }
+h2 { font-size: var(--fs-base); margin: 0; padding: 12px 14px 10px; color: #e3e7fa; font-weight: 700; white-space: nowrap; display: flex; align-items: center; gap: 8px; }
+.chip { width: 28px; height: 28px; display: inline-grid; place-items: center; border-radius: 9px; font-size: 15px; }
+.chip.c1 { background: rgba(106, 168, 255, .22); }
+.chip.c2 { background: rgba(62, 230, 168, .2); }
+.chip.c3 { background: rgba(166, 139, 255, .24); }
+.colhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-right: 12px; }
+
+/* 세 칸 접기 · 펼치기 · 크기 조절 */
+.hright { display: flex; align-items: center; gap: 6px; flex: none; }
+.colhead h2 { min-width: 0; flex: 0 1 auto; }
+.colhead .htxt { overflow: hidden; text-overflow: ellipsis; } /* 칸이 좁으면 제목이 줄고 버튼은 남는다 */
+.fold { flex: none; width: 30px; height: 30px; display: grid; place-items: center; padding: 0; border-radius: 10px; border: 1px solid var(--line); background: rgba(255, 255, 255, .06);
+  color: #d3d8f0; font-size: 18px; line-height: 1; cursor: pointer; transition: background .15s, color .15s; }
+.fold:hover { background: rgba(255, 255, 255, .16); color: #fff; }
+.strip { display: none; }
+.col.closed > :not(.strip) { display: none !important; }
+.col.closed .strip { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; padding: 12px 0; border: 0; background: none;
+  color: #e3e7fa; cursor: pointer; font: inherit; transition: background .15s; }
+.col.closed .strip:hover { background: rgba(255, 255, 255, .07); }
+.strip .vt { writing-mode: vertical-rl; font-size: var(--fs-md); font-weight: 700; letter-spacing: .12em; white-space: nowrap; }
+.strip .ping { display: none; width: 10px; height: 10px; border-radius: 50%; background: #ffd34d; box-shadow: 0 0 0 4px rgba(255, 211, 77, .22); }
+.strip.new .ping { display: block; animation: ping 1.6s ease-in-out infinite; }
+@keyframes ping { 50% { box-shadow: 0 0 0 8px rgba(255, 211, 77, 0); } }
+.split { position: relative; cursor: col-resize; touch-action: none; }
+.split::after { content: ''; position: absolute; left: 50%; top: 50%; width: 4px; height: 56px; transform: translate(-50%, -50%); border-radius: 4px;
+  background: rgba(255, 255, 255, .14); transition: background .15s, height .15s; }
+.split:hover::after, .split.drag::after { background: rgba(166, 139, 255, .85); height: 96px; }
+.split.off { cursor: default; pointer-events: none; }
+.split.off::after { display: none; }
+body.dragging { cursor: col-resize; user-select: none; }
+body.dragging iframe { pointer-events: none; }
+/* Claude가 게임을 직접 해 보는 중 */
+.stage.botting { border-color: #ff7a93; box-shadow: 0 0 0 3px rgba(255, 122, 147, .3); }
+.botLayer { position: absolute; inset: 0; z-index: 4; cursor: progress; }
+.botTop { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px;
+  background: rgba(9, 12, 32, .88); border: 1px solid rgba(255, 122, 147, .65); color: #fff; font-size: var(--fs-md); font-weight: 700; white-space: nowrap; pointer-events: none; }
+#botCount { color: #c9cfee; font-weight: 600; }
+.botDot { width: 10px; height: 10px; border-radius: 50%; background: #ff4d6d; animation: botblink 1s ease-in-out infinite; }
+@keyframes botblink { 50% { opacity: .25; } }
+.botSay { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); max-width: 88%; padding: 10px 18px; border-radius: 14px; pointer-events: none;
+  background: rgba(9, 12, 32, .88); color: #fff; font-size: var(--fs-lg); font-weight: 700; line-height: 1.35; text-align: center; }
+.botSay small { display: block; margin-top: 3px; color: #ffd34d; font-size: var(--fs-md); font-weight: 600; }
+.botSay:empty { display: none; }
+.botCursor { position: absolute; left: 50%; top: 50%; width: 36px; height: 36px; margin: -18px 0 0 -18px; border-radius: 50%; display: none; pointer-events: none;
+  border: 3px solid #ffd34d; background: rgba(255, 211, 77, .18); box-shadow: 0 0 14px rgba(255, 211, 77, .8); transition: left .3s var(--ease), top .3s var(--ease); }
+.botCursor.on { display: block; }
+.botCursor.tap { animation: bottap .5s ease-out; }
+@keyframes bottap { 0% { transform: scale(1); } 35% { transform: scale(.6); background: rgba(255, 211, 77, .7); } 100% { transform: scale(1.5); opacity: .35; } }
+.botLayer.flash::after { content: ''; position: absolute; inset: 0; background: #fff; pointer-events: none; animation: botflash .4s ease-out forwards; }
+@keyframes botflash { from { opacity: .55; } to { opacity: 0; } }
+
+/* 미리보기 칸이 좁아지면 윗줄에서 덜 중요한 것부터 숨긴다 (버튼이 잘리지 않게) */
+#playCol { container-type: inline-size; }
+.playbar { min-height: 50px; }
+@container (max-width: 560px) { .playbar h2 { display: none; } .playbar { padding-left: 12px; } }
+@container (max-width: 420px) { .playbar .toggle { display: none; } }
+.scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 14px 14px; }
+.scroll::-webkit-scrollbar { width: 10px; }
+.scroll::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .14); border-radius: 5px; border: 2px solid transparent; background-clip: padding-box; }
+
+/* 대화 */
+.msg { margin: 10px 0; display: flex; flex-direction: column; animation: msgIn .3s var(--ease) both; }
+.msg .bubble { padding: 10px 14px; border-radius: 16px; line-height: 1.55; max-width: 92%; white-space: pre-wrap; word-break: break-word; }
+.msg.kid { align-items: flex-end; }
+.msg.kid .bubble { background: var(--g-kid); color: #061433; border-bottom-right-radius: 5px; box-shadow: 0 4px 14px rgba(90, 140, 255, .25); }
+.msg.kid .tag { font-size: var(--fs-xs); color: var(--dim); margin: 4px 4px 0; display: flex; align-items: center; gap: 4px; }
+.msg.kid .tag.wait::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--yellow); animation: pulse 1s infinite; }
+.msg.kid .tag.read { color: var(--mint); font-weight: 700; }
+.msg.kid .tag.read .ic { width: 13px; height: 13px; stroke-width: 3; }
+.msg.kid .tag.lost { color: var(--coral); }
+.msg.kid .who { font-size: var(--fs-xs); font-weight: 700; margin: 0 4px 3px; color: #9fc0ff; }
+.msg.kid.other .who { color: hsl(var(--hue) 85% 75%); }
+.msg.kid.other .bubble { background: hsl(var(--hue) 40% 26%); color: #fff; border: 1px solid hsl(var(--hue) 60% 55%); box-shadow: 0 4px 14px hsla(var(--hue), 70%, 40%, .3); }
+.msg.claude .bubble { background: rgba(255, 255, 255, .09); border: 1px solid var(--line); border-bottom-left-radius: 5px; white-space: normal; }
+.msg.claude .who { font-size: var(--fs-xs); color: var(--yellow); margin: 0 4px 3px; font-weight: 700; }
+.msg .bubble ul { margin: 4px 0; padding-left: 20px; }
+.msg .bubble p { margin: 0 0 6px; }
+.msg .bubble p:last-child { margin: 0; }
+.msg .bubble code { background: rgba(0, 0, 0, .35); padding: 1px 5px; border-radius: 5px; font-size: var(--fs-md); }
+.msg img.thumb { max-width: 160px; border-radius: 10px; margin-top: 6px; cursor: zoom-in; display: block; }
+@keyframes msgIn { from { opacity: 0; transform: translateY(8px); } }
+.note { text-align: center; font-size: var(--fs-md); color: var(--dim); margin: 10px 0; }
+.err { background: rgba(255, 90, 120, .12); border: 1px solid rgba(255, 107, 129, .45); border-radius: 14px; padding: 10px 12px; margin: 10px 0; line-height: 1.5; }
+.err details { margin-top: 6px; font-size: var(--fs-xs); color: var(--dim); }
+.err pre, .dadpre { white-space: pre-wrap; word-break: break-all; font-size: var(--fs-xs); margin: 6px 0 0; color: var(--dim); }
+.choices { background: rgba(166, 139, 255, .1); border: 1px dashed var(--violet); border-radius: 16px; padding: 12px; margin: 10px 0; animation: msgIn .3s var(--ease) both; }
+.choices .q { font-weight: 700; margin-bottom: 8px; }
+.choices button { display: block; width: 100%; text-align: left; background: var(--glass2); padding: 10px 12px; margin-top: 6px; font-weight: 700; border: 2px solid var(--line2); transition: border-color .15s, background .15s; }
+.choices button:hover:not(:disabled) { border-color: var(--violet); background: rgba(166, 139, 255, .16); }
+.choices button.picked { background: var(--violet); color: #1b1530; opacity: 1; }
+
+.attach { display: flex; gap: 8px; padding: 0 14px; flex-wrap: wrap; }
+.attach .a { position: relative; }
+.attach img { height: 64px; border-radius: 10px; border: 2px solid var(--coral); }
+.attach button { position: absolute; top: -6px; right: -6px; width: 22px; height: 22px; border-radius: 50%; background: var(--coral); color: #2a0610; font-size: 12px; padding: 0; }
+/* 지금 하는 일 (대화 칸 아래) + 단계 목록 */
+.dock { margin: 0 12px 10px; padding: 11px 14px 10px; border-radius: var(--r-lg); background: rgba(255, 210, 63, .09); border: 1px solid rgba(255, 210, 63, .38);
+  max-height: 42%; overflow: auto; flex: none; animation: msgIn .3s var(--ease) both; }
+.dock .dnow { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: var(--fs-base); }
+.dock .dnow .dl { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dock .dnow .dt { font-variant-numeric: tabular-nums; color: var(--yellow); font-size: var(--fs-md); }
+.dock .dhint { margin: 6px 0 0 29px; font-size: var(--fs-sm); color: var(--dim); }
+.dock .slist { margin-top: 9px; padding-top: 8px; border-top: 1px dashed rgba(255, 210, 63, .3); }
+.dock .dfoot { margin-top: 8px; font-size: var(--fs-xs); color: var(--dim); }
+.dock .dfoot b { color: var(--text); }
+.ring { width: 20px; height: 20px; flex: none; border-radius: 50%; border: 3px solid rgba(255, 210, 63, .25); border-top-color: var(--yellow); animation: spin .9s linear infinite; }
+.slist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.slist li { display: flex; align-items: center; gap: 9px; font-size: var(--fs-md); line-height: 1.35; }
+.slist li.todo { color: var(--dim); }
+.slist li.doing { font-weight: 700; }
+.slist li.done span:last-child { color: #c5cbe6; }
+.slist .sk { width: 20px; height: 20px; flex: none; display: grid; place-items: center; border-radius: 50%; }
+.slist .sk.todo { border: 2px solid rgba(255, 255, 255, .25); }
+.slist .sk.done { background: var(--mint); color: #08231a; }
+.slist .sk.done .ic { width: 14px; height: 14px; stroke-width: 3; }
+.slist .sk .ring { width: 18px; height: 18px; border-width: 2.5px; }
+.stepsrec { margin: 8px 0; padding: 8px 12px; border-radius: var(--r-md); background: var(--glass2); border: 1px solid var(--line); font-size: var(--fs-sm); color: var(--dim); }
+.stepsrec summary { cursor: pointer; }
+.stepsrec .slist { margin-top: 8px; }
+.stepsrec .slist li { font-size: var(--fs-sm); }
+/* 다 고쳤으면: 해 보기 */
+.dock.ready { display: flex; align-items: center; gap: 12px; background: rgba(43, 213, 152, .12); border-color: rgba(43, 213, 152, .5); }
+.dock.ready .rk { font-size: var(--fs-2xl); }
+.dock.ready .rt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.dock.ready .rt b { font-family: var(--fun); font-weight: 400; font-size: var(--fs-xl); }
+.dock.ready .rt small { color: var(--dim); font-size: var(--fs-sm); }
+.compose { padding: 10px 14px 14px; border-top: 1px solid var(--line); background: rgba(5, 7, 22, .35); }
+.compose textarea {
+  width: 100%; resize: none; background: rgba(0, 0, 0, .28); color: var(--text); border: 2px solid var(--line2);
+  border-radius: 14px; padding: 12px 14px; font: inherit; font-size: var(--fs-lg); line-height: 1.5; outline: none; transition: border-color .15s, box-shadow .15s;
+  min-height: 108px; max-height: 40vh; overflow-y: auto; /* 세 줄은 늘 보이고, 길어지면 app.js 가 높이를 늘린다 */
+}
+.compose textarea::placeholder { color: #9ea6cc; }
+.compose textarea:focus { border-color: var(--blue); box-shadow: 0 0 0 4px rgba(106, 168, 255, .18); }
+.compose .row { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+/* 대화 칸이 좁은데 ⏹ 멈춰까지 나오면 보내기가 잘리지 않게 이 줄의 버튼을 작은 크기로 */
+.compose { container-type: inline-size; }
+@container (max-width: 360px) {
+  .compose .row:has(#stopBtn:not(.hidden)) { gap: 6px; }
+  .compose .row:has(#stopBtn:not(.hidden)) .btn { --h: var(--h-sm); --px: 11px; --fs: var(--fs-md); --r: var(--r-sm); --edge-h: 3px; }
+}
+.btn.mic.on { --bg: #d63a43; --bg-hi: #e24c55; --ink: #fff; --edge: #8c1c24; animation: recring 1.2s ease-in-out infinite; } /* 🎤 듣는 중 */
+@keyframes recring { 50% { outline: 4px solid rgba(255, 107, 129, .45); outline-offset: 3px; } }
+
+/* 미리보기 */
+.playbar { display: flex; align-items: center; gap: 6px; padding-right: 10px; }
+.playbar h2 { padding-right: 0; }
+.toggle { white-space: nowrap; flex: none; font-size: var(--fs-md); color: #d3d8f0; display: flex; align-items: center; gap: 5px; cursor: pointer; }
+.toggle input { accent-color: var(--mint); }
+.stage { position: relative; flex: 1; min-height: 0; margin: 0 12px 12px; border-radius: 16px; overflow: hidden; background: #000; border: 2px solid var(--line2); }
+.stage iframe { width: 100%; height: 100%; border: 0; display: block; background: #fff; }
+.stage.flash { border-color: var(--yellow); box-shadow: 0 0 0 4px rgba(255, 210, 63, .3); transition: border-color .1s; }
+.pointLayer { position: absolute; inset: 0; cursor: crosshair; background: rgba(255, 107, 129, .08); }
+.pointHint { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); background: var(--coral); color: #2a0610; font-weight: 800; padding: 6px 14px; border-radius: 10px; }
+
+/* 하는 일 */
+.f { margin: 8px 0; border-radius: 14px; font-size: var(--fs-md); line-height: 1.45; animation: msgIn .3s var(--ease) both; }
+.f.progress { color: #dde1f4; font-style: italic; padding: 4px 2px 4px 10px; border-left: 3px solid var(--yellow); }
+.f.tool { background: rgba(255, 255, 255, .06); border: 1px solid var(--line); padding: 9px 11px; }
+.f.tool .t { display: flex; gap: 8px; align-items: flex-start; font-weight: 700; }
+.f.tool .icon { flex: none; width: 18px; text-align: center; }
+.f.tool .d { color: var(--dim); font-size: var(--fs-sm); margin: 4px 0 0 26px; }
+.f.tool .live { font-family: var(--mono); font-size: var(--fs-xs); color: var(--mint); margin: 4px 0 0 26px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.f.tool.writing, .f.tool.running { border-color: rgba(255, 210, 63, .5); background: rgba(255, 210, 63, .08); }
+.f.tool.error { border-color: rgba(255, 107, 129, .5); }
+.f.tool.skipped { opacity: .55; }
+.f.tool .imgs { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 0 26px; }
+.f.tool .imgs img { width: 120px; border-radius: 8px; cursor: zoom-in; background: #0d0f17; }
+.f.gameerr { background: rgba(255, 90, 120, .12); color: #ffc4cc; padding: 7px 10px; font-size: var(--fs-sm); font-family: var(--mono); word-break: break-all; }
+.spin { display: inline-block; animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.empty { color: var(--dim); text-align: center; margin-top: 40px; line-height: 1.7; font-size: var(--fs-md); }
+
+/* ── 창 ── */
+.modal { position: fixed; inset: 0; background: rgba(4, 6, 20, .6); display: grid; place-items: center; z-index: 10;
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); animation: fadeIn .2s ease both; }
+.modal .card { background: rgba(24, 29, 68, .97); border: 1px solid var(--line2); border-radius: 24px; padding: 24px; width: min(540px, 92vw); max-height: 86vh; overflow: auto;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .55); animation: popIn .28s var(--ease) both; }
+.modal h3 { margin: 0 0 14px; font-family: var(--fun); font-weight: 400; font-size: var(--fs-3xl); }
+.modal .new { display: flex; gap: 8px; margin-top: 14px; }
+.modal .new .btn { height: auto; align-self: stretch; }
+.modal input[type=text], .modal input[type=number], .modal select {
+  flex: 1; background: rgba(0, 0, 0, .3); color: var(--text); border: 2px solid var(--line2); border-radius: 12px; padding: 11px 13px; font: inherit; outline: none;
+}
+.modal input:focus, .modal select:focus { border-color: var(--yellow); box-shadow: 0 0 0 4px rgba(255, 210, 63, .16); }
+.modal .field { margin: 14px 0; }
+.modal .field label.h { display: block; font-weight: 700; margin-bottom: 6px; }
+.modal .field .hint { font-size: var(--fs-sm); color: var(--dim); margin-top: 5px; line-height: 1.5; }
+.modal .radio { display: flex; gap: 14px; }
+.modal .btns { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px; }
+/* ── 아이 화면: 받아 둔 게임 (아빠 컴퓨터가 꺼져 있어도) ── */
+.keepline { display: flex; align-items: center; gap: 10px; margin: 18px auto 0; max-width: 760px; padding: 10px 16px; border-radius: 14px; background: rgba(62, 230, 168, .08);
+  border: 1px solid rgba(62, 230, 168, .3); color: var(--dim); font-size: var(--fs-sm); line-height: 1.5; }
+.keepline b { color: var(--text); }
+.keepline small { color: var(--text); font-size: var(--fs-xs); margin-left: 4px; }
+.keepline .spin { flex: none; width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(62, 230, 168, .3); border-top-color: var(--mint); animation: spin 1s linear infinite; }
+/* 받아 둔 게임 화면 (아빠 공방에 안 붙어 있을 때): 처음 화면 위 들어가기 칸 + 아래 받아 둔 게임 카드 */
+body:not(.offline) #connectBox, body:not(.offline) #offFoot { display: none; }
+body.offline .hacts, body.offline #keepLine { display: none !important; }
+.connectbox { max-width: 820px; margin: 0 auto; padding: 18px 22px 16px; border-radius: 22px; text-align: left; background: var(--glass); border: 1px solid var(--line2);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, .25); }
+.connectbox .cstate { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: var(--fs-md); line-height: 1.5; }
+.connectbox .cplug { flex: none; font-size: var(--fs-xl); }
+.connectbox.busy .cplug { animation: wave 1.2s ease-in-out infinite; }
+.connectbox .crow { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-top: 14px; }
+.connectbox .cf { display: flex; flex-direction: column; gap: 6px; flex: 1 1 200px; min-width: 0; font-weight: 700; font-size: var(--fs-sm); }
+.connectbox .cf.code { flex: 1.3 1 240px; }
+.connectbox input[type=text] { width: 100%; background: rgba(0, 0, 0, .3); color: var(--text); border: 2px solid var(--line2); border-radius: 12px; padding: 11px 13px; font: inherit; font-size: var(--fs-lg); outline: none; }
+.connectbox input[type=text] { height: 54px; } /* 이름 칸과 코드 칸 높이를 맞춰 이름표가 한 줄로 */
+.connectbox input.codein { padding: 0 13px; }
+.connectbox input:focus { border-color: var(--yellow); box-shadow: 0 0 0 4px rgba(255, 210, 63, .16); }
+.connectbox .crow .btn { flex: none; }
+.connectbox .hint { margin: 12px 0 0; color: var(--dim); font-size: var(--fs-sm); }
+.offfoot { max-width: 820px; margin: 22px auto 0; }
+.offfoot .storeline { margin-top: 0; }
+.cmove { margin: 14px 0 0; padding: 10px 14px; border-radius: 14px; background: rgba(255, 210, 63, .1); border: 1px solid rgba(255, 210, 63, .4); font-size: var(--fs-sm); line-height: 1.55; }
+.dvers .btn-link.vfile { margin-top: 4px; font-size: var(--fs-sm); }
+
+/* ── 읽기 쉬운 말풍선 (기본 title 말풍선 대신, app.js readableTips) ── */
+.gtip { position: fixed; left: 0; top: 0; z-index: 100; max-width: min(340px, calc(100vw - 16px)); padding: 10px 15px; border-radius: var(--r-lg);
+  background: #1d2350; border: 2px solid var(--line2); color: var(--text); font-family: var(--body); font-size: var(--fs-base); font-weight: 500;
+  line-height: 1.5; text-align: center; word-break: keep-all; overflow-wrap: anywhere; white-space: pre-line; box-shadow: 0 14px 36px rgba(0, 0, 0, .55);
+  pointer-events: none; opacity: 0; transform: translateY(5px); transition: opacity .14s ease, transform .18s var(--ease); }
+.gtip[data-side="above"] { transform: translateY(-5px); }
+.gtip.on { opacity: 1; transform: none; }
+.gtip::after { content: ''; position: absolute; left: var(--ax, 50%); width: 12px; height: 12px; margin-left: -7px; background: #1d2350;
+  border: 2px solid var(--line2); transform: rotate(45deg); }
+.gtip[data-side="below"]::after { top: -8px; border-right: 0; border-bottom: 0; }
+.gtip[data-side="above"]::after { bottom: -8px; border-left: 0; border-top: 0; }
+@media (prefers-reduced-motion: reduce) { .gtip { transition: none; } }
+
+/* 내려받기: 받은 파일이 어디 있는지 (아이용) */
+.modal .where { margin: 0 0 12px; padding: 12px 14px; border-radius: 14px; background: rgba(255, 210, 63, .1); border: 1px solid rgba(255, 210, 63, .4); line-height: 1.6; }
+.modal .where p { margin: 0; }
+.modal .where p + p { margin-top: 4px; color: var(--dim); font-size: var(--fs-sm); }
+.keycap { display: inline-grid; place-items: center; width: 24px; height: 24px; vertical-align: -6px; border-radius: 7px; background: var(--line2); color: var(--text); border: 1px solid rgba(255, 255, 255, .25); }
+.keycap .ic { width: 15px; height: 15px; }
+.modal p.hint { font-size: var(--fs-sm); color: var(--dim); line-height: 1.55; margin: 0 0 10px; }
+.modal .field input[type=text] { width: 100%; }
+.zoom { position: fixed; inset: 0; background: rgba(0, 0, 0, .85); display: grid; place-items: center; z-index: 20; cursor: zoom-out; animation: fadeIn .2s ease both; }
+.zoom img { max-width: 92vw; max-height: 92vh; border-radius: 12px; }
+@keyframes fadeIn { from { opacity: 0; } }
+@keyframes popIn { from { opacity: 0; transform: translateY(14px) scale(.96); } }
+
+/* 멀리 있는 아이 접속 */
+.bigcode { font-size: var(--fs-5xl); font-weight: 800; letter-spacing: 10px; text-align: center; color: var(--yellow); background: rgba(0, 0, 0, .3); border-radius: 16px; padding: 14px 0; margin: 10px 0; font-family: var(--mono); }
+.codein { text-transform: uppercase; letter-spacing: 6px; font-size: var(--fs-2xl) !important; font-family: var(--mono); text-align: center; }
+.ask { position: fixed; top: 74px; left: 50%; transform: translateX(-50%); z-index: 30; background: rgba(24, 29, 68, .97); border: 2px solid var(--mint); border-radius: 18px; padding: 16px 18px; box-shadow: 0 16px 50px rgba(0, 0, 0, .6); width: min(440px, 92vw); line-height: 1.5; }
+.ask .btns { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
+.pload { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(10, 13, 36, .9); color: var(--text); font-size: var(--fs-lg); font-weight: 700; }
+.stage:fullscreen { margin: 0; border: 0; border-radius: 0; }
+
+/* 아이가 올린 파일 */
+.msg .fchip { display: inline-block; margin: 6px 6px 0 0; padding: 3px 9px; border-radius: 8px; background: rgba(255, 255, 255, .4); font-size: var(--fs-sm); font-weight: 700; }
+.attach .a.file { display: flex; align-items: center; gap: 6px; height: 64px; max-width: 210px; padding: 0 30px 0 12px; border: 2px solid var(--coral); border-radius: 10px; background: var(--glass2); font-size: var(--fs-sm); font-weight: 700; }
+.attach .a.file span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.attach .warn { color: var(--coral); font-size: var(--fs-sm); font-weight: 700; align-self: center; }
+
+/* ↩️ 되돌리기 */
+.cplist { margin-top: 12px; }
+.cp { display: flex; align-items: center; gap: 12px; background: var(--glass2); border: 2px solid transparent; border-radius: 14px; padding: 8px 10px 8px 8px; margin-bottom: 8px; }
+.cp.now { border-color: var(--mint); }
+.cp > img, .cp > .ph { width: 96px; height: 54px; flex: none; border-radius: 8px; object-fit: cover; font-size: 24px; }
+.cp .ct { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.cp .ct b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cp .ct span { color: var(--dim); font-size: var(--fs-xs); }
+.cp .vtag, .modal .vtag { flex: none; font-weight: 800; font-size: var(--fs-sm); color: var(--yellow); background: rgba(255, 210, 63, .14); border-radius: 8px; padding: 3px 7px; }
+.storeline { display: flex; align-items: center; gap: 10px; margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, .08); color: var(--dim); font-size: var(--fs-sm); }
+.storeline:empty { display: none; }
+.storeline span { flex: 1; }
+.vnow { margin: 0 0 8px; color: var(--yellow); }
+.cp .nowtag { color: var(--mint); font-weight: 800; font-size: var(--fs-sm); flex: none; }
+
+/* ── 처음 · 게임 소개 화면 ── */
+body:not([data-view=make]) .makeonly { display: none; }
+.view { position: fixed; top: var(--hh); left: 0; right: 0; bottom: 0; z-index: 4; overflow-y: auto; padding: 0 34px 56px; }
+.view::-webkit-scrollbar { width: 12px; }
+.view::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .16); border-radius: 6px; border: 3px solid transparent; background-clip: padding-box; }
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } }
+
+/* 떠다니는 장난감들 */
+.floaties { position: fixed; top: var(--hh); left: 0; right: 0; bottom: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+.floaties span { position: absolute; bottom: -80px; font-size: 44px; opacity: .14; animation: floatUp 26s linear infinite; }
+.floaties span:nth-child(1) { left: 4%; animation-duration: 24s; animation-delay: -4s; }
+.floaties span:nth-child(2) { left: 16%; font-size: 34px; animation-duration: 31s; animation-delay: -18s; }
+.floaties span:nth-child(3) { left: 29%; font-size: 28px; animation-duration: 22s; animation-delay: -9s; }
+.floaties span:nth-child(4) { left: 43%; font-size: 50px; animation-duration: 35s; animation-delay: -27s; }
+.floaties span:nth-child(5) { left: 58%; font-size: 36px; animation-duration: 27s; animation-delay: -13s; }
+.floaties span:nth-child(6) { left: 71%; font-size: 46px; animation-duration: 30s; animation-delay: -2s; }
+.floaties span:nth-child(7) { left: 84%; font-size: 32px; animation-duration: 25s; animation-delay: -20s; }
+.floaties span:nth-child(8) { left: 94%; font-size: 40px; animation-duration: 33s; animation-delay: -11s; }
+@keyframes floatUp {
+  0% { transform: translateY(0) rotate(-10deg); }
+  50% { transform: translateY(-60vh) translateX(30px) rotate(12deg); }
+  100% { transform: translateY(-120vh) rotate(-10deg); }
+}
+
+.hwrap { position: relative; z-index: 1; max-width: 1220px; margin: 0 auto; animation: rise .5s var(--ease) both; }
+.hero { text-align: center; padding: 34px 0 28px; }
+.hello { font-family: var(--fun); font-weight: 400; font-size: var(--fs-6xl); margin: 0; letter-spacing: -.5px; text-shadow: 0 4px 30px rgba(120, 100, 255, .45); }
+.hello .wave { display: inline-block; transform-origin: 70% 80%; animation: wave 2.4s ease-in-out infinite; }
+@keyframes wave { 0%, 60%, 100% { transform: rotate(0); } 10%, 30% { transform: rotate(16deg); } 20%, 40% { transform: rotate(-8deg); } }
+.hero .sub { color: #d3d8f0; font-size: var(--fs-lg); margin: 10px 0 22px; }
+.hacts { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+.hacts .btn .rname { max-width: 280px; }
+.shelfhead { display: flex; align-items: center; gap: 12px; margin: 8px 0 18px; }
+.shelfhead h2 { font-family: var(--fun); font-weight: 400; font-size: var(--fs-3xl); padding: 0; color: var(--text); }
+.count { background: var(--glass2); border: 1px solid var(--line2); color: #d3d8f0; padding: 3px 11px; border-radius: 999px; font-size: var(--fs-md); font-weight: 700; }
+
+/* 게임 카드: 그림·이름을 누르면 소개, ▶ 놀기 · 🛠️ 고치기는 바로 */
+.ggrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 22px; }
+.gcard { display: flex; flex-direction: column; background: var(--glass); border: 1px solid var(--line); border-radius: 22px; overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .3); animation: rise .5s var(--ease) both; animation-delay: calc(var(--i, 0) * 70ms + 120ms);
+  transition: transform .25s var(--ease), border-color .25s, box-shadow .25s; }
+.gcard:hover { transform: translateY(-6px); border-color: rgba(255, 255, 255, .4); box-shadow: 0 20px 44px rgba(0, 0, 0, .45), 0 0 0 1px rgba(255, 255, 255, .08), 0 0 40px rgba(120, 100, 255, .25); }
+.gthumb { position: relative; display: block; width: 100%; padding: 0; border-radius: 0; aspect-ratio: 16 / 9; background: #0b0d1c; overflow: hidden; }
+.gthumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s var(--ease); }
+.gcard:hover .gthumb img, .gcard:hover .gthumb .ph { transform: scale(1.07); }
+.gthumb .shine { position: absolute; inset: 0; background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .28) 50%, transparent 70%); transform: translateX(-120%); }
+.gcard:hover .gthumb .shine { transform: translateX(120%); transition: transform .9s ease; }
+.gthumb .playhint { position: absolute; left: 50%; top: 50%; width: 62px; height: 62px; margin: -31px 0 0 -31px; display: grid; place-items: center; padding-left: 4px;
+  border-radius: 50%; background: rgba(0, 0, 0, .5); border: 2px solid rgba(255, 255, 255, .85); color: #fff; font-size: 24px; opacity: 0; transform: scale(.8); transition: opacity .2s, transform .25s var(--ease); }
+.gcard:hover .gthumb .playhint { opacity: 1; transform: scale(1); }
+.ph { width: 100%; height: 100%; display: grid; place-items: center; font-size: 52px; background: linear-gradient(135deg, hsl(var(--h) 60% 36%), hsl(calc(var(--h) + 50) 65% 18%)); transition: transform .6s var(--ease); }
+.gbody { padding: 14px 16px 16px; display: flex; flex-direction: column; flex: 1; }
+.gname { font-family: var(--fun); font-weight: 400; font-size: var(--fs-2xl); text-align: left; padding: 0; background: none; border-radius: 6px; color: var(--text); align-self: flex-start; max-width: 100%;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color .15s; }
+.gname:hover { color: var(--yellow); }
+.gintro { color: var(--dim); font-size: var(--fs-md); line-height: 1.45; margin-top: 5px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.9em; }
+.gmeta { color: var(--dim); font-size: var(--fs-xs); margin-top: 8px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.gacts { display: flex; gap: 8px; margin-top: 14px; }
+.gacts .btn { flex: 1; min-width: 0; }
+.gacts .btn-play { flex: 1.4; }
+.badge { background: var(--glass2); color: var(--text); padding: 2px 9px; border-radius: 999px; font-size: var(--fs-xs); font-weight: 700; }
+.badge.done { background: rgba(255, 210, 63, .16); color: var(--yellow); }
+.badge.wip { background: rgba(166, 139, 255, .16); color: #d3c6ff; }
+.noGames { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 46px 20px; border: 2px dashed var(--line2); border-radius: 22px;
+  background: rgba(255, 255, 255, .04); text-align: center; animation: rise .5s var(--ease) both; }
+.noGames .emoji { font-size: 56px; }
+.noGames b { font-family: var(--fun); font-weight: 400; font-size: var(--fs-3xl); }
+.noGames span { color: #d3d8f0; }
+
+/* 게임 소개: 게임 그림을 크게 흐리게 깔고 그 위에 카드 */
+.detailview { padding-top: 40px; }
+.dbg { position: fixed; top: var(--hh); left: 0; right: 0; bottom: 0; z-index: 0; background-size: cover; background-position: center; opacity: .55;
+  filter: blur(30px) saturate(1.3); transform: scale(1.15); animation: kenburns 30s ease-in-out infinite alternate; pointer-events: none; }
+@keyframes kenburns { to { transform: scale(1.3) translate(-2%, -2%); } }
+.detail { position: relative; z-index: 1; max-width: 1140px; margin: 0 auto; padding: 28px; border-radius: 28px; background: rgba(12, 15, 40, .74); border: 1px solid var(--line2);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .45); animation: rise .5s var(--ease) both; }
+.dwrap { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+.dthumb { aspect-ratio: 16 / 9; border-radius: 18px; overflow: hidden; background: #0b0d1c; border: 1px solid var(--line2); box-shadow: 0 16px 40px rgba(0, 0, 0, .45); }
+.dthumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.dthumb .ph { font-size: 90px; }
+.dinfo h1 { margin: 0 0 8px; font-family: var(--fun); font-weight: 400; font-size: var(--fs-5xl); line-height: 1.15; }
+.dinfo h3 { margin: 20px 0 6px; font-size: var(--fs-md); color: var(--dim); }
+.dinfo .intro { font-size: var(--fs-lg); line-height: 1.7; margin: 0; white-space: pre-wrap; }
+.dinfo .muted, .muted { color: var(--dim); }
+.dinfo .dmeta { color: var(--dim); font-size: var(--fs-sm); margin-top: 18px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.dmeta .btn { margin-left: auto; }
+.dbtns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 24px; }
+.dbtns .btn-play { --px: 34px; }
+.dinfo .small { font-size: var(--fs-md); margin-top: 12px; }
+.dinfo textarea { width: 100%; background: rgba(0, 0, 0, .3); color: var(--text); border: 2px solid var(--line2); border-radius: 12px; padding: 10px 12px; font: inherit; font-size: var(--fs-base); line-height: 1.5; resize: vertical; outline: none; }
+.dinfo textarea:focus { border-color: var(--yellow); }
+@media (max-width: 900px) {
+  .dwrap { grid-template-columns: 1fr; }
+  .view { padding: 0 18px 40px; }
+  .hello { font-size: var(--fs-4xl); }
+  .brand .bname { display: none; }
+}
+
+/* ── 하기: 게임만 화면 가득 ── */
+/* 가운데 미리보기: 고치는 중 안내 (막지는 않는다) */
+.worknote { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 2; display: flex; align-items: center; gap: 10px; max-width: calc(100% - 20px);
+  padding: 5px 6px 5px 14px; border-radius: 999px; background: rgba(12, 14, 34, .86); border: 1px solid rgba(255, 210, 63, .5); color: #fff; font-size: var(--fs-sm); box-shadow: 0 6px 20px rgba(0, 0, 0, .4); }
+.worknote span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.worknote .btn { --h: 30px; flex: none; }
+.stage.botting .worknote { display: none; }
+/* 놀기 화면: 클로드가 다 고쳤어요 (고친 게임으로 다시 놀기) */
+.pvfresh { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 4; display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 18px;
+  border-radius: 999px; background: rgba(12, 14, 34, .92); border: 2px solid var(--mint); color: #fff; font-size: var(--fs-base); font-weight: 700; box-shadow: 0 10px 30px rgba(0, 0, 0, .5); animation: popIn .4s var(--ease) both; }
+.playview { position: fixed; inset: 0; z-index: 9; background: #000; animation: fadeIn .3s ease both; }
+.playview iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: #000; }
+.pvedge { position: absolute; top: 0; left: 0; right: 0; height: 10px; z-index: 2; }
+.pvbar { position: absolute; top: 0; left: 0; right: 0; z-index: 3; height: 56px; display: flex; align-items: center; gap: 12px; padding: 0 14px;
+  background: rgba(9, 12, 32, .82); border-bottom: 1px solid var(--line2); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  transform: translateY(-100%); transition: transform .25s var(--ease); }
+.playview.bar .pvbar { transform: none; transition-duration: 0s; } /* 나올 때는 바로, 숨을 때만 스르르 */
+.pvbar b { font-family: var(--fun); font-weight: 400; font-size: var(--fs-xl); white-space: nowrap; }
+.pvhint { color: #d3d8f0; font-size: var(--fs-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* 움직임을 줄이도록 컴퓨터를 설정해 두었으면 거의 멈춘다 */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+  .floaties { display: none; }
+}
+
+.gmeta .btn-link { margin-left: auto; }
+/* 화면이 낮은 노트북: 인사 부분을 줄여서 게임 카드의 ▶ 놀기가 첫 화면에 보이게 */
+@media (max-height: 780px) {
+  .hero { padding: 20px 0 18px; }
+  .hello { font-size: var(--fs-4xl); }
+  .hero .sub { font-size: var(--fs-base); margin: 6px 0 14px; }
+  .hacts .btn-xl { --h: var(--h-lg); --fs: var(--fs-xl); }
+  .shelfhead { margin: 0 0 12px; }
+  .shelfhead h2 { font-size: var(--fs-2xl); }
+  .ggrid { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 18px; }
+  .gintro { -webkit-line-clamp: 1; min-height: 1.45em; }
+}
+.count:empty { display: none; }
+
+/* 게임 지우기 · 휴지통 */
+.modal .delname { font-family: var(--fun); font-size: var(--fs-2xl); margin: 0 0 10px; padding: 10px 14px; background: var(--glass2); border-radius: 12px; overflow-wrap: anywhere; }
+/* 📊 요청별 기록 (아빠 메뉴) */
+.modal .card.wide { width: min(1080px, 96vw); }
+.reqacts { margin-top: 8px; }
+.rfilter { display: flex; gap: 8px; margin-bottom: 10px; }
+.rfilter select { flex: 0 1 220px; }
+.rsum { font-size: var(--fs-md); line-height: 1.55; background: var(--glass2); border: 1px solid var(--line); border-radius: var(--r-md); padding: 10px 14px; margin-bottom: 10px; }
+.rwrap { max-height: 52vh; overflow: auto; border: 1px solid var(--line); border-radius: var(--r-md); }
+.rtable { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+.rtable th { position: sticky; top: 0; background: rgba(32, 38, 86, .98); text-align: left; font-weight: 700; color: var(--dim); padding: 8px 10px; white-space: nowrap; }
+.rtable td { padding: 7px 10px; border-top: 1px solid var(--line); vertical-align: top; }
+.rtable td small { display: block; color: var(--dim); font-size: var(--fs-xs); }
+.rtable td.nw { white-space: nowrap; }
+.rtable td.nm { max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rtable td.rq { width: 34%; min-width: 180px; max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rtable td.rq small { display: inline; }
+.rtable td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rtable tr.fake td { opacity: .5; }
+.rtable td.empty { text-align: center; color: var(--dim); padding: 22px; }
+.titem { display: flex; align-items: center; gap: 10px; background: var(--glass2); border: 1px solid var(--line); border-radius: 12px; padding: 8px 8px 8px 12px; margin-bottom: 6px; }
+.titem span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.titem b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.titem small { color: var(--dim); font-size: var(--fs-xs); }
+.tnote { font-size: var(--fs-sm); margin-bottom: 8px; }
+
+/* 📦 내려받기 · 버전 (게임 소개 화면 그림 아래) */
+.dleft { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.dvers { background: var(--glass2); border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px; }
+.dvers .vhead { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.dvers .vhead h3 { margin: 0; font-family: var(--fun); font-weight: 400; font-size: var(--fs-xl); }
+.dvers .vhead span { color: var(--dim); font-size: var(--fs-sm); }
+/* 왜 내려받나 (아이 말로) */
+.vwhy { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 4px; font-size: var(--fs-sm); color: var(--dim); }
+.vwhy li { display: flex; gap: 8px; align-items: baseline; }
+.vwhy b { color: var(--text); }
+.modal p.why { font-weight: 700; margin: 0 0 12px; }
+/* 받은 게임 여는 법 (1 · 2 · 3) */
+.modal .where ol.howto { margin: 8px 0 6px; padding: 0; list-style: none; counter-reset: how; display: grid; gap: 5px; }
+.modal .where ol.howto li { counter-increment: how; display: flex; gap: 8px; align-items: baseline; }
+.modal .where ol.howto li::before { content: counter(how); flex: none; display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%;
+  background: var(--yellow); color: #3a2a00; font-weight: 800; font-size: var(--fs-sm); transform: translateY(-1px); }
+.modal .where p.move { color: var(--dim); font-size: var(--fs-sm); }
+/* 게임 소개 📦 · 💾 칸의 안내 한 줄 (아이 화면: 받아 둔 버전) */
+.dvers p.vdesk { margin: 0 0 12px; padding: 10px 14px; border-radius: 14px; background: rgba(62, 230, 168, .1); border: 1px solid rgba(62, 230, 168, .4); line-height: 1.55; }
+.dvers p.vdesk { font-size: var(--fs-sm); }
+.vlist { margin-top: 10px; max-height: 230px; overflow: auto; }
+.vtip { color: var(--dim); font-size: var(--fs-sm); margin: 2px 0 8px; }
+.vtip b { color: var(--text); }
+.vitem { display: flex; align-items: center; gap: 12px; padding: 7px 8px 7px 10px; border-radius: 12px; background: rgba(255, 255, 255, .05); margin-bottom: 6px; }
+.vitem .vnum { font-family: var(--fun); font-weight: 400; font-size: var(--fs-xl); color: var(--yellow); min-width: 42px; }
+.vitem .vinfo { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; font-size: var(--fs-md); }
+.vitem .vinfo small { color: var(--dim); font-size: var(--fs-xs); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vitem em { font-style: normal; font-size: var(--fs-xs); font-weight: 800; color: #03281b; background: var(--g-play); padding: 1px 7px; border-radius: 999px; margin-left: 4px; }
+.vitem .gone { color: var(--dim); flex: none; }
+
+/* 🧪 실험: 본 게임 바로 뒤의 점선 카드 · 소개 화면의 실험 칸 · 놀기 화면의 번갈아 해 보기 */
+.gcard.exp { border: 1px dashed rgba(62, 230, 168, .5); }
+.gorigin { color: var(--mint); font-size: var(--fs-xs); margin-top: 2px; }
+.dexp { margin-top: 18px; padding: 14px 18px; border-radius: 16px; background: rgba(62, 230, 168, .07); border: 1px dashed rgba(62, 230, 168, .45); }
+.dexp p { margin: 0 0 6px; font-size: var(--fs-md); line-height: 1.6; }
+.dexp .dbtns { margin-top: 12px; }
+.dexps { display: flex; flex-wrap: wrap; gap: 8px; }
+.xchip, .famchip { background: var(--glass2); color: var(--text); border: 1px solid var(--line2); border-radius: 999px; padding: 6px 14px; font: inherit; font-size: var(--fs-md); font-weight: 700; cursor: pointer; white-space: nowrap; }
+.xchip:hover, .famchip:hover { background: var(--glass3); }
+.xchip small, .famchip small { color: var(--dim); font-weight: 400; }
+.pvfam { display: flex; gap: 6px; flex-shrink: 0; }
+.famchip { padding: 4px 12px; font-size: var(--fs-sm); }
+.famchip.on { background: var(--mint); color: #04301f; border-color: var(--mint); }
+.famchip.on small { color: #04301f; }
+
+/* ───────── 휴대폰 · 태블릿 (손가락 · 좁은 화면) ───────── */
+body { height: 100dvh; } /* 휴대폰 주소창이 들어가고 나와도 화면에 딱 맞게 */
+.touchonly, .pvmenu, .mtabs { display: none; }
+body.touch .touchonly { display: inline-flex; }
+body.touch .pvhint { display: none; }
+/* 놀기 화면: 손가락은 맨 위로 마우스를 올릴 수 없으니 왼쪽 위 ⋯ 를 누르면 윗줄이 나온다 */
+body.touch .pvmenu { display: grid; place-items: center; position: absolute; top: 10px; left: 10px; z-index: 2; width: 44px; height: 44px; padding: 0; border-radius: 50%;
+  background: rgba(9, 12, 32, .55); border: 2px solid rgba(255, 255, 255, .45); color: #fff; font-size: 22px; line-height: 1; }
+.playview.bar .pvmenu { visibility: hidden; }
+/* 만들기 화면 아래 탭 (좁은 화면) */
+.mtabs { flex: none; height: 62px; gap: 6px; padding: 6px 8px 8px; background: rgba(9, 12, 32, .82); border-top: 1px solid var(--line); position: relative; z-index: 5; }
+.mtabs button { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; position: relative;
+  background: transparent; color: var(--dim); font-family: var(--fun); font-size: var(--fs-md); border-radius: 12px; }
+.mtabs button .ti { font-size: 20px; line-height: 1; }
+.mtabs button.on { background: var(--glass3); color: var(--text); }
+.mtabs .ping { position: absolute; top: 5px; left: calc(50% + 12px); width: 10px; height: 10px; border-radius: 50%; background: #ffd34d; display: none; }
+.mtabs button.new .ping { display: block; animation: ping 1.6s ease-in-out infinite; }
+
+@media (max-width: 760px), (max-height: 500px) {
+  :root { --hh: 56px; }
+  header { gap: 6px; padding: 0 10px; }
+  header .bl, .pvbar .bl { display: none; }
+  header .btn:not(.btn-icon) { --px: 0; width: var(--h); } /* 맨 위 줄 버튼은 그림만 */
+  #expBtn { --fs: 20px; }
+  header .meter, header #exportBtn, header .sep { display: none !important; }
+  .ptitle { font-size: var(--fs-lg); }
+  .brand .logo { width: 36px; height: 36px; font-size: 20px; }
+  /* 처음 화면 */
+  .view { padding: 0 12px 32px; }
+  .floaties { display: none; }
+  .hero { padding: 18px 0 16px; }
+  .hello { font-size: 28px; }
+  .hero .sub { font-size: var(--fs-md); margin: 6px 0 14px; }
+  .hacts { flex-direction: column; align-items: stretch; gap: 10px; }
+  .hacts .btn-xl { --h: var(--h-lg); --fs: var(--fs-xl); width: 100%; }
+  .shelfhead { margin: 4px 0 12px; }
+  .shelfhead h2 { font-size: var(--fs-2xl); }
+  .ggrid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 14px; }
+  .connectbox { padding: 14px; border-radius: 18px; }
+  .connectbox .crow .btn { flex: 1 1 100%; }
+  .keepline { margin-top: 14px; }
+  /* 게임 소개 */
+  .detailview { padding-top: 12px; }
+  .detail { padding: 14px; border-radius: 20px; }
+  .dwrap { gap: 18px; }
+  .dinfo h1 { font-size: var(--fs-4xl); }
+  .dinfo .intro { font-size: var(--fs-base); }
+  .dbtns .btn { flex: 1 1 auto; }
+  /* 창 */
+  .modal .card { width: 94vw; padding: 18px; border-radius: 20px; max-height: 90dvh; }
+  .modal .btns { flex-wrap: wrap; }
+  /* 만들기 화면: 세 칸 대신 아래 탭 하나씩 (안 보이는 탭도 그대로 살아 있다) */
+  body[data-view=make] .mtabs { display: flex; }
+  body.typing .mtabs { display: none !important; } /* 글을 쓰는 동안 (자판이 올라와 있으면) */
+  main { display: block; padding: 0; }
+  main .split, .fold, .strip { display: none !important; }
+  main .col { position: absolute; inset: 8px; border-radius: 16px; }
+  body:not([data-tab=chat]) #chatCol, body:not([data-tab=play]) #playCol, body:not([data-tab=feed]) #feedCol { visibility: hidden; pointer-events: none; }
+  .scroll { padding: 4px 10px 10px; }
+  .dock { margin: 0 8px 8px; }
+  .compose { padding: 8px 10px 10px; }
+  .compose textarea { min-height: 64px; max-height: 30vh; font-size: var(--fs-base); padding: 10px 12px; }
+  .stage { margin: 0 8px 8px; }
+  /* 놀기 윗줄 */
+  .pvbar { gap: 8px; padding: 0 8px; }
+  .pvbar .spacer { display: none; }
+  .pvbar b { font-size: var(--fs-base); max-width: 26vw; overflow: hidden; text-overflow: ellipsis; }
+  .pvfam { flex: 1 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+}
+
+</style>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>window.GB_REMOTE = true;</script>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script>window.GB_APP = true; if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
+</head>
+<body>
+<!-- 버튼 아이콘 모음: <svg class="ic"><use href="#i-이름"/></svg> (선 굵기·끝 모양은 style.css 의 .ic)
+     모양은 Feather(MIT) · Lucide(ISC) 아이콘을 본떠 그렸어요. 버튼 안에는 그림 글자(이모지) 대신 이것만 써요. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.8v14.4a1 1 0 0 0 1.5.86l11.6-7.2a1 1 0 0 0 0-1.72L8.5 3.94A1 1 0 0 0 7 4.8z" fill="currentColor"/></symbol>
+  <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol>
+  <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M10 3.5l1.6 4.9a2 2 0 0 0 1.3 1.3l4.9 1.6-4.9 1.6a2 2 0 0 0-1.3 1.3L10 19.1l-1.6-4.9a2 2 0 0 0-1.3-1.3l-4.9-1.6 4.9-1.6a2 2 0 0 0 1.3-1.3z"/><path d="M19 3v4M17 5h4M19 16v4M17 18h4"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><path d="M10.14 5.05L10.50 2.52L13.50 2.52L13.86 5.05L15.60 5.76L17.64 4.23L19.77 6.36L18.24 8.40L18.95 10.14L21.48 10.50L21.48 13.50L18.95 13.86L18.24 15.60L19.77 17.64L17.64 19.77L15.60 18.24L13.86 18.95L13.50 21.48L10.50 21.48L10.14 18.95L8.40 18.24L6.36 19.77L4.23 17.64L5.76 15.60L5.05 13.86L2.52 13.50L2.52 10.50L5.05 10.14L5.76 8.40L4.23 6.36L6.36 4.23L8.40 5.76z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9L20 8.5"/><path d="M20 3.5v5h-5"/></symbol>
+  <symbol id="i-expand" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3 10.5 13.5"/><path d="M21 3l-6.5 18-4-7.5L3 9.5z"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6-7-11.5a7 7 0 0 1 14 0C19 15 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+  <symbol id="i-clip" viewBox="0 0 24 24"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20h4L18.5 9.5a2.83 2.83 0 0 0-4-4L4 16z"/><path d="M13 7l4 4"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6 7l1 12.5A1.5 1.5 0 0 0 8.5 21h7a1.5 1.5 0 0 0 1.5-1.5L18 7M10 11v6M14 11v6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><polyline points="5 12.5 10 17.5 19 7.5"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></symbol>
+</svg>
+<!-- 배경: 밤하늘 별 + 천천히 움직이는 빛 -->
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<canvas id="bgfx" class="bgfx" aria-hidden="true"></canvas>
+
+<!-- 맨 위 줄: 왼쪽은 '어디에 있는지' (🏠 처음 + 화면 이름), 오른쪽은 그 화면에서 할 일 -->
+<header>
+  <div id="brand" class="brand"><span class="logo">🛠️</span><span class="bname">우리 집 게임 공방</span></div>
+  <button id="homeBtn" class="btn" title="처음 화면으로"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span class="bl">처음</span></button>
+  <div id="ptitle" class="ptitle"></div>
+  <div class="spacer"></div>
+  <div id="meter" class="meter makeonly" title="오늘 쓴 클로드 사용료 / 하루 예산">
+    <span id="meterText">—</span>
+    <div class="bar"><div id="meterBar"></div></div>
+  </div>
+  <button id="expBtn" class="btn makeonly hidden"></button>
+  <button id="undoBtn" class="btn makeonly" title="아까 모습으로 돌아가기"><svg class="ic" aria-hidden="true"><use href="#i-undo"/></svg><span class="bl">되돌리기</span></button>
+  <button id="exportBtn" class="btn btn-make makeonly" title="게임을 파일 하나로 내 컴퓨터에 가져와요. 공방이 꺼져 있어도 놀 수 있어요 (버전 번호가 붙어요)"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg><span class="bl">내려받기</span></button>
+  <div class="sep makeonly dadonly"></div>
+  <button id="hostBtn" class="btn dadonly" title="멀리 있는 아이가 들어오게 하기"><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg><span>아이 접속</span></button>
+  <button id="dadBtn" class="btn btn-icon dadonly" title="아빠 메뉴" aria-label="아빠 메뉴"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg></button>
+</header>
+
+<!-- 처음 화면: 인사 + 새로 만들기/이어서 만들기 + 우리 집 게임 (카드마다 바로 ▶ 놀기 · 🛠️ 고치기) -->
+<section id="homeView" class="view home hidden">
+  <div class="floaties" aria-hidden="true"><span>🎮</span><span>👾</span><span>⭐</span><span>🚀</span><span>🧩</span><span>👻</span><span>🎲</span><span>💎</span></div>
+  <div class="hwrap">
+    <div class="hero">
+      <h1 class="hello"><span class="wave">👋</span> 안녕! 오늘은 뭐 할까?</h1>
+      <p class="sub" id="heroSub">게임을 골라 바로 놀거나, 클로드와 함께 새 게임을 만들어요.</p>
+      <div class="hacts">
+        <button id="tNew" class="btn btn-xl btn-make"><svg class="ic" aria-hidden="true"><use href="#i-sparkle"/></svg>새 게임 만들기</button>
+        <button id="tResume" class="btn btn-xl btn-fix hidden"></button>
+      </div>
+      <div id="connectBox" class="connectbox"></div><!-- 멀리 있는 아이: 아빠 공방에 안 붙어 있을 때 -->
+    </div>
+    <div class="shelfhead"><h2 id="shelfTitle">🎮 우리 집 게임</h2><span id="gcount" class="count"></span></div>
+    <div id="gameGrid" class="ggrid"></div>
+    <div id="keepLine" class="keepline hidden" aria-live="polite"></div>
+    <div id="offFoot" class="offfoot"></div>
+  </div>
+</section>
+
+<main>
+  <section id="chatCol" class="col">
+    <button class="strip" data-col="chat" title="펼치기"><span class="chip c1">💬</span><span class="vt">클로드와 이야기</span><span class="ping"></span></button>
+    <div class="colhead"><h2><span class="chip c1">💬</span><span class="htxt">클로드와 이야기</span></h2><div class="hright"><div id="status" class="status idle"><span class="dot"></span><span id="statusText">네 차례예요</span></div><button class="fold" data-col="chat" title="접기">‹</button></div></div>
+    <div id="chat" class="scroll"></div>
+    <div id="dock" class="dock hidden" aria-live="polite"></div>
+    <div id="attach" class="attach"></div>
+    <div class="compose">
+      <textarea id="input" rows="3" placeholder="만들고 싶은 게임을 말해 줘!"></textarea>
+      <div class="row">
+        <button id="micBtn" class="btn btn-icon mic" title="말로 하기" aria-label="말로 하기"><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg></button>
+        <button id="pointBtn" class="btn btn-icon" title="게임 화면에서 가리키기" aria-label="게임 화면에서 가리키기"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg></button>
+        <button id="fileBtn" class="btn btn-icon" title="파일 올리기 (그림 · 소리 · 3D 모델)" aria-label="파일 올리기"><svg class="ic" aria-hidden="true"><use href="#i-clip"/></svg></button>
+        <input type="file" id="fileIn" class="hidden" multiple accept="image/png,image/jpeg,image/gif,image/webp,audio/*,.mp3,.ogg,.wav,.m4a,.glb">
+        <div class="spacer"></div>
+        <button id="stopBtn" class="btn btn-danger hidden"><svg class="ic" aria-hidden="true"><use href="#i-stop"/></svg>멈춰</button>
+        <button id="sendBtn" class="btn btn-play" title="보내기 (Ctrl+Enter로도 보낼 수 있어요)">보내기<svg class="ic" aria-hidden="true"><use href="#i-send"/></svg></button>
+      </div>
+    </div>
+  </section>
+
+  <div class="split" id="split1" title="끌어서 크기 조절 · 두 번 누르면 처음 크기"></div>
+
+  <section id="playCol" class="col">
+    <button class="strip" data-col="play" title="펼치기"><span class="chip c2">🎮</span><span class="vt">게임 미리보기</span><span class="ping"></span></button>
+    <div class="playbar">
+      <h2><span class="chip c2">🎮</span>게임 미리보기</h2>
+      <div class="spacer"></div>
+      <label class="toggle"><input type="checkbox" id="autoReload" checked> 저절로 새로 고침</label>
+      <button id="reloadBtn" class="btn btn-sm"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg>새로 고침</button>
+      <button id="openBtn" class="btn btn-sm"><svg class="ic" aria-hidden="true"><use href="#i-expand"/></svg>크게 보기</button>
+      <button class="fold" data-col="play" title="접기">–</button>
+    </div>
+    <div class="stage">
+      <iframe id="preview" title="게임 미리보기" allow="autoplay; fullscreen; microphone; gamepad"></iframe>
+      <div id="pload" class="pload hidden"></div>
+      <div id="botLayer" class="botLayer hidden" title="Claude가 게임을 해 보는 중이에요. 끝나면 다시 할 수 있어요.">
+        <div class="botTop"><span class="botDot"></span>🤖 Claude가 직접 해 보는 중 <span id="botCount"></span></div>
+        <div id="botCursor" class="botCursor"></div>
+        <div id="botSay" class="botSay"></div>
+      </div>
+      <div id="workNote" class="worknote hidden" title="클로드가 고치는 동안 이 화면은 자꾸 새로 고쳐져요. 놀고 싶으면 ▶ 놀기 (마지막으로 다 고친 버전)"><span>🛠️ 클로드가 고치는 중이에요</span><button id="workPlay" class="btn btn-sm btn-play"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>놀기</button></div>
+      <div id="pointLayer" class="pointLayer hidden"><div class="pointHint">📍 가리키고 싶은 곳을 눌러요 (취소: Esc)</div></div>
+    </div>
+  </section>
+
+  <div class="split" id="split2" title="끌어서 크기 조절 · 두 번 누르면 처음 크기"></div>
+
+  <section id="feedCol" class="col">
+    <button class="strip" data-col="feed" title="펼치기"><span class="chip c3">👀</span><span class="vt">클로드가 하는 일</span><span class="ping"></span></button>
+    <div class="colhead"><h2><span class="chip c3">👀</span><span class="htxt">클로드가 하는 일</span></h2><button class="fold" data-col="feed" title="접기">›</button></div>
+    <div id="feed" class="scroll"></div>
+  </section>
+</main>
+<!-- 좁은 화면(휴대폰)의 만들기 화면: 세 칸 대신 아래 탭 하나씩 -->
+<nav id="mtabs" class="mtabs" aria-label="만들기 화면 칸 고르기">
+  <button data-tab="chat"><span class="ti">💬</span>이야기<i class="ping"></i></button>
+  <button data-tab="play"><span class="ti">🎮</span>게임<i class="ping"></i></button>
+  <button data-tab="feed"><span class="ti">👀</span>하는 일<i class="ping"></i></button>
+</nav>
+
+<!-- 게임 소개 -->
+<section id="detailView" class="view detailview hidden">
+  <div id="dBg" class="dbg"></div>
+  <div id="gameDetail" class="detail"></div>
+</section>
+
+<!-- 게임 놀기: 게임만 화면 가득. 맨 위 줄은 마우스를 맨 위로 올릴 때만 나온다 -->
+<section id="playView" class="playview hidden">
+  <iframe id="playFrame" title="게임" allow="autoplay; fullscreen; microphone; gamepad"></iframe>
+  <div id="pvload" class="pload hidden"></div>
+  <div id="pvEdge" class="pvedge"></div>
+  <button id="pvMenu" class="pvmenu" aria-label="메뉴 (나가기 · 전체 화면)">⋯</button>
+  <div id="pvBar" class="pvbar">
+    <button id="pvBack" class="btn btn-sm"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg>나가기</button>
+    <b id="pvName"></b>
+    <div id="pvFam" class="pvfam"></div>
+    <span class="pvhint">마우스를 맨 위로 올리면 이 줄이 다시 나와요 · 마우스가 갇히면 Esc</span>
+    <div class="spacer"></div>
+    <button id="pvPad" class="btn btn-sm touchonly" title="게임 위에 조이스틱 · 버튼 보이기"></button>
+    <button id="pvFull" class="btn btn-sm"><svg class="ic" aria-hidden="true"><use href="#i-expand"/></svg>전체 화면</button>
+  </div>
+  <div id="pvFresh" class="pvfresh hidden"><span id="pvFreshText">✨ 클로드가 다 고쳤어요!</span><button id="pvRestart" class="btn btn-sm btn-play"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg><span id="pvRestartText">고친 게임으로 다시 놀기</span></button></div>
+</section>
+
+<div id="modal" class="modal hidden">
+  <div class="card">
+    <div id="modalBody"></div>
+  </div>
+</div>
+<div id="zoom" class="zoom hidden"><img id="zoomImg" alt=""></div>
+<div id="askBox" class="ask hidden"></div>
+
+<script>
+// 공방과 이야기하는 길.
+// - 이 PC(아빠 화면): 공방 서버에 바로 묻는다. 그리고 "아이 접속"을 열면 멀리 있는 아이의 요청을 대신 서버에 전해 준다 (중계).
+// - 멀리 있는 아이(게임공방 접속.html): YAJA처럼 PeerJS 방 코드로 아빠 화면에 붙어서, 모든 요청을 그 통로로 보낸다.
+// 아빠 화면이 허락한 사람만, 정해진 요청만 지나갈 수 있다 (아빠 메뉴·설정은 안 됨).
+(function () {
+  'use strict';
+  const PREFIX = 'gongbang-family-';
+  const PEER_JS = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
+  const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const jsonPost = (p, b) => ({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b || {}) });
+
+  // ── 이 PC에서 ──
+  const local = {
+    remote: false,
+    isOpen: () => true,
+    get: (p) => fetch(p).then((r) => r.json()),
+    post: (p, b) => fetch(p, jsonPost(p, b)).then((r) => r.json()),
+    blob: (p) => fetch(p).then((r) => { if (!r.ok) throw new Error(`${r.status}`); return r.blob(); }),
+    events(project, onEv, onErr) {
+      const es = new EventSource(`/api/events?project=${encodeURIComponent(project)}`);
+      es.onmessage = (m) => onEv(JSON.parse(m.data));
+      es.onerror = () => onErr && onErr();
+      return () => es.close();
+    },
+    imgSrc: (u) => Promise.resolve(u),
+  };
+
+  // ── 멀리 있는 아이 쪽 ──
+  // 안부(ping) 시간: 10초마다 묻고, 물은 뒤 25초 넘게 아무 소식이 없으면 끊긴 것으로 본다 (5초마다 살핌)
+  const HB = () => Object.assign({ ping: 10000, limit: 25000, tick: 5000 }, window.GB_HB || {});
+
+  function remoteClient() {
+    let peer = null, conn = null, seq = 0, evCb = null, errCb = null, sub = null;
+    const pending = new Map();
+    const imgs = new Map();
+    const cid = localStorage.getItem('gongbang.cid') || Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, '0')).join('');
+    localStorage.setItem('gongbang.cid', cid);
+    const send = (m) => { if (conn && conn.open) conn.send(m); };
+    const failAll = (why) => { for (const p of pending.values()) p.rej(new Error(why)); pending.clear(); };
+
+    const api = {
+      remote: true,
+      isOpen: () => !!(conn && conn.open), // 지금 아빠 공방과 이어져 있나 (꺼져 있으면 받아 둔 게임으로)
+      onState: () => {},
+      // 방 코드로 아빠 공방에 붙는다. 아빠가 허락하면 끝난다.
+      connect(code, name) {
+        code = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+        return new Promise((resolve, reject) => {
+          if (!window.Peer) return reject(new Error('온라인 모듈을 불러오지 못했어요. 인터넷 연결을 확인하세요.'));
+          try { peer && peer.destroy(); } catch (e) { /* 이미 닫힘 */ }
+          const mine = (peer = new window.Peer());
+          let settled = false, waiting = false;
+          const fail = (msg) => { if (peer !== mine) return; if (!settled) { settled = true; reject(new Error(msg)); } else api.onState('closed', msg); };
+          // 아빠 방이 닫혀 있으면 PeerJS 가 한참 답을 안 줄 때가 있다: 20초 안에 닿지 않으면 그만 (허락을 기다리는 중이면 그대로)
+          const giveUp = setTimeout(() => {
+            if (settled || waiting || peer !== mine) return;
+            settled = true;
+            reject(new Error('아빠 컴퓨터의 공방에 닿지 않아요. 아빠 컴퓨터가 꺼져 있거나 "아이 접속"이 닫혀 있어요.'));
+            peer = null;
+            try { mine.destroy(); } catch (e) { /* 이미 닫힘 */ }
+          }, 20000);
+          peer.on('error', (e) => fail(e.type === 'peer-unavailable' ? '그 코드의 공방을 찾을 수 없어요. 아빠 화면에서 "아이 접속"이 열려 있는지, 코드가 맞는지 확인하세요.' : `연결 문제: ${e.type || e.message}`));
+          peer.on('open', () => {
+            conn = mine.connect(PREFIX + code, { reliable: true });
+            const hb = { asked: 0, heard: Date.now(), answers: false };
+            conn.on('open', () => {
+              send({ t: 'hello', name, cid });
+              // 큰 파일(게임 모델 등)은 수백 조각으로 와서 다 모여야 메시지 하나가 된다. 조각이 오는 동안에도 살아 있는 것으로 본다.
+              try { conn.dataChannel.addEventListener('message', () => { hb.heard = Date.now(); }); } catch (e) { /* 없으면 메시지로만 */ }
+            });
+            // 안부 묻기: 10초마다 "잘 있어요?"를 보내고, 아빠 화면이 25초 넘게 답이 없으면 (답할 줄 아는 화면일 때만)
+            // 아빠 컴퓨터가 잠들었거나 끊긴 것이니 닫는다 → app.js 가 같은 코드로 조용히 다시 잇는다.
+            // 브라우저가 뒤에 있는 창의 시계를 느리게 돌려도, 물은 뒤 답이 왔는지만 보므로 잘못 끊지 않는다.
+            const me = conn;
+            clearInterval(api.watch);
+            api.watch = setInterval(() => {
+              if (conn !== me) { clearInterval(api.watch); return; }
+              const now = Date.now();
+              if (hb.answers && hb.asked > hb.heard && now - hb.asked > HB().limit) { clearInterval(api.watch); try { me.close(); } catch (e) { /* 이미 닫힘 */ } return; }
+              if (hb.asked <= hb.heard && now - hb.asked >= HB().ping && me.open) { hb.asked = now; me.send({ t: 'ping' }); }
+            }, HB().tick);
+            conn.on('data', (d) => {
+              if (!d || typeof d !== 'object') return;
+              hb.heard = Date.now();
+              if (d.t === 'ping') { send({ t: 'pong' }); return; }
+              if (d.t === 'pong') { hb.answers = true; return; }
+              if (d.t === 'welcome') { clearTimeout(giveUp); settled = true; resolve(); if (sub) send({ t: 'sub', project: sub }); api.onState('open'); }
+              else if (d.t === 'wait') { waiting = true; api.onState('waiting'); }
+              else if (d.t === 'denied') fail('아빠가 접속을 허락하지 않았어요.');
+              else if (d.t === 'res') { const p = pending.get(d.id); if (p) { pending.delete(d.id); p.res(d); } }
+              else if (d.t === 'ev') { if (evCb) evCb(JSON.parse(d.data)); }
+              else if (d.t === 'ev_error') { if (errCb) errCb(); }
+            });
+            conn.on('close', () => { failAll('연결이 끊겼어요'); fail('연결이 끊겼어요'); if (errCb) errCb(); });
+          });
+        });
+      },
+      req(method, path, body) {
+        return new Promise((res, rej) => {
+          if (!conn || !conn.open) return rej(new Error('공방과 연결이 끊겨 있어요'));
+          const id = ++seq;
+          pending.set(id, { res, rej });
+          send({ t: 'req', id, method, path, body });
+          setTimeout(() => { if (pending.has(id)) { pending.delete(id); rej(new Error('공방이 답하지 않아요')); } }, 180000);
+        });
+      },
+      get: (p) => api.req('GET', p).then((r) => r.json),
+      post: (p, b) => api.req('POST', p, b).then((r) => r.json),
+      blob: (p) => api.req('GET', p).then((r) => {
+        if (r.status >= 400 || !r.bin) throw new Error(`${r.status}`);
+        return new Blob([r.bin], { type: r.type || 'application/octet-stream' });
+      }),
+      events(project, onEv, onErr) {
+        evCb = onEv; errCb = onErr; sub = project;
+        send({ t: 'sub', project });
+        return () => { evCb = null; errCb = null; sub = null; send({ t: 'unsub' }); };
+      },
+      imgSrc(u) {
+        if (!u || !u.startsWith('/')) return Promise.resolve(u);
+        if (!imgs.has(u)) imgs.set(u, api.blob(u).then((b) => URL.createObjectURL(b)).catch(() => { imgs.delete(u); return ''; }));
+        return imgs.get(u);
+      },
+    };
+    return api;
+  }
+
+  // ── 아빠 화면: 아이 접속 열기(중계) ──
+  // 아이 화면이 부탁할 수 있는 것만 (아빠 메뉴·설정 바꾸기는 없음)
+  const ALLOW = [
+    ['GET', /^\/api\/projects$/],
+    ['POST', /^\/api\/projects$/],
+    ['GET', /^\/api\/bundle\?project=[^&]+(&ready=1)?$/],
+    ['GET', /^\/api\/asset\?project=[^&]+&path=[^&]+(&key=[0-9a-f]{40})?$/],
+    ['GET', /^\/gb-files\/[^/]+\/(renders|uploads)\/[^/]+$/],
+    ['GET', /^\/gb-files\/[^/]+\/thumb\.jpg(\?t=\d+)?$/],
+    ['GET', /^\/gb-files\/[^/]+\/cp\/[0-9a-f]{40}\.jpg$/],
+    ['GET', /^\/api\/checkpoints\?project=[^&]+$/],
+    ['GET', /^\/api\/adopt-check\?project=[^&]+$/],
+    ['GET', /^\/exports\/[^/]+\/[^/]+\.html$/],
+    ['GET', /^\/api\/versions\?project=[^&]+$/],
+    ['POST', /^\/api\/(message|stop|capture-result|export|about|thumb|restore|delete|experiment|adopt)$/],
+  ];
+  function loadPeerJS() {
+    if (window.Peer) return Promise.resolve();
+    return new Promise((res, rej) => {
+      const s = document.createElement('script');
+      s.src = PEER_JS;
+      s.onload = () => res();
+      s.onerror = () => rej(new Error('온라인 모듈(PeerJS)을 불러오지 못했어요. 인터넷 연결을 확인하세요.'));
+      document.head.appendChild(s);
+    });
+  }
+  const host = {
+    peer: null, code: null, state: 'closed', guests: new Map(),
+    onChange: () => {},
+    ask: async () => false, // app.js가 "허락할까요?" 창으로 바꿔 끼운다
+    trusted() { try { return JSON.parse(localStorage.getItem('gongbang.trusted') || '{}'); } catch (e) { return {}; } },
+    forget() { localStorage.removeItem('gongbang.trusted'); },
+    async open(code) {
+      await loadPeerJS();
+      host.close(true);
+      host.code = code || Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => CODE_CHARS[b % CODE_CHARS.length]).join('');
+      host.state = 'opening';
+      host.onChange();
+      const peer = (host.peer = new window.Peer(PREFIX + host.code));
+      clearInterval(host.sweeper);
+      host.sweeper = setInterval(sweep, HB().tick);
+      peer.on('open', () => { host.state = 'open'; localStorage.setItem('gongbang.hostCode', host.code); host.onChange(); });
+      peer.on('connection', (c) => guest(c));
+      peer.on('disconnected', () => { try { if (!peer.destroyed) peer.reconnect(); } catch (e) { /* 다시 시도 */ } });
+      peer.on('error', (e) => {
+        if (e.type === 'unavailable-id') { host.open(); return; } // 코드가 겹치면 새 코드로
+        if (e.type === 'peer-unavailable') return;
+        host.error = e.type || e.message;
+        host.onChange();
+      });
+    },
+    close(keepCode) {
+      clearInterval(host.sweeper);
+      for (const g of host.guests.values()) { try { g.es && g.es.close(); g.conn.close(); } catch (e) { /* 이미 닫힘 */ } }
+      host.guests.clear();
+      if (host.peer) { try { host.peer.destroy(); } catch (e) { /* 이미 닫힘 */ } }
+      host.peer = null;
+      host.state = 'closed';
+      if (!keepCode) localStorage.removeItem('gongbang.hostCode');
+      host.onChange();
+    },
+  };
+  // 끊긴 연결 저절로 지우기 (5초마다 살핀다)
+  // - 연결 상태가 끊김·실패·닫힘이면 바로, 잠깐 흔들림(disconnected)이 20초 넘게 이어지면 지운다
+  // - 10초마다 안부(ping)를 묻는다. 답할 줄 아는 화면(새 접속 파일)이 물은 뒤 25초 넘게 답이 없으면 지운다 (창을 닫았거나 컴퓨터가 잠듦)
+  //   (물은 뒤 답이 왔는지만 보므로, 뒤에 있는 창의 시계가 느려져도 살아 있는 연결을 잘못 지우지 않는다)
+  // - 들어와서 이름도 안 대고 30초가 지나면 지운다 (허락을 기다리는 중이면 그대로)
+  function dropGuest(g, why) {
+    if (!host.guests.has(g.conn.connectionId)) return;
+    host.guests.delete(g.conn.connectionId);
+    try { g.es && g.es.close(); } catch (e) { /* 이미 닫힘 */ }
+    try { g.conn.close(); } catch (e) { /* 이미 닫힘 */ }
+    console.info(`[공방] 끊긴 연결을 지웠어요: ${g.name || '(이름 없음)'} — ${why}`);
+    host.onChange();
+  }
+  function sweep() {
+    const now = Date.now();
+    for (const g of [...host.guests.values()]) {
+      const c = g.conn, pc = c.peerConnection;
+      const st = pc ? pc.connectionState || pc.iceConnectionState : '';
+      const dc = c.dataChannel ? c.dataChannel.readyState : '';
+      if (dc === 'closing' || dc === 'closed' || st === 'failed' || st === 'closed') { dropGuest(g, `연결 ${st || dc}`); continue; }
+      if (st === 'disconnected') { g.shaky = g.shaky || now; if (now - g.shaky > 20000) { dropGuest(g, '20초 넘게 끊김'); continue; } } else g.shaky = 0;
+      if (g.ponged && g.pinged > g.seen && now - g.pinged > HB().limit) { dropGuest(g, '물어봐도 25초 넘게 답이 없음'); continue; }
+      if (!g.cid && !g.asking && now - g.at > 30000) { dropGuest(g, '이름을 대지 않음'); continue; }
+      if (g.ok && g.pinged <= g.seen && now - g.pinged >= HB().ping) { g.pinged = now; try { if (c.open) c.send({ t: 'ping' }); } catch (e) { /* 다음에 */ } }
+    }
+  }
+  function guest(c) {
+    const g = { conn: c, name: '', cid: '', ok: false, es: null, project: null, at: Date.now(), seen: Date.now(), ponged: false, pinged: 0, shaky: 0, asking: false };
+    host.guests.set(c.connectionId, g);
+    const send = (m) => { if (c.open) c.send(m); };
+    c.on('open', () => { try { c.dataChannel.addEventListener('message', () => { g.seen = Date.now(); }); } catch (e) { /* 메시지로만 */ } });
+    c.on('data', async (d) => {
+      if (!d || typeof d !== 'object') return;
+      g.seen = Date.now();
+      if (d.t === 'pong') { g.ponged = true; return; }
+      if (d.t === 'ping') { send({ t: 'pong' }); return; }
+      if (d.t === 'hello' && !g.ok && !g.cid) {
+        g.name = String(d.name || '이름 없음').slice(0, 20);
+        g.cid = String(d.cid || '').slice(0, 40);
+        const trusted = host.trusted();
+        let ok = !!(g.cid && trusted[g.cid]);
+        if (!ok) { send({ t: 'wait' }); g.asking = true; ok = await host.ask(g.name); g.asking = false; g.seen = Date.now(); }
+        if (!ok) { send({ t: 'denied' }); setTimeout(() => c.close(), 500); return; }
+        if (g.cid) { trusted[g.cid] = g.name; localStorage.setItem('gongbang.trusted', JSON.stringify(trusted)); }
+        g.ok = true;
+        send({ t: 'welcome' });
+        host.onChange();
+        return;
+      }
+      if (!g.ok) return;
+      if (d.t === 'sub') {
+        if (g.es) g.es.close();
+        g.project = String(d.project || '');
+        g.es = new EventSource(`/api/events?project=${encodeURIComponent(g.project)}`);
+        g.es.onmessage = (m) => send({ t: 'ev', data: m.data });
+        g.es.onerror = () => send({ t: 'ev_error' });
+        host.onChange();
+      } else if (d.t === 'unsub') {
+        if (g.es) g.es.close();
+        g.es = null;
+        g.project = null;
+      } else if (d.t === 'req') {
+        const path = typeof d.path === 'string' ? d.path : '';
+        const allowed = path.startsWith('/') && !path.startsWith('//') && !path.includes('\\') && ALLOW.some(([m, re]) => m === d.method && re.test(path));
+        if (!allowed) return send({ t: 'res', id: d.id, status: 403, json: { error: '아이 화면에서는 할 수 없는 일이에요' } });
+        try {
+          let body = d.body;
+          if (d.method === 'POST' && path === '/api/message') body = { ...(body && typeof body === 'object' ? body : {}), from: g.name };
+          const r = await fetch(path, d.method === 'POST' ? jsonPost(path, body) : undefined);
+          const type = r.headers.get('content-type') || '';
+          const isJson = path.startsWith('/api/') && !path.startsWith('/api/asset') && type.includes('application/json');
+          if (isJson) send({ t: 'res', id: d.id, status: r.status, json: await r.json() });
+          else send({ t: 'res', id: d.id, status: r.status, type, bin: await r.arrayBuffer() });
+        } catch (e) {
+          send({ t: 'res', id: d.id, status: 500, json: { error: String(e && e.message || e) } });
+        }
+      }
+    });
+    c.on('close', () => { if (g.es) g.es.close(); host.guests.delete(c.connectionId); host.onChange(); });
+    c.on('error', () => { /* close 에서 정리 */ });
+  }
+
+  const api = window.GB_REMOTE ? remoteClient() : local;
+  window.GBNet = { api, host: window.GB_REMOTE ? null : host };
+})();
+
+</script>
+<script>
+// 게임 공방 화면: 대화 / 게임 미리보기 / 클로드가 하는 일 을 실시간으로 그린다.
+// 이 PC(아빠 화면)와 멀리 있는 아이(게임공방 접속.html)가 같은 코드를 쓴다. 차이는 net.js 가 맡는다.
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  // 버튼 아이콘 (index.html 맨 위 그림 모음). 버튼 안에는 그림 글자 대신 이것을 쓴다.
+  const ic = (name) => `<svg class="ic" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+  const net = window.GBNet.api;
+  const host = window.GBNet.host;
+  const REMOTE = net.remote;
+  // 휴대폰 · 태블릿(손가락): 게임에 조이스틱 · 버튼을 그리고, 좁은 화면에서는 만들기 화면의 세 칸을 아래 탭으로 바꾼다
+  const TOUCH = (() => { try { if (localStorage.getItem('gongbang.touch') === '1') return true; } catch (e) { /* 저장소 없음 */ } return matchMedia('(pointer: coarse)').matches; })();
+  const phone = matchMedia('(max-width: 760px), (max-height: 500px)');
+  const APP = !!window.GB_APP; // 인터넷 주소에서 설치한 휴대폰 앱으로 열었나
+  document.body.classList.toggle('touch', TOUCH);
+  const DEV = TOUCH ? '이 휴대폰' : '이 컴퓨터';
+  const OPEN = APP ? '공방 앱을 열면' : '공방 접속 파일을 열면';
+  // 이 화면을 쓰는 사람 이름: 멀리 있는 아이는 들어올 때 쓴 별명, 아빠 컴퓨터는 아빠 메뉴에서 정한 이름 (처음엔 "아빠")
+  const myName = () => (REMOTE ? localStorage.getItem('gongbang.name') || '아이' : localStorage.getItem('gongbang.myName') || '아빠');
+  // 사람마다 늘 같은 색 (이름으로 정한다)
+  const hueOf = (name) => { let h = 0; for (const ch of String(name)) h = (h * 31 + ch.codePointAt(0)) % 360; return (h + 20) % 360; };
+  const chat = $('chat'), feed = $('feed'), input = $('input'), preview = $('preview');
+  const playFrame = $('playFrame');
+  // paused: 만들기 화면이 아닐 때는 미리보기 게임을 멈춰 둔다 (소리가 겹치지 않게)
+  const state = { project: null, unsub: null, items: new Map(), working: false, attach: [], reloadTimer: null, mode: 'real', paused: true, warn: '' };
+
+  // ── 읽기 쉬운 말풍선 ──
+  // 브라우저 기본 말풍선(title)은 글씨가 작고 늦게 떠서 아이들이 읽기 어렵다. 그래서 title 이 붙은 것에 마우스를 올리면
+  // title 을 data-tip 으로 옮기고(기본 말풍선이 안 뜨게) 큰 글씨 말풍선을 띄운다. 코드가 나중에 title 을 다시 써도 올릴 때 또 옮긴다.
+  (function readableTips() {
+    const tip = document.createElement('div');
+    tip.className = 'gtip';
+    tip.setAttribute('role', 'tooltip');
+    tip.hidden = true;
+    document.body.appendChild(tip);
+    let cur = null, timer = 0, touchAt = 0;
+    const take = (el) => {
+      const t = el.getAttribute('title');
+      if (t != null) {
+        el.removeAttribute('title');
+        if (t.trim()) {
+          el.dataset.tip = t;
+          if (!el.hasAttribute('aria-label') && !el.textContent.trim()) el.setAttribute('aria-label', t); // 그림만 있는 단추는 이름으로
+        } else delete el.dataset.tip;
+      }
+      return el.dataset.tip || '';
+    };
+    const hide = () => { clearTimeout(timer); cur = null; tip.classList.remove('on'); tip.hidden = true; };
+    const show = (el) => {
+      if (cur !== el || !el.isConnected) return;
+      const r = el.getBoundingClientRect();
+      if (!r.width && !r.height) return hide();
+      tip.textContent = el.dataset.tip || '';
+      tip.hidden = false;
+      const w = tip.offsetWidth, h = tip.offsetHeight, m = 8, gap = 12;
+      const x = Math.max(m, Math.min(innerWidth - w - m, r.left + r.width / 2 - w / 2));
+      const below = r.bottom + gap + h <= innerHeight - m || r.top - gap - h < m; // 아래가 모자라면 위에
+      tip.dataset.side = below ? 'below' : 'above';
+      tip.style.left = x + 'px';
+      tip.style.top = (below ? r.bottom + gap : r.top - gap - h) + 'px';
+      tip.style.setProperty('--ax', Math.max(16, Math.min(w - 16, r.left + r.width / 2 - x)) + 'px'); // 꼬리는 가리키는 것 가운데로
+      requestAnimationFrame(() => cur === el && tip.classList.add('on'));
+    };
+    const target = (node) => node?.closest?.('[title]:not(iframe), [data-tip]') || null;
+    document.addEventListener('mouseover', (ev) => {
+      const el = target(ev.target);
+      if (el === cur) return;
+      hide();
+      if (!el || !take(el) || Date.now() - touchAt < 800) return; // 손가락으로 누를 때는 띄우지 않는다
+      cur = el;
+      timer = setTimeout(() => show(el), 280);
+    });
+    document.addEventListener('mouseout', (ev) => { if (!ev.relatedTarget) hide(); }); // 창 밖으로
+    document.addEventListener('focusin', (ev) => { // 키보드(Tab)로 옮겨 갔을 때도
+      const el = target(ev.target);
+      if (!el || el === cur || !el.matches(':focus-visible') || !take(el)) return;
+      hide();
+      cur = el;
+      timer = setTimeout(() => show(el), 150);
+    });
+    document.addEventListener('focusout', () => { if (cur && !cur.matches(':hover')) hide(); });
+    document.addEventListener('pointerdown', (ev) => { if (ev.pointerType === 'touch') touchAt = Date.now(); hide(); }, true);
+    for (const t of ['keydown', 'wheel']) document.addEventListener(t, hide, true);
+    addEventListener('scroll', hide, true);
+    addEventListener('blur', hide);
+    document.querySelectorAll('[title]:not(iframe)').forEach(take);
+  })();
+
+  // ── 작은 도구들 ──
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  function md(s) {
+    // 아주 작은 마크다운: 문단, - 목록, **굵게**, `코드`
+    const inline = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>');
+    const out = [];
+    let list = null;
+    for (const line of String(s || '').split('\n')) {
+      const m = line.match(/^\s*[-*•]\s+(.*)$/);
+      if (m) { (list ||= []).push(`<li>${inline(m[1])}</li>`); continue; }
+      if (list) { out.push(`<ul>${list.join('')}</ul>`); list = null; }
+      if (line.trim()) out.push(`<p>${inline(line)}</p>`);
+    }
+    if (list) out.push(`<ul>${list.join('')}</ul>`);
+    return out.join('');
+  }
+  const post = (url, body) => net.post(url, body).catch((e) => ({ error: e.message }));
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const enc = encodeURIComponent;
+  // 맨 아래를 보고 있을 때만 새 글을 따라 내려간다 (위로 올려 읽는 중이면 그대로 둔다)
+  const pinned = new Map([[chat, true], [feed, true]]);
+  for (const el of [chat, feed]) el.addEventListener('scroll', () => pinned.set(el, el.scrollHeight - el.scrollTop - el.clientHeight < 80));
+  const follow = (el) => { if (pinned.get(el)) el.scrollTop = el.scrollHeight; };
+  function stick(el, fn) { fn(); follow(el); }
+  const playUrl = () => `/play/${enc(state.project)}/index.html`;
+
+  if (REMOTE) document.body.classList.add('remote'); // 아빠 메뉴·아이 접속 버튼은 아이 화면에 없다
+
+  // ── 배경 별빛: 처음 화면 · 게임 소개에서만 움직인다 (만들기 · 놀기 화면에서는 멈춰서 게임이 느려지지 않게) ──
+  const fx = (() => {
+    const cv = $('bgfx');
+    const ctx = cv.getContext('2d');
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let stars = [], shoot = null, raf = 0, last = 0, w = 0, h = 0;
+    function size() {
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      w = innerWidth; h = innerHeight;
+      cv.width = w * dpr; cv.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      stars = Array.from({ length: Math.round((w * h) / 8000) }, () => ({
+        x: Math.random() * w, y: Math.random() * h, r: Math.random() * 1.4 + 0.3,
+        p: Math.random() * 6.28, s: Math.random() * 1.6 + 0.4, v: Math.random() * 7 + 2,
+        c: Math.random() < 0.18 ? (Math.random() < 0.5 ? '255,214,90' : '140,225,255') : '255,255,255',
+      }));
+    }
+    function paint(t, dt) {
+      ctx.clearRect(0, 0, w, h);
+      for (const s of stars) {
+        s.y -= s.v * dt;
+        if (s.y < -2) { s.y = h + 2; s.x = Math.random() * w; }
+        ctx.fillStyle = `rgba(${s.c},${0.3 + 0.7 * Math.abs(Math.sin((t / 1000) * s.s + s.p))})`;
+        ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.283); ctx.fill();
+      }
+      if (!shoot && dt && Math.random() < 0.006) shoot = { x: w * (0.35 + Math.random() * 0.6), y: h * Math.random() * 0.35, k: 0 };
+      if (shoot) { // 별똥별
+        shoot.k += dt / 0.9;
+        const k = shoot.k, x = shoot.x - k * 420, y = shoot.y + k * 200;
+        const g = ctx.createLinearGradient(x, y, x + 130, y - 62);
+        g.addColorStop(0, `rgba(255,255,255,${0.95 * (1 - k)})`); g.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.strokeStyle = g; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 130, y - 62); ctx.stroke();
+        if (k >= 1) shoot = null;
+      }
+    }
+    function frame(t) {
+      raf = requestAnimationFrame(frame);
+      if (t - last < 33) return; // 1초에 30번이면 충분
+      const dt = Math.min((t - last) / 1000, 0.1);
+      last = t;
+      paint(t, dt);
+    }
+    function update() {
+      const on = !calm && !document.hidden && ['home', 'game'].includes(document.body.dataset.view);
+      if (on && !raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
+      if (!on && raf) { cancelAnimationFrame(raf); raf = 0; }
+    }
+    size();
+    paint(0, 0);
+    addEventListener('resize', () => { size(); if (!raf) paint(performance.now(), 0); });
+    document.addEventListener('visibilitychange', update);
+    return { update };
+  })();
+
+  // ── 화면 나누기 ──
+  // #/            처음 화면: 새 게임 만들기 · 이어서 만들기 + 우리 집 게임 (카드마다 ▶ 놀기 · 🛠️ 고치기 → 한 번에 간다)
+  // #/game/이름   게임 소개 (카드 그림이나 이름을 누르면)
+  // #/play/이름   놀기 (게임만 화면 가득)
+  // #/make/이름   만들기 (세 칸 화면)
+  // 페이지를 따로 열지 않고 한 화면 안에서 바꾼다: 멀리 있는 아이의 연결과 받아 둔 게임 파일이 그대로 남는다.
+  const hashOf = (view, name) => `#/${view}${name ? '/' + enc(name) : ''}`;
+  const go = (hash) => { if (location.hash === hash) route(); else location.hash = hash; };
+  let viewSeq = 0;
+  let prevHash = '';
+  function show(view, title) {
+    document.body.dataset.view = view;
+    $('homeView').classList.toggle('hidden', view !== 'home');
+    $('detailView').classList.toggle('hidden', view !== 'game');
+    $('playView').classList.toggle('hidden', view !== 'play');
+    $('ptitle').textContent = title || '';
+    if (view !== 'make') document.title = title ? `${title} — 게임 공방` : '우리 집 게임 공방';
+    if (view === 'make' && !layout.closed('play')) resumePreview();
+    else pausePreview();
+    fx.update();
+  }
+  function route() {
+    viewSeq++;
+    const [, view, ...rest] = location.hash.split('/');
+    const name = rest.length ? decodeURIComponent(rest.join('/')) : '';
+    if (view !== 'play') stopPlay();
+    if (REMOTE && !net.isOpen() && !(view === 'play' && name)) {
+      if (view && location.hash !== '#/') { pendingHash = location.hash; history.replaceState(null, '', '#/'); } // 들어가면 그리로
+      showOffline(reconnecting ? '아빠 공방과 연결이 끊겼어요. 저절로 다시 이어 보는 중이에요…' : undefined);
+      prevHash = '#/';
+      return;
+    }
+    document.body.classList.remove('offline'); // 아빠 공방에 붙어 있다 (또는 받아 둔 게임을 하는 중)
+    if (view === 'make' && name) {
+      if (name !== state.project) openProject(name);
+      show('make', `🛠️ ${name} 만들기`);
+    } else if (view === 'play' && name) {
+      // 나가면 온 곳으로 (처음 화면 · 게임 소개 · 만들기)
+      if (!playing) state.playBack = /^#\/(make|game)\//.test(prevHash) ? prevHash : '#/';
+      show('play', name);
+      startPlay(name);
+    } else if (view === 'game' && name) {
+      show('game', '📖 게임 소개');
+      showDetail(name);
+    } else {
+      if (location.hash && location.hash !== '#/') return go('#/'); // 예전 주소(#/games 등)는 처음 화면으로
+      show('home');
+      showHome();
+    }
+    prevHash = location.hash;
+  }
+  window.addEventListener('hashchange', route);
+  $('homeBtn').onclick = () => go('#/');
+  $('brand').onclick = () => go('#/');
+
+  // ── 처음 화면 ──
+  $('tNew').onclick = () => newGame();
+  let projects = [];
+  async function loadProjects() {
+    try { ({ projects } = await net.get('/api/projects')); } catch (e) { if (REMOTE) showOffline(e.message); else showModal(`<h3>공방과 연결이 안 돼요</h3><p>${esc(e.message)}</p>`); }
+    return projects;
+  }
+  const hue = (s) => [...s].reduce((h, c) => (h * 31 + c.codePointAt(0)) % 360, 7);
+  const thumbHtml = (p) => (p.thumb ? `<img data-src="/gb-files/${enc(p.name)}/thumb.jpg?t=${p.thumb}" alt="">` : `<div class="ph" style="--h:${hue(p.name)}">🎮</div>`);
+  const badges = (p) => (p.version ? `<span class="badge done" title="지금 버전 — 클로드가 고칠 때마다 번호가 올라가요${p.versionSaved ? ' (📦 파일로 받아 둔 버전)' : ''}">${p.versionSaved ? '📦 ' : ''}v${p.version}</span>` : '') + (p.hasGame ? '' : '<span class="badge wip">🚧 만드는 중</span>');
+  // ── 🧪 실험: 본 게임은 그대로 두고, 복사본에서 새 아이디어를 따로 해 보기 (마음에 들면 👍 본 게임에 넣기) ──
+  // 받침에 맞는 조사: jo('야자', '을', '를') → '를' (숫자는 읽는 소리로, 모르면 '을(를)')
+  function jo(word, a, b) {
+    const c = String(word).trim().slice(-1), code = c.charCodeAt(0);
+    if (code >= 0xac00 && code <= 0xd7a3) return (code - 0xac00) % 28 ? a : b;
+    if (/[0-9]/.test(c)) return [0, 1, 3, 6, 7, 8].includes(+c) ? a : b;
+    return `${a}(${b})`;
+  }
+  // 실험은 본 게임 바로 뒤에 둔다 (본 게임이 없으면 제자리)
+  function familyOrder(list) {
+    const has = new Set(list.map((p) => p.name));
+    const kids = new Map();
+    for (const p of list) if (p.origin && has.has(p.origin.project)) kids.set(p.origin.project, [...(kids.get(p.origin.project) || []), p]);
+    return list.flatMap((p) => (p.origin && has.has(p.origin.project) ? [] : [p, ...(kids.get(p.name) || [])]));
+  }
+  // 같은 집안: 본 게임 + 그 실험들 (혼자면 [])
+  function familyOf(name, list) {
+    const me = list.find((p) => p.name === name);
+    if (!me) return [];
+    const head = me.origin?.project || name;
+    const fam = [list.find((p) => p.name === head && !p.origin), ...list.filter((p) => p.origin?.project === head)].filter(Boolean);
+    return fam.length > 1 ? fam : [];
+  }
+  const originHtml = (p) => (p.origin ? `<div class="gorigin" title="본 게임은 그대로 두고, 복사본에서 새 아이디어를 해 보는 중이에요">🧪 <b>${esc(p.origin.project)}</b>${p.origin.v ? ` v${p.origin.v}` : ''}에서 갈라진 실험</div>` : '');
+  const hydrate = (root) => root.querySelectorAll('img[data-src]').forEach((im) => net.imgSrc(im.dataset.src).then((s) => { if (s) im.src = s; }));
+  const dayText = (t) => new Date(t).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' });
+
+  const HERO_SUB = '게임을 골라 바로 놀거나, 클로드와 함께 새 게임을 만들어요.';
+  async function showHome() {
+    const seq = viewSeq;
+    document.body.classList.remove('offline');
+    $('heroSub').textContent = HERO_SUB;
+    $('shelfTitle').textContent = '🎮 우리 집 게임';
+    await loadProjects();
+    if (seq !== viewSeq) return;
+    drawKeep();
+    keepSoon(1500); // 처음 화면에 올 때마다 새 버전이 있나 본다 (아이 화면만)
+    const last = localStorage.getItem('gongbang.project');
+    const lp = projects.find((p) => p.name === last);
+    const r = $('tResume');
+    r.classList.toggle('hidden', !lp);
+    if (lp) {
+      r.innerHTML = `${ic('wrench')}<span class="rname">‘${esc(lp.name)}’</span>이어서 만들기`;
+      r.onclick = () => go(hashOf('make', lp.name));
+    }
+    $('gcount').textContent = projects.length ? `${projects.length}개` : '';
+    const grid = $('gameGrid');
+    grid.innerHTML = familyOrder(projects).map((p, i) => `<div class="gcard${p.origin ? ' exp' : ''}" data-p="${esc(p.name)}" style="--i:${i}">
+        <button class="gthumb" data-act="${p.hasGame ? 'play' : 'make'}" title="${p.hasGame ? '바로 놀기' : '이어서 만들기'}">${thumbHtml(p)}<span class="shine"></span><span class="playhint">${ic(p.hasGame ? 'play' : 'wrench')}</span></button>
+        <div class="gbody">
+          <button class="gname" data-act="info" title="게임 소개 보기">${esc(p.name)}</button>${originHtml(p)}
+          <div class="gintro">${esc(p.intro || '아직 소개가 없어요.')}</div>
+          <div class="gmeta">${dayText(p.updated)} ${badges(p)}<button class="btn-link" data-act="info">${ic('book')}소개 보기</button></div>
+          <div class="gacts">
+            ${p.hasGame ? `<button class="btn btn-lg btn-play" data-act="play">${ic('play')}놀기</button>` : ''}
+            <button class="btn btn-lg${p.hasGame ? '' : ' btn-fix'}" data-act="make">${ic('wrench')}${p.hasGame ? '고치기' : '이어서 만들기'}</button>
+          </div>
+        </div>
+      </div>`).join('') || `<div class="noGames"><div class="emoji">🌱</div><b>아직 만든 게임이 없어요</b><span>위의 ✨ 새 게임 만들기를 눌러 첫 게임을 만들어 봐요!</span></div>`;
+    grid.querySelectorAll('.gcard').forEach((card) => {
+      const name = card.dataset.p;
+      card.querySelectorAll('[data-act]').forEach((b) => {
+        b.onclick = () => {
+          const act = b.dataset.act;
+          if (act === 'play') go(hashOf('play', name));
+          else if (act === 'make') go(hashOf('make', name));
+          else go(hashOf('game', name));
+        };
+      });
+    });
+    hydrate(grid);
+  }
+
+  function newGame() {
+    showModal(`<h3>✨ 새 게임 만들기</h3>
+      <p class="hint">게임 이름을 지어 줘요. 이름을 정하면 바로 클로드와 만들기 시작!</p>
+      <div class="new"><input type="text" id="newName" maxlength="40" placeholder="예: 괴물 학교 탈출"><button class="btn btn-make" id="newBtn">${ic('sparkle')}만들기</button></div>
+      <div class="btns"><button class="btn" id="closeM">닫기</button></div>`, true);
+    const create = async () => {
+      const name = $('newName').value.trim();
+      if (!name) return $('newName').focus();
+      const r = await post('/api/projects', { name });
+      if (r.error) return alert(r.error);
+      hideModal();
+      go(hashOf('make', r.name));
+    };
+    $('newBtn').onclick = create;
+    $('newName').onkeydown = (e) => { if (e.key === 'Enter') create(); };
+    $('newName').focus();
+  }
+
+  // ── 게임 소개 (스팀처럼 큰 그림 + 흐린 배경) ──
+  async function showDetail(name, editing) {
+    const seq = viewSeq;
+    await loadProjects();
+    if (seq !== viewSeq) return;
+    const p = projects.find((x) => x.name === name);
+    if (!p) return go('#/');
+    const d = $('gameDetail');
+    const info = editing ? `
+        <h3>소개</h3><textarea id="eIntro" rows="4" maxlength="400" placeholder="어떤 게임인지 한두 문장으로 써 줘">${esc(p.intro)}</textarea>
+        <h3>조작법</h3><textarea id="eCtl" rows="2" maxlength="400" placeholder="예: 방향키로 움직이고 스페이스로 점프">${esc(p.controls)}</textarea>
+        <div class="dbtns"><button class="btn btn-lg btn-make" id="eSave">저장</button><button class="btn btn-lg" id="eCancel">취소</button></div>` : `
+        <h3>소개</h3><p class="intro${p.intro ? '' : ' muted'}">${esc(p.intro || '아직 소개가 없어요. ✏️ 를 눌러 직접 쓰거나, 만들기 화면에서 클로드에게 "소개 써 줘"라고 말해 보세요.')}</p>
+        <h3>조작법</h3><p class="intro${p.controls ? '' : ' muted'}">${esc(p.controls || '—')}</p>
+        ${expBox(p)}
+        <div class="dbtns">
+          ${p.hasGame ? `<button class="btn btn-lg btn-play" id="dPlay">${ic('play')}놀기</button>` : ''}
+          <button class="btn btn-lg${p.hasGame ? '' : ' btn-fix'}" id="dMake">${ic('wrench')}${p.hasGame ? '고치기' : '이어서 만들기'}</button>
+          ${p.hasGame && !p.origin ? '<button class="btn btn-lg" id="dExp" title="본 게임은 그대로 두고, 복사본에서 새 아이디어를 해 봐요">🧪 실험해 보기</button>' : ''}
+          <button class="btn btn-lg" id="dEdit">${ic('pencil')}소개 쓰기</button>
+        </div>
+        ${p.hasGame ? '' : '<p class="muted small">아직 할 수 있는 게임이 없어요. 클로드와 마저 만들어 봐요.</p>'}
+        ${expList(p)}
+        <div class="dmeta"><span>마지막으로 고친 날: ${new Date(p.updated).toLocaleString('ko-KR', { dateStyle: 'long', timeStyle: 'short' })}</span><button class="btn btn-sm btn-ghost btn-warn" id="dDel">${ic('trash')}${p.origin ? '이 실험 버리기' : '이 게임 지우기'}</button></div>`;
+    d.innerHTML = `<div class="dwrap"><div class="dleft"><div class="dthumb">${thumbHtml(p)}</div>${editing ? '' : versionBox(p)}</div>
+        <div class="dinfo"><h1>${esc(p.name)}</h1><div class="gmeta">${badges(p)}</div>${info}</div></div>`;
+    hydrate(d);
+    // 뒤 배경: 게임 사진을 크게 흐리게
+    const bg = $('dBg');
+    bg.style.backgroundImage = '';
+    const img = d.querySelector('.dthumb img');
+    if (img) net.imgSrc(img.dataset.src).then((s) => { if (s && seq === viewSeq) bg.style.backgroundImage = `url("${s}")`; });
+    if (editing) {
+      $('eSave').onclick = async () => {
+        const r = await post('/api/about', { project: p.name, intro: $('eIntro').value, controls: $('eCtl').value });
+        if (r.error) return alert(r.error);
+        showDetail(p.name);
+      };
+      $('eCancel').onclick = () => showDetail(p.name);
+      $('eIntro').focus();
+    } else {
+      if ($('dPlay')) $('dPlay').onclick = () => go(hashOf('play', p.name));
+      $('dMake').onclick = () => go(hashOf('make', p.name));
+      $('dEdit').onclick = () => showDetail(p.name, true);
+      $('dDel').onclick = () => confirmDelete(p.name, !!p.origin);
+      if ($('dExp')) $('dExp').onclick = () => newExperiment(p.name);
+      if ($('dAdopt')) $('dAdopt').onclick = () => adoptExperiment(p.name);
+      if ($('dParent')) $('dParent').onclick = () => go(hashOf('game', p.origin.project));
+      d.querySelectorAll('.xchip').forEach((b) => { b.onclick = () => go(hashOf('game', b.dataset.n)); });
+      if ($('dGet')) $('dGet').onclick = () => getVersion(p.name);
+      drawVersions(p.name, seq);
+      if (REMOTE && p.hasGame) fileStore.game(p.name).then((g) => {
+        if (!g || seq !== viewSeq || !$('dKept')) return;
+        $('dKept').insertAdjacentHTML('beforeend', ` <b>지금 받아 둔 버전: v${g.v ?? '?'}${g.v === p.version ? ' (최신)' : ' — 곧 새 버전으로 바뀌어요'}</b>`);
+      });
+    }
+  }
+
+  // 실험의 소개 화면: 어디서 갈라졌는지 + 👍 본 게임에 넣기
+  function expBox(p) {
+    if (!p.origin) return '';
+    const o = p.origin, parent = projects.find((x) => x.name === o.project && !x.origin);
+    const from = `${o.project}${o.v ? ` v${o.v}` : ''}`;
+    return `<div class="dexp">
+      <p>🧪 <b>${esc(from)}</b>${jo(from, '을', '를')} 복사해서 <b>${esc(o.idea || p.name)}</b>${jo(o.idea || p.name, '을', '를')} 해 보는 실험이에요. 본 게임은 그대로예요.</p>
+      ${parent ? `<p class="muted">마음에 들면 본 게임에 넣어요. ▶ 놀기 화면 위쪽에서 본 게임과 번갈아 해 볼 수도 있어요.</p>
+        <div class="dbtns"><button class="btn btn-lg btn-make" id="dAdopt">👍 본 게임에 넣기</button><button class="btn btn-lg" id="dParent">${ic('book')}본 게임 보기</button></div>`
+        : `<p class="muted">본 게임 '${esc(o.project)}'${jo(o.project, '이', '가')} 지금은 없어요. 이 실험은 그냥 게임처럼 놀고 고칠 수 있어요.</p>`}
+    </div>`;
+  }
+  // 본 게임의 소개 화면: 이 게임의 실험들
+  function expList(p) {
+    const exps = p.origin ? [] : projects.filter((x) => x.origin?.project === p.name);
+    if (!exps.length) return '';
+    return `<h3>🧪 이 게임의 실험 ${exps.length}개</h3><div class="dexps">${exps.map((x) => `<button class="xchip" data-n="${esc(x.name)}" title="${esc(x.name)}">🧪 ${esc(x.origin.idea || x.name)}${x.version ? ` <small>v${x.version}</small>` : ''}</button>`).join('')}</div>`;
+  }
+  function newExperiment(name) {
+    const p = projects.find((x) => x.name === name);
+    const what = `'${name}'${p?.version ? ` v${p.version}` : ''}`;
+    showModal(`<h3>🧪 실험해 보기</h3>
+      <p class="hint">${esc(what)}${jo(what, '을', '를')} 복사해서 새 아이디어를 따로 해 봐요. <b>본 게임은 그대로</b> 있어요.<br>해 보고 마음에 들면 👍 본 게임에 넣고, 아니면 버리면 돼요. 아이디어마다 실험을 하나씩 만들어 비교해 봐도 좋아요.</p>
+      <div class="new"><input type="text" id="expIdea" maxlength="20" placeholder="아이디어 이름 (예: 투명 괴물)"><button class="btn btn-make" id="expGo">🧪 만들기</button></div>
+      <div class="btns"><button class="btn" id="closeM">닫기</button></div>`, true);
+    const make = async () => {
+      const idea = $('expIdea').value.trim();
+      if (!idea) return $('expIdea').focus();
+      $('expGo').disabled = true;
+      $('expGo').textContent = '복사하는 중…';
+      const r = await post('/api/experiment', { project: name, idea, from: myName() });
+      if (r.error) { $('expGo').disabled = false; $('expGo').textContent = '🧪 만들기'; return alert(r.error); }
+      hideModal();
+      go(hashOf('make', r.name));
+    };
+    $('expGo').onclick = make;
+    $('expIdea').onkeydown = (e) => { if (e.key === 'Enter') make(); };
+    $('expIdea').focus();
+  }
+  async function adoptExperiment(name) {
+    const title = '<h3>👍 본 게임에 넣기</h3>';
+    const close = (t = '닫기') => `<div class="btns"><button class="btn" id="closeM">${t}</button></div>`;
+    showModal(`${title}<p class="hint">살펴보는 중…</p>`);
+    let c;
+    try { c = await net.get(`/api/adopt-check?project=${enc(name)}`); } catch (e) { c = { error: e.message }; }
+    const idea = c.idea || projects.find((x) => x.name === name)?.origin?.idea || name;
+    if (c.error) return showModal(`${title}<p>${esc(c.error)}</p>${close()}`, true);
+    if (c.gone) return showModal(`${title}<p>본 게임 '${esc(c.parent)}'${jo(c.parent, '이', '가')} 지금은 없어요 (지워졌어요). 이 실험은 그냥 게임처럼 놀고 고칠 수 있어요.</p>${close()}`, true);
+    const parent = c.parent;
+    let say, can = false;
+    if (c.working) say = '클로드가 이 실험을 고치는 중이에요. 다 고친 뒤에 넣어요.';
+    else if (c.parentWorking) say = `클로드가 본 게임 '${parent}'${jo(parent, '을', '를')} 고치는 중이에요. 다 고친 뒤에 넣어요.`;
+    else if (!c.changed) say = '이 실험은 아직 바뀐 게 없어요. 클로드와 고쳐 본 뒤에 넣어요.';
+    else {
+      can = true;
+      if (!c.clash.length) say = c.now === c.from ? '본 게임은 그대로라서 바로 넣을 수 있어요. 넣으면 본 게임의 새 버전이 돼요.' : `본 게임도 그사이 바뀌었지만 (v${c.from} → v${c.now}) 겹치는 곳이 없어서 바로 넣을 수 있어요.`;
+      else say = `본 게임도 그사이 바뀌었어요 (v${c.from} → v${c.now}). 두 쪽이 모두 고친 파일(${c.clash.join(', ')})은 클로드가 합쳐요. 합치는 모습은 본 게임 만들기 화면에서 볼 수 있어요.`;
+    }
+    showModal(`<h3>👍 '${esc(idea)}'${jo(idea, '을', '를')} 본 게임 '${esc(parent)}'에 넣을까요?</h3>
+      <p class="hint">${esc(say)}</p>
+      ${can ? '<p class="hint">넣은 뒤 이 실험은 휴지통으로 가요. 마음이 바뀌면 본 게임의 ↩️ 되돌리기에서 넣기 전으로 돌아갈 수 있어요.</p>' : ''}
+      <div class="btns"><button class="btn" id="closeM">${can ? '그만두기' : '닫기'}</button>${can ? '<button class="btn btn-make" id="adoptGo">👍 넣기</button>' : ''}</div>`, true);
+    if (!can) return;
+    $('adoptGo').onclick = async () => {
+      $('adoptGo').disabled = true;
+      $('adoptGo').textContent = '넣는 중…';
+      state.adopting = name; // 실험이 휴지통으로 갈 때 오는 소식은 여기서 안내한다
+      const r = await post('/api/adopt', { project: name, from: myName() });
+      if (r.error) { state.adopting = null; return showModal(`${title}<p>${esc(r.error)}</p>${close()}`, true); }
+      forgetProject(name);
+      go(hashOf('make', r.parent));
+      showModal(r.claude
+        ? `<h3>🤖 클로드가 합치는 중이에요</h3><p class="hint">겹치지 않는 곳은 바로 넣었고, 두 쪽이 모두 고친 파일(${esc(r.clash.join(', '))})은 클로드가 합치고 있어요. 다 되면 ▶ 놀기로 해 봐요.</p>${close()}`
+        : `<h3>👍 넣었어요!</h3><p class="hint">'${esc(parent)}'${r.v ? ` v${r.v}` : ''}에 '${esc(idea)}'${jo(idea, '이', '가')} 들어갔어요. ▶ 놀기로 해 봐요.</p>${close()}`, true);
+      setTimeout(() => { if (state.adopting === name) state.adopting = null; }, 5000);
+    };
+  }
+  // 만들기 화면 위쪽: 본 게임이면 🧪 실험해 보기, 실험이면 👍 본 게임에 넣기
+  async function drawExpBtn() {
+    const b = $('expBtn'), name = state.project;
+    let list = projects;
+    if (!list.some((x) => x.name === name)) list = await net.get('/api/projects').then((r) => r.projects || []).catch(() => []);
+    const p = list.find((x) => x.name === name);
+    if (state.project !== name) return;
+    b.classList.toggle('hidden', !p || (!p.origin && !p.hasGame));
+    if (!p) return;
+    b.innerHTML = p.origin ? '👍<span class="bl"> 본 게임에 넣기</span>' : '🧪<span class="bl"> 실험</span>';
+    b.title = p.origin ? `이 실험을 본 게임 '${p.origin.project}'에 넣어요` : '본 게임은 그대로 두고, 복사본에서 새 아이디어를 해 봐요';
+    b.onclick = () => (p.origin ? adoptExperiment(name) : newExperiment(name));
+  }
+
+  // ── 📦 내려받기 · 버전 ──
+  // 게임 모습이 바뀔 때마다 번호(v1, v2 …)가 올라가고, 내려받으면 지금 번호로 파일을 만들어요.
+  // 아빠와 아이가 같은 번호를 받으면 똑같은 게임이라 같이 할 수 있어요.
+  // 'v3을', 'v5를' 처럼 숫자를 읽은 소리에 맞춘 조사 (영·일·삼·육·칠·팔과 십·백은 받침이 있다)
+  const vj = (n, withB, noB) => `v${n}${[0, 1, 3, 6, 7, 8].includes(n % 10) ? withB : noB}`;
+  const mb = (b) => (b < 1e6 ? `${Math.max(1, Math.round(b / 1024))}KB` : `${(b / 1024 / 1024).toFixed(1)}MB`);
+  function versionBox(p) {
+    if (REMOTE) {
+      return `<div class="dvers">
+        <div class="vhead"><h3>💾 ${DEV}에 받아 두기</h3></div>
+        <p class="vdesk" id="dKept">${p.hasGame ? `공방에 들어와 있으면 이 게임의 마지막으로 고친 버전을 저절로 받아 둬요. 아빠 컴퓨터가 꺼져 있어도 ${OPEN} 놀 수 있어요.` : '게임이 생기면 저절로 받아 둬요.'}</p>
+        ${p.hasGame && !TOUCH ? `<button class="btn-link vfile" id="dGet">${ic('download')}USB · 다른 컴퓨터용 파일로 받기</button>` : ''}
+      </div>`;
+    }
+    return `<div class="dvers">
+        <div class="vhead"><h3>📦 내려받기</h3><span>게임을 파일 하나로 내 컴퓨터에 가져와요</span></div>
+        <ul class="vwhy">
+          <li><span>💾</span><span>파일 하나라 USB나 다른 컴퓨터로 옮겨서 놀 수 있어요</span></li>
+          <li><span>🧊</span><span>클로드가 나중에 게임을 바꿔도, 받아 둔 파일은 그대로예요</span></li>
+          <li><span>👫</span><span>같이 놀려면 두 사람 모두 <b>같은 번호</b>를 받아요</span></li>
+        </ul>
+        ${p.hasGame ? `<button class="btn btn-make" id="dGet">${ic('download')}지금 모습 내려받기</button>` : '<p class="muted small">게임이 생기면 내려받을 수 있어요.</p>'}
+        <div id="dVers" class="vlist"></div>
+      </div>`;
+  }
+  async function drawVersions(name, seq) {
+    const box = $('dVers');
+    if (!box) return;
+    let r;
+    try { r = await net.get(`/api/versions?project=${enc(name)}`); } catch (e) { r = { versions: [] }; }
+    if (seq !== viewSeq || !$('dVers')) return;
+    const list = r.versions || [];
+    box.innerHTML = list.length ? list.map((x, i) => `<div class="vitem">
+        <b class="vnum">v${x.v}</b>
+        <span class="vinfo"><span>${esc(whenText(x.ts))}${i === 0 ? ' <em>최신</em>' : ''}</span><small>${esc(x.note || '')}${x.note ? ' · ' : ''}${mb(x.bytes)}</small></span>
+        ${x.exists ? `<button class="btn btn-sm" data-v="${x.v}">${ic('download')}받기</button>` : '<small class="gone">파일 없음</small>'}
+      </div>`).join('') : '<div class="vtip">아직 내려받은 버전이 없어요.</div>';
+    box.querySelectorAll('button[data-v]').forEach((b) => { b.onclick = () => getVersion(name, Number(b.dataset.v)); });
+  }
+  function saveAs(href, filename) {
+    const a = document.createElement('a');
+    a.href = href;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+  async function getVersion(name, v) {
+    const failed = (msg) => showModal(`<h3>지금은 못 받아요</h3><p>${esc(msg)}</p><div class="btns"><button class="btn" id="closeM">닫기</button></div>`, true);
+    showModal(v ? `<h3>📦 v${v} 받는 중…</h3>` : '<h3>📦 내려받을 파일을 만드는 중…</h3><p class="hint">게임이 크면 조금 걸려요.</p>');
+    const r = await post('/api/export', v ? { project: name, v } : { project: name });
+    if (r.error) return failed(r.error);
+    let href = r.url;
+    if (REMOTE) {
+      showModal(`<h3>📦 v${r.v} 받는 중… (${mb(r.bytes)})</h3><p class="hint">아빠 컴퓨터에서 가져오고 있어요.</p>`);
+      try { href = URL.createObjectURL(await net.blob(r.url)); } catch (e) { return failed(e.message); }
+    }
+    saveAs(href, r.filename);
+    const what = v ? '' : r.isNew ? `지금 모습(<b>v${r.v}</b>)을 파일로 만들었어요. ` : `지금 모습은 <b>${vj(r.v, '과', '와')}</b> 똑같아서 받아 둔 파일 그대로 받아요. `;
+    showModal(`<h3>📦 ${esc(name)} v${r.v}</h3>
+      <p>${what}받기를 시작했어요 (${mb(r.bytes)}).</p>
+      ${REMOTE ? '<p class="why">💾 이 파일은 USB에 담거나 다른 컴퓨터로 옮겨서 놀 수 있어요. (이 컴퓨터에서는 공방 접속 파일만 열면 받아 둔 게임으로 놀 수 있어요.)</p>' : ''}
+      ${r.fromCheckpoint ? '<p class="hint">🛠️ 클로드가 지금 고치는 중이라, 고치기 시작하기 <b>전</b> 모습으로 만들었어요.</p>' : ''}
+      <div class="where">
+        <p>📥 <b>${esc(r.filename)}</b> 파일은 이 컴퓨터의 <b>다운로드</b> 폴더에 들어가요.</p>
+        <p>브라우저 오른쪽 위의 <span class="keycap">${ic('download')}</span> 단추를 누르면 바로 보여요.</p>
+        <ol class="howto">
+          <li><span><b>파일 이름</b>을 누르면 게임의 시작 화면이 열려요.</span></li>
+          <li><span><b>▶ 시작</b>을 누르면 화면 가득 커져요.</span></li>
+          <li><span>그만 놀 때는 <b>Esc</b>를 누르고 창을 닫아요.</span></li>
+        </ol>
+        <p class="move">파일은 다른 폴더나 USB로 옮겨도 돼요. 게임이 파일 하나에 다 들어 있어요.</p>
+      </div>
+      <p class="hint">크롬이나 엣지에서 돼요 (인터넷은 필요해요). 시작 화면 아래에 버전(<b>v${r.v}</b>)이 보여요.<br>둘이 같이 하려면 두 사람 모두 <b>${vj(r.v, '을', '를')}</b> 받으세요.</p>
+      <div class="btns">${REMOTE ? '' : `<button class="btn" id="playM">${ic('play')}열어 보기</button>`}<button class="btn btn-make" id="closeM">닫기</button></div>`, true);
+    if ($('playM')) $('playM').onclick = () => window.open(r.url, '_blank');
+    if (document.body.dataset.view === 'game' && $('dVers')) drawVersions(name, viewSeq);
+  }
+
+  // ── 게임 지우기: 휴지통으로 옮긴다 (아빠 메뉴에서 되살릴 수 있다) ──
+  function confirmDelete(name, isExp) {
+    showModal(`<h3>🗑️ ${isExp ? '이 실험을 버릴까요?' : '이 게임을 지울까요?'}</h3>
+      <p class="delname">${esc(name)}</p>
+      <p class="hint">${isExp ? '본 게임은 그대로예요. ' : ''}게임 목록에서 사라져요. 잘못 지웠다면 ${REMOTE ? '아빠에게 말해 주세요. 아빠 메뉴의 휴지통에서 다시 살릴 수 있어요.' : '⚙️ 아빠 메뉴의 휴지통에서 다시 살릴 수 있어요.'}</p>
+      <div class="btns"><button class="btn" id="closeM">그만두기</button><button class="btn btn-danger" id="delM">${ic('trash')}${isExp ? '버리기' : '지우기'}</button></div>`, true);
+    $('delM').onclick = async () => {
+      $('delM').disabled = true;
+      const r = await post('/api/delete', { project: name });
+      if (r.error) return showModal(`<h3>지우지 못했어요</h3><p>${esc(r.error)}</p><div class="btns"><button class="btn" id="closeM">닫기</button></div>`, true);
+      forgetProject(name);
+      hideModal();
+      go('#/');
+    };
+  }
+  // 지운 게임을 붙잡고 있지 않게 (실시간 소식 끊기, "이어서 만들기"에서 빼기)
+  function forgetProject(name) {
+    if (localStorage.getItem('gongbang.project') === name) localStorage.removeItem('gongbang.project');
+    if (!name || state.project !== name) return;
+    if (state.unsub) state.unsub();
+    state.unsub = null;
+    state.project = null;
+    blankPreview();
+  }
+
+  // ── 놀기: 게임만 화면 가득 ──
+  let playing = null;
+  function pvLoading(text) {
+    $('pvload').textContent = text || '';
+    $('pvload').classList.toggle('hidden', !text);
+  }
+  // 맨 위 줄: 처음 3초만 보여 주고 숨긴다. 마우스를 맨 위 가장자리로 올리면 다시 나온다.
+  let barTimer = null;
+  function showBar(ms) {
+    clearTimeout(barTimer);
+    $('playView').classList.add('bar');
+    if (ms) barTimer = setTimeout(hideBar, ms);
+  }
+  function hideBar() {
+    clearTimeout(barTimer);
+    if (!TOUCH && $('pvBar').matches(':hover')) return; // 손가락으로 누른 뒤에는 :hover 가 남아 있어서 묻지 않는다
+    $('playView').classList.remove('bar');
+    if (playing) playFrame.focus();
+  }
+  // 줄 위에 마우스가 있는 동안은 그대로, 게임 쪽으로 내려가면 곧 숨긴다
+  const hideSoon = (ms) => { clearTimeout(barTimer); barTimer = setTimeout(hideBar, ms); };
+  $('pvEdge').addEventListener('mouseenter', () => showBar(2500));
+  $('pvEdge').addEventListener('mouseleave', () => hideSoon(900));
+  $('pvBar').addEventListener('mouseenter', () => clearTimeout(barTimer));
+  $('pvBar').addEventListener('mouseleave', () => hideSoon(700));
+  $('pvMenu').onclick = () => showBar(4000); // 손가락: 왼쪽 위 ⋯ 를 누르면 윗줄이 나온다
+  // 🎮 게임 버튼 (휴대폰): 게임 위에 조이스틱 · 버튼을 그릴지 (이 기기에 기억)
+  const padOn = () => localStorage.getItem('gongbang.pad') !== '0';
+  function drawPadBtn() {
+    $('pvPad').classList.toggle('on', padOn());
+    $('pvPad').innerHTML = `🎮 ${padOn() ? '버튼 끄기' : '버튼 켜기'}`;
+  }
+  $('pvPad').onclick = () => {
+    localStorage.setItem('gongbang.pad', padOn() ? '0' : '1');
+    drawPadBtn();
+    showBar(2500);
+    if (playing) padTo(playFrame.contentWindow, playing.name);
+    if (state.project) padTo(preview.contentWindow, state.project);
+  };
+  drawPadBtn();
+  // 게임이 물으면 (게임 안 도우미 gb-pad-ask) 그 게임의 조작법 한 줄을 알려 준다 → 휴대폰에서 조이스틱 · 버튼을 그린다
+  async function padTo(win, name, fresh) {
+    if (!TOUCH || !win || !name) return;
+    const load = () => net.get('/api/projects').then((r) => r.projects || projects).catch(() => projects);
+    if (fresh && net.isOpen()) projects = await load();
+    let found = projects.find((x) => x.name === name);
+    if (!found && net.isOpen()) { projects = await load(); found = projects.find((x) => x.name === name); } // 놀기 주소로 바로 열어서 목록을 아직 못 받았을 때
+    let controls = found?.controls;
+    if (controls == null && REMOTE) controls = (await fileStore.game(name).catch(() => null))?.controls;
+    try { win.postMessage({ type: 'gb-pad', controls: controls || '', on: padOn() }, '*'); } catch (e) { /* 그사이 다른 게임으로 */ }
+  }
+
+  async function startPlay(name) {
+    if (playing?.name === name) return;
+    const me = (playing = { name, at: Date.now() });
+    $('pvName').textContent = name;
+    drawFamily(name, me);
+    showBar(3000);
+    // 휴대폰: 놀기는 화면 가득 (주소창 · 알림줄 없이). 안 되면 윗줄의 전체 화면 버튼으로
+    if (TOUCH && !document.fullscreenElement && $('playView').requestFullscreen) $('playView').requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
+    playFrame.addEventListener('load', () => playFrame.focus(), { once: true });
+    // 클로드가 고치는 중이어도 '놀기'는 마지막으로 다 고친 버전을 연다 (가운데 미리보기는 고치는 파일 그대로)
+    if (!REMOTE) {
+      const r = await net.get(`/api/ready?project=${enc(name)}`).catch(() => ({ id: 'now' }));
+      if (playing !== me) return;
+      playFrame.src = `/ready/${enc(name)}/${enc(r.id || 'now')}/index.html`;
+      return;
+    }
+    try {
+      let html;
+      if (net.isOpen()) {
+        html = await remoteHtml(name, pvLoading, true);
+        keepSoon(2000); // 방금 받은 파일로 금방 받아 둔다
+      } else {
+        const r = await savedHtml(name);
+        html = r.html;
+        $('pvName').textContent = `${name}${r.g.v ? ` · v${r.g.v}` : ''} (받아 둔 게임)`;
+      }
+      if (playing !== me) return;
+      playFrame.removeAttribute('src');
+      playFrame.srcdoc = html;
+    } catch (e) {
+      if (playing === me) pvLoading(`게임을 불러오지 못했어요: ${e.message}`);
+    }
+  }
+  // 놀기 화면 위쪽: 본 게임과 실험들을 눌러 번갈아 해 보기 (비교)
+  async function drawFamily(name, me) {
+    const box = $('pvFam');
+    box.innerHTML = '';
+    let list;
+    if (REMOTE && !net.isOpen()) list = await fileStore.games().catch(() => []);
+    else list = await net.get('/api/projects').then((r) => r.projects || projects).catch(() => projects); // 버전 번호가 지금 것이게
+    if (playing !== me) return;
+    const fam = familyOf(name, list).filter((p) => p.hasGame !== false);
+    if (!fam.length) return;
+    box.innerHTML = fam.map((p) => {
+      const v = p.version ?? p.v;
+      return `<button class="famchip${p.name === name ? ' on' : ''}" data-n="${esc(p.name)}" title="${esc(p.name)}">${p.origin ? `🧪 ${esc(p.origin.idea || p.name)}` : esc(p.name)}${v ? ` <small>v${v}</small>` : ''}</button>`;
+    }).join('');
+    box.querySelectorAll('.famchip').forEach((b) => { b.onclick = () => { if (b.dataset.n !== playing?.name) go(hashOf('play', b.dataset.n)); }; });
+  }
+  function stopPlay() {
+    if (!playing) return;
+    playing = null;
+    $('pvFresh').classList.add('hidden');
+    pvLoading('');
+    playFrame.removeAttribute('srcdoc');
+    playFrame.src = 'about:blank';
+    clearTimeout(barTimer);
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  }
+  // 나가기: 5초 넘게 했으면 지금 화면을 게임 목록 사진으로 남긴다
+  $('pvBack').onclick = async () => {
+    const p = playing;
+    if (p && Date.now() - p.at > 5000 && net.isOpen()) {
+      pvLoading('나가는 중…');
+      const shot = await captureFrame(null, playFrame, 2500);
+      if (shot.dataUrl) await post('/api/thumb', { project: p.name, dataUrl: shot.dataUrl });
+    }
+    go(state.playBack || '#/');
+  };
+  // 하는 동안 클로드가 다 고쳤으면: 고친 게임으로 다시 시작 (전체 화면은 그대로)
+  $('pvRestart').onclick = () => {
+    const name = playing?.name;
+    $('pvFresh').classList.add('hidden');
+    if (!name) return;
+    if (state.st?.fresh) state.freshSeen = `${name}:${state.st.fresh.v}`;
+    playing = null;
+    startPlay(name);
+  };
+  $('pvFull').onclick = () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else $('playView').requestFullscreen().then(() => playFrame.focus()).catch(() => {});
+  };
+
+  function openProject(name) {
+    state.project = name;
+    localStorage.setItem('gongbang.project', name);
+    document.title = `${name} 만들기 — 게임 공방`;
+    chat.innerHTML = '';
+    feed.innerHTML = '';
+    state.paused = true; // 만들기 화면을 열 때 새로 불러온다
+    blankPreview();
+    connect();
+    $('expBtn').classList.add('hidden');
+    drawExpBtn();
+  }
+
+  // ── 만들기 화면의 세 칸: 접기 · 펼치기 · 끌어서 크기 조절 (이 컴퓨터에 기억) ──
+  const layout = (() => {
+    const KEY = 'gongbang.layout';
+    const main = document.querySelector('main');
+    const cols = { chat: $('chatCol'), play: $('playCol'), feed: $('feedCol') };
+    const STRIP = 48, SPLIT = 12, PAD = 24; // 접힌 띠 · 손잡이 · 바깥 여백 (px)
+    const MIN = { c1: 290, c3: 220 }, MIN_PLAY = 320;
+    let L = { c1: 0, c3: 0, closed: {} }; // c1·c3 = 0 이면 처음 크기
+    try { const o = JSON.parse(localStorage.getItem(KEY) || '{}'); L = { c1: +o.c1 || 0, c3: +o.c3 || 0, closed: { ...(o.closed || {}) } }; } catch { /* 처음 크기 */ }
+    let peek = false; // 미리보기를 접어 두었어도 클로드가 게임 화면을 볼 때는 잠깐 편다
+    const save = () => localStorage.setItem(KEY, JSON.stringify(L));
+    // 좁은 화면: 탭 하나만 보인다. 나머지 칸도 그대로 살아 있다 (게임은 계속 돌고, 클로드가 화면 사진도 찍을 수 있게 visibility 로 가린다)
+    let tab = 'chat';
+    const tabBtns = [...$('mtabs').querySelectorAll('button')];
+    function setTab(k) {
+      tab = k;
+      document.body.dataset.tab = k;
+      for (const b of tabBtns) { b.classList.toggle('on', b.dataset.tab === k); if (b.dataset.tab === k) b.classList.remove('new'); }
+      if (k === 'chat' && phone.matches) requestAnimationFrame(() => { chat.scrollTop = chat.scrollHeight; });
+    }
+    for (const b of tabBtns) b.onclick = () => setTab(b.dataset.tab);
+    setTab('chat');
+    const isClosed = (k) => !phone.matches && !!L.closed[k] && !(k === 'play' && peek);
+    const openCount = () => Object.keys(cols).filter((k) => !L.closed[k]).length;
+    function widths() {
+      const W = main.clientWidth || innerWidth;
+      let c1 = L.c1 || Math.max(300, W * 0.25), c3 = L.c3 || Math.max(280, W * 0.23);
+      // 미리보기가 너무 좁아지지 않게 줄인다
+      const room = W - PAD - SPLIT * 2 - MIN_PLAY - (isClosed('chat') ? STRIP : 0) - (isClosed('feed') ? STRIP : 0);
+      const want = (isClosed('chat') ? 0 : c1) + (isClosed('feed') ? 0 : c3);
+      if (want > room && want > 0) { const k = Math.max(0, room) / want; c1 *= k; c3 *= k; }
+      return { W, c1: Math.max(MIN.c1, c1), c3: Math.max(MIN.c3, c3) };
+    }
+    function apply() {
+      if (phone.matches) { // 탭으로 (세 칸 나누기 · 접기는 넓은 화면에서만)
+        main.style.gridTemplateColumns = '';
+        for (const k in cols) cols[k].classList.remove('closed');
+        return;
+      }
+      const { c1, c3 } = widths();
+      const ch = isClosed('chat'), pl = isClosed('play'), fe = isClosed('feed');
+      const a = ch ? `${STRIP}px` : pl ? `minmax(0, ${Math.round(c1)}fr)` : `${Math.round(c1)}px`;
+      const c = fe ? `${STRIP}px` : pl ? `minmax(0, ${Math.round(c3)}fr)` : `${Math.round(c3)}px`;
+      const b = pl ? `${STRIP}px` : 'minmax(0, 1fr)';
+      main.style.gridTemplateColumns = `${a} ${SPLIT}px ${b} ${SPLIT}px ${c}`;
+      for (const k in cols) cols[k].classList.toggle('closed', isClosed(k));
+      document.querySelectorAll('.fold').forEach((f) => f.classList.toggle('hidden', openCount() <= 1)); // 마지막 한 칸은 못 접는다
+      $('split1').classList.toggle('off', ch || pl);
+      $('split2').classList.toggle('off', fe || pl);
+    }
+    function set(k, closed) {
+      if (phone.matches) { if (!closed) setTab(k); return; }
+      if (closed && openCount() <= 1) return;
+      L.closed[k] = closed;
+      save();
+      apply();
+      if (!closed) cols[k].querySelector('.strip').classList.remove('new');
+      if (k === 'play' && document.body.dataset.view === 'make') { if (closed) pausePreview(); else resumePreview(); }
+    }
+    document.querySelectorAll('.fold').forEach((b) => { b.onclick = () => set(b.dataset.col, true); });
+    document.querySelectorAll('.strip').forEach((b) => { b.onclick = () => set(b.dataset.col, false); });
+    // 손잡이를 끌면 옆 칸 너비가 바뀐다 (두 번 누르면 처음 크기)
+    function drag(split, key, sign) {
+      const col = key === 'c1' ? cols.chat : cols.feed;
+      split.addEventListener('pointerdown', (e) => {
+        if (split.classList.contains('off') || e.button !== 0) return;
+        e.preventDefault();
+        split.setPointerCapture(e.pointerId);
+        document.body.classList.add('dragging');
+        split.classList.add('drag');
+        const x0 = e.clientX, w0 = col.getBoundingClientRect().width;
+        const other = key === 'c1' ? (isClosed('feed') ? STRIP : widths().c3) : (isClosed('chat') ? STRIP : widths().c1);
+        const max = () => (main.clientWidth || innerWidth) - PAD - SPLIT * 2 - MIN_PLAY - other;
+        const move = (ev) => { L[key] = Math.round(Math.min(Math.max(MIN[key], w0 + sign * (ev.clientX - x0)), Math.max(MIN[key], max()))); apply(); };
+        const up = () => {
+          split.removeEventListener('pointermove', move);
+          split.removeEventListener('pointerup', up);
+          split.removeEventListener('pointercancel', up);
+          document.body.classList.remove('dragging');
+          split.classList.remove('drag');
+          save();
+        };
+        split.addEventListener('pointermove', move);
+        split.addEventListener('pointerup', up);
+        split.addEventListener('pointercancel', up);
+      });
+      split.addEventListener('dblclick', () => { L[key] = 0; save(); apply(); });
+    }
+    drag($('split1'), 'c1', 1);
+    drag($('split2'), 'c3', -1);
+    addEventListener('resize', apply);
+    phone.addEventListener('change', () => { apply(); if (document.body.dataset.view === 'make' && !isClosed('play')) resumePreview(); });
+    apply();
+    return {
+      closed: isClosed,
+      open: (k) => set(k, false),
+      peek(on) { peek = on; apply(); },
+      ping(k) { // 접힌 칸(좁은 화면은 안 보이는 탭)에 새 소식이 오면 점
+        if (phone.matches) { if (k !== tab) tabBtns.find((b) => b.dataset.tab === k)?.classList.add('new'); return; }
+        if (isClosed(k)) cols[k].querySelector('.strip').classList.add('new');
+      },
+      tab: (k) => { if (phone.matches) setTab(k); },
+    };
+  })();
+
+  // ── 실시간 소식 ──
+  function connect() {
+    if (state.unsub) state.unsub();
+    state.unsub = net.events(state.project, handle, () => setStatus({ state: 'offline' }));
+  }
+
+  function handle(ev) {
+    switch (ev.type) {
+      case 'hello':
+        chat.innerHTML = '';
+        feed.innerHTML = '';
+        state.items.clear();
+        ev.items.forEach((it) => render(it));
+        if (!ev.items.length) {
+          chat.innerHTML = '<div class="empty" id="hi">안녕! 나는 클로드예요. 🙂<br>어떤 게임을 만들고 싶어요?<br>말로 하려면 🎤 를 눌러요.</div>';
+          feed.innerHTML = '<div class="empty" id="hi2">클로드가 일을 시작하면<br>여기에 무엇을 하는지 보여요.</div>';
+        }
+        setStatus(ev.status);
+        setUsage(ev.usage);
+        chat.scrollTop = chat.scrollHeight;
+        feed.scrollTop = feed.scrollHeight;
+        break;
+      case 'item':
+        $('hi')?.remove(); $('hi2')?.remove(); render(ev.item);
+        layout.ping(COL[ev.item.kind] === 'feed' ? 'feed' : 'chat');
+        break;
+      case 'patch': { const it = state.items.get(ev.id); if (it) { Object.assign(it.data, ev.patch); update(it); } break; }
+      case 'append': { const it = state.items.get(ev.id); if (it) { it.data[ev.field] = (it.data[ev.field] || '') + ev.text; update(it); } break; }
+      case 'remove': { const it = state.items.get(ev.id); if (it) { it.el.remove(); state.items.delete(ev.id); } break; }
+      case 'status': setStatus(ev); break;
+      case 'usage': setUsage(ev); break;
+      case 'file_changed': if ($('autoReload').checked) scheduleReload(); break;
+      case 'capture_request': doCapture(ev); break;
+      case 'deleted': {
+        const name = state.project;
+        forgetProject(name);
+        if (ev.into && state.adopting === name) break; // 내가 넣었다 (넣기 쪽에서 안내)
+        if (ev.into && document.body.dataset.view === 'make') {
+          go(hashOf('make', ev.into));
+          showModal(`<h3>👍 이 실험은 본 게임에 들어갔어요</h3><p class="delname">${esc(name)} → ${esc(ev.into)}</p><p class="hint">다른 화면에서 본 게임에 넣었어요. 이제 본 게임에서 이어서 만들어요.</p><div class="btns"><button class="btn" id="closeM">닫기</button></div>`, true);
+          break;
+        }
+        if (document.body.dataset.view === 'make') {
+          go('#/');
+          showModal(`<h3>🗑️ 이 게임은 지워졌어요</h3><p class="delname">${esc(name)}</p><p class="hint">다른 화면에서 지웠어요. 아빠 메뉴의 휴지통에서 다시 살릴 수 있어요.</p><div class="btns"><button class="btn" id="closeM">닫기</button></div>`, true);
+        }
+        break;
+      }
+    }
+  }
+
+  function setStatus(s) {
+    const el = $('status');
+    const was = state.working;
+    state.working = s.state === 'working' || s.state === 'stopping';
+    state.st = { ...s, at: Date.now() };
+    drawDock();
+    $('workNote').classList.toggle('hidden', !state.working);
+    if (was && !state.working) { keepSoon(3000); projects = []; drawExpBtn(); }
+    if (was && !state.working && s.fresh && playing?.name === state.project) {
+      $('pvFreshText').textContent = s.fresh.first ? '✨ 클로드가 게임을 다 만들었어요!' : '✨ 클로드가 다 고쳤어요!';
+      $('pvRestartText').textContent = s.fresh.first ? '만든 게임으로 놀기' : '고친 게임으로 다시 놀기';
+      $('pvFresh').classList.remove('hidden');
+    }
+    if (s.mode) state.mode = s.mode;
+    el.className = `status ${s.state}${state.mode === 'fake' ? ' fake' : ''}`;
+    $('statusText').textContent = { working: '일하는 중…', stopping: '멈추는 중…', idle: '네 차례예요', offline: REMOTE ? '아빠 공방과 끊김' : '공방 서버와 끊김' }[s.state] || s.state;
+    $('stopBtn').classList.toggle('hidden', !state.working);
+    input.placeholder = state.working ? '일하는 중에도 말할 수 있어요' : '만들고 싶은 것, 고치고 싶은 것을 말해 줘!';
+  }
+
+  // ── 지금 하는 일 (대화 칸 아래): 무엇을 하는지 · 얼마나 됐는지 · 클로드가 보여 준 단계 목록 ──
+  const clock = (ms) => {
+    const s = Math.max(0, Math.floor((ms || 0) / 1000));
+    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  };
+  const longTime = (ms) => {
+    const s = Math.round((ms || 0) / 1000);
+    return s < 60 ? `${s}초` : `${Math.floor(s / 60)}분${s % 60 ? ` ${s % 60}초` : ''}`;
+  };
+  const stepIcon = (st) => (st === 'done' ? `<span class="sk done">${ic('check')}</span>` : st === 'doing' ? '<span class="sk doing"><span class="ring"></span></span>' : '<span class="sk todo"></span>');
+  const stepList = (steps) => `<ol class="slist">${steps.map((x) => `<li class="${esc(x.state)}">${stepIcon(x.state)}<span>${esc(x.title)}</span></li>`).join('')}</ol>`;
+  let dockTimer = null;
+  function drawDock() {
+    const box = $('dock');
+    const s = state.st;
+    const freshKey = s?.fresh ? `${state.project}:${s.fresh.v}` : '';
+    if (s && !state.working && freshKey && state.freshSeen !== freshKey) {
+      // 다 고쳤어요 (처음이면 다 만들었어요) → 화면 가득 놀기
+      clearInterval(dockTimer);
+      dockTimer = null;
+      box.className = 'dock ready';
+      const first = s.fresh.first;
+      box.innerHTML = `<span class="rk">✅</span><span class="rt"><b>${first ? '다 만들었어요!' : '다 고쳤어요!'}</b><small>v${s.fresh.v}</small></span><button class="btn btn-play" id="readyPlay">${ic('play')}${first ? '만든 게임으로 놀기' : '고친 게임으로 놀기'}</button>`;
+      $('readyPlay').onclick = () => {
+        state.freshSeen = freshKey;
+        drawDock();
+        go(hashOf('play', state.project));
+      };
+      return;
+    }
+    box.className = 'dock';
+    if (!s || !state.working) {
+      box.classList.add('hidden');
+      box.innerHTML = '';
+      clearInterval(dockTimer);
+      dockTimer = null;
+      return;
+    }
+    const gone = Date.now() - s.at; // 소식을 받은 뒤 지난 시간 (시계가 달라도 맞게)
+    const ph = s.phase;
+    const pms = (ph?.ms || 0) + gone;
+    const label = s.state === 'stopping' ? '⏹ 멈추는 중' : !ph || ph.kind === 'think' ? '🧠 생각하는 중' : ph.label;
+    let hint = '';
+    if (s.state !== 'stopping' && (!ph || ph.kind === 'think')) {
+      if (pms > 300e3) hint = '아주 오래 걸리면 ⏹ 멈추고, 작게 나눠서 부탁해 봐요.';
+      else if (pms > 90e3) hint = '큰 걸 생각하고 있어요. 조금만 기다려 줘요!';
+    }
+    const steps = s.steps || [];
+    const done = steps.filter((x) => x.state === 'done').length;
+    box.classList.remove('hidden');
+    box.innerHTML = `<div class="dnow"><span class="ring"></span><span class="dl">${esc(label)}</span><span class="dt">${clock(pms)}</span></div>`
+      + (hint ? `<div class="dhint">${esc(hint)}</div>` : '')
+      + (steps.length ? stepList(steps) : '')
+      + `<div class="dfoot">${steps.length ? `<b>${done}/${steps.length}단계</b> · ` : ''}시작한 지 ${longTime((s.runMs || 0) + gone)}</div>`;
+    if (!dockTimer) dockTimer = setInterval(drawDock, 1000);
+  }
+
+  function setUsage(u) {
+    if (!u) return;
+    state.mode = u.mode;
+    $('status').classList.toggle('fake', u.mode === 'fake');
+    const pct = u.budget ? Math.min(100, (u.today / u.budget) * 100) : 0;
+    $('meterText').textContent = u.mode === 'fake' ? '연습 모드 (돈 안 들어요)' : `오늘 $${u.today.toFixed(2)} / $${u.budget}`;
+    $('meterBar').style.width = (u.mode === 'fake' ? 0 : pct) + '%';
+    $('meter').classList.toggle('over', pct >= 100);
+    $('meter').classList.toggle('warn', pct >= 80 && pct < 100);
+    $('meter').title = `오늘 $${u.today.toFixed(3)} · 이 게임 누적 $${u.project.toFixed(3)} · ${u.model} (${u.effort})`;
+  }
+
+  // ── 그리기 ──
+  // 일하는 중에 보낸 말의 읽음 표시 (예전 말은 표시 없음)
+  const readTag = (d) => (d.read === false ? '<div class="tag wait">아직 안 읽었어요</div>'
+    : d.read === true ? `<div class="tag read">${ic('check')}클로드가 읽었어요</div>`
+      : d.read === 'lost' ? '<div class="tag lost">못 전했어요. 다시 보내 줘요</div>' : '');
+  const COL = { kid: 'chat', claude: 'chat', note: 'chat', error: 'chat', choices: 'chat', steps: 'chat', progress: 'feed', tool: 'feed' };
+  function render(data) {
+    const where = COL[data.kind] === 'feed' ? feed : chat;
+    const el = document.createElement('div');
+    const it = { data, el };
+    state.items.set(data.id, it);
+    update(it);
+    stick(where, () => where.appendChild(el));
+  }
+
+  function update(it) {
+    const d = it.data, el = it.el;
+    const where = COL[d.kind] === 'feed' ? feed : chat;
+    stick(where, () => {
+      switch (d.kind) {
+        case 'kid': {
+          // 누가 한 말인지: 내 말은 파란 말풍선, 다른 사람 말은 그 사람 색. 이름이 없는 옛 말은 예전 모습 그대로
+          const who = d.from || '';
+          const mine = !who || who === myName();
+          el.className = `msg kid${mine ? '' : ' other'}`;
+          if (who) el.style.setProperty('--hue', hueOf(who));
+          el.innerHTML = (who ? `<div class="who">${mine ? `${esc(who)} (나)` : esc(who)}</div>` : '') + `<div class="bubble">${esc(d.text)}${(d.images || []).map((u) => `<img class="thumb" data-src="${esc(u)}" alt="">`).join('')}`
+            + `${(d.files || []).map((f) => `<span class="fchip">${{ '그림': '🖼️', '소리': '🔊', '3D 모델': '🧊' }[f.kind] || '📎'} ${esc(f.name.replace(/^uploads\//, ''))}</span>`).join('')}</div>${readTag(d)}`;
+          break;
+        }
+        case 'claude':
+          el.className = 'msg claude';
+          el.innerHTML = `<div class="who">클로드</div><div class="bubble">${md(d.text)}</div>${d.dad ? `<details class="dadpre"><summary>아빠용</summary>${esc(d.dad)}</details>` : ''}`;
+          break;
+        case 'note':
+          el.className = 'note';
+          el.textContent = d.text;
+          break;
+        case 'steps': {
+          // 한 번 일할 때 보여 준 단계 목록의 기록 (일을 마친 뒤 남는다)
+          const n = d.steps.filter((x) => x.state === 'done').length;
+          const how = d.end === 'done' ? (n === d.steps.length ? '다 했어요' : `${n}단계 했어요`) : d.end === 'stopped' ? `${n}단계 하고 멈췄어요` : `${n}단계 하고 끝났어요`;
+          el.className = 'stepsrec';
+          el.innerHTML = `<details><summary>📋 ${d.steps.length}단계 · ${how} · ${longTime(d.ms)}</summary>${stepList(d.steps)}</details>`;
+          break;
+        }
+        case 'error':
+          el.className = 'err';
+          el.innerHTML = `⚠️ ${esc(d.text)}${d.dad ? `<details><summary>아빠용 자세히</summary><pre>${esc(d.dad)}</pre></details>` : ''}`;
+          break;
+        case 'choices': {
+          el.className = 'choices';
+          el.innerHTML = `<div class="q">🙋 ${esc(d.question)}</div>` + d.choices.map((c, i) => `<button data-i="${i}" ${d.picked != null ? 'disabled' : ''} class="${d.picked === i ? 'picked' : ''}">${esc(c)}</button>`).join('');
+          el.querySelectorAll('button').forEach((b) => b.onclick = () => {
+            d.picked = Number(b.dataset.i);
+            update(it);
+            sendText(d.choices[d.picked]);
+          });
+          break;
+        }
+        case 'progress':
+          el.className = 'f progress';
+          el.textContent = `💭 ${d.text}`;
+          break;
+        case 'tool': {
+          el.className = `f tool ${d.state}`;
+          const icon = { writing: '<span class="spin">⏳</span>', running: '<span class="spin">⚙️</span>', done: '✅', error: '⚠️', skipped: '⏹' }[d.state] || '•';
+          const chars = d.state === 'writing' && d.chars ? `<div class="live">${d.chars.toLocaleString('ko-KR')} 글자 받는 중…</div>` : '';
+          el.innerHTML = `<div class="t"><span class="icon">${icon}</span><span>${esc(d.title)}</span></div>`
+            + (d.detail ? `<div class="d">${esc(d.detail)}</div>` : '')
+            + chars + (d.live ? `<div class="live">${esc(d.live)}</div>` : '')
+            + (d.images?.length ? `<div class="imgs">${d.images.map((u) => `<img data-src="${esc(u)}" alt="">`).join('')}</div>` : '');
+          break;
+        }
+      }
+      // 그림 주소: 이 PC에서는 그대로, 멀리서는 통로로 받아 온다
+      el.querySelectorAll('img[data-src]').forEach((im) => {
+        im.onclick = () => { $('zoomImg').src = im.src; $('zoom').classList.remove('hidden'); };
+        im.onload = () => follow(where);
+        net.imgSrc(im.dataset.src).then((s) => { if (s) im.src = s; });
+      });
+    });
+  }
+  $('zoom').onclick = () => $('zoom').classList.add('hidden');
+
+  function gameError(msg) {
+    const el = document.createElement('div');
+    el.className = 'f gameerr';
+    el.textContent = `🐞 게임 오류: ${msg}`;
+    stick(feed, () => feed.appendChild(el));
+    const all = feed.querySelectorAll('.gameerr');
+    if (all.length > 8) all[0].remove();
+  }
+
+  // ── 보내기 ── 못 보내면 false (쓴 글과 붙인 파일은 되돌려 놓는다)
+  async function sendText(text) {
+    if (!state.project) { newGame(); return false; }
+    if (reading.n) { warn('파일을 아직 읽는 중이에요. 다 붙으면 보내 줘'); return false; }
+    const sent = state.attach;
+    const images = [], files = [];
+    for (const a of sent) {
+      let fi;
+      if (a.file) { fi = files.length; files.push(a.file); }
+      if (a.dataUrl) images.push({ dataUrl: a.dataUrl, mark: a.mark || null, file: fi });
+    }
+    if (!text.trim() && !images.length && !files.length) return true;
+    state.attach = [];
+    drawAttach();
+    const r = await post('/api/message', { project: state.project, text, images, files, from: myName() });
+    if (r.error) {
+      state.attach = sent.concat(state.attach).slice(0, ATTACH_MAX);
+      drawAttach();
+      gameError(`메시지를 못 보냈어요: ${r.error}`);
+      return false;
+    }
+    if (r.refused) gameError(`파일 ${r.refused}개는 올리지 못했어요 (종류나 크기를 확인해 주세요)`);
+    return true;
+  }
+  // 글이 길어지면 입력 칸이 저절로 커진다 (화면 높이의 40%까지, 그 뒤로는 스크롤)
+  function fitInput() {
+    input.style.height = 'auto';
+    input.style.height = `${Math.min(input.scrollHeight + 4, Math.round(innerHeight * 0.4))}px`;
+  }
+  input.addEventListener('input', fitInput);
+  input.addEventListener('focus', () => document.body.classList.add('typing'));
+  input.addEventListener('blur', () => document.body.classList.remove('typing'));
+  new ResizeObserver(() => fitInput()).observe($('chatCol')); // 칸 너비가 바뀌면 줄 수도 바뀐다
+  async function sendInput() {
+    const t = input.value;
+    if (reading.n) return warn('파일을 아직 읽는 중이에요. 다 붙으면 보내 줘');
+    input.value = '';
+    fitInput();
+    stopMic();
+    input.focus();
+    if (await sendText(t)) return;
+    // 못 보냈으면 쓴 글을 입력 칸에 되돌려 놓는다 (그사이 새로 쓴 글은 뒤에 붙인다)
+    input.value = input.value.trim() ? `${t}\n${input.value}` : t;
+    fitInput();
+  }
+  $('sendBtn').onclick = sendInput;
+  // 엔터는 줄 바꾸기 (아이들은 엔터를 누르다 덜 쓴 글을 보내 버린다). 보내기는 버튼, 어른은 Ctrl+Enter
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !e.isComposing) { e.preventDefault(); sendInput(); }
+  });
+  $('stopBtn').onclick = () => post('/api/stop', { project: state.project });
+
+  // ── 파일 올리기: 📎 버튼, 붙여 넣기, 끌어다 놓기 (그림 · 소리 · 3D 모델) ──
+  // 원본은 게임 폴더 uploads/ 에 저장되어 게임에 쓸 수 있고, 그림은 클로드도 볼 수 있게 작은 사본을 같이 보낸다.
+  const KINDS = { png: '🖼️', jpg: '🖼️', jpeg: '🖼️', gif: '🖼️', webp: '🖼️', mp3: '🔊', ogg: '🔊', wav: '🔊', m4a: '🔊', glb: '🧊' };
+  // 한 번에: 6개까지, 파일 하나 20MB, 모두 합쳐 60MB (base64 로 바뀌면 80MB 쯤 — 서버는 90MB까지 받는다)
+  const ATTACH_MAX = 6, FILE_MAX = 20e6, TOTAL_MAX = 60e6;
+  const reading = { n: 0, bytes: 0 }; // 아직 읽는 중인 파일 (읽기 전에 자리를 잡아 둔다)
+  const attachBytes = () => state.attach.reduce((s, a) => s + (a.size || 0), 0) + reading.bytes;
+  const attachFull = () => state.attach.length + reading.n >= ATTACH_MAX;
+  $('fileBtn').onclick = () => $('fileIn').click();
+  $('fileIn').onchange = () => { [...$('fileIn').files].forEach(addFile); $('fileIn').value = ''; };
+  input.addEventListener('paste', (e) => {
+    const files = [...(e.clipboardData?.files || [])];
+    if (files.length) { e.preventDefault(); files.forEach(addFile); }
+  });
+  document.addEventListener('dragover', (e) => e.preventDefault());
+  document.addEventListener('drop', (e) => {
+    e.preventDefault();
+    if (document.body.dataset.view === 'make') [...(e.dataTransfer?.files || [])].forEach(addFile);
+  });
+  function warn(text) {
+    state.warn = text;
+    drawAttach();
+    clearTimeout(state.warnTimer);
+    state.warnTimer = setTimeout(() => { state.warn = ''; drawAttach(); }, 6000);
+  }
+  const loadImage = (f) => new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error('그림을 열 수 없어요'));
+    img.src = URL.createObjectURL(f);
+  });
+  function visionCopy(img) {
+    const s = Math.min(1, 1280 / Math.max(img.width, img.height));
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(img.width * s));
+    c.height = Math.max(1, Math.round(img.height * s));
+    const g = c.getContext('2d');
+    g.fillStyle = '#fff';
+    g.fillRect(0, 0, c.width, c.height);
+    g.drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', 0.85);
+  }
+  function hasAlpha(img) {
+    const c = document.createElement('canvas');
+    c.width = c.height = 48;
+    const g = c.getContext('2d');
+    g.drawImage(img, 0, 0, 48, 48);
+    const px = g.getImageData(0, 0, 48, 48).data;
+    for (let i = 3; i < px.length; i += 4) if (px[i] < 250) return true;
+    return false;
+  }
+  const audioLength = (f) => new Promise((resolve) => {
+    const a = new Audio(), u = URL.createObjectURL(f);
+    let over = false;
+    const done = (v) => { if (over) return; over = true; URL.revokeObjectURL(u); resolve(v); };
+    a.onloadedmetadata = () => done(Number.isFinite(a.duration) ? a.duration : null);
+    a.onerror = () => done(null);
+    setTimeout(() => done(null), 4000);
+    a.src = u;
+  });
+  async function addFile(f) {
+    const ext = (f.name.split('.').pop() || '').toLowerCase();
+    if (!KINDS[ext]) return warn(`${f.name}: 그림(png·jpg·gif·webp), 소리(mp3·ogg·wav·m4a), 3D 모델(glb)만 올릴 수 있어요`);
+    if (f.size > FILE_MAX) return warn(`${f.name}: 파일이 너무 커요 (20MB까지 돼요)`);
+    if (attachFull()) return warn(`한 번에 ${ATTACH_MAX}개까지 보낼 수 있어요 (${f.name} 은 못 붙였어요)`);
+    if (attachBytes() + f.size > TOTAL_MAX) return warn(`${f.name}: 한 번에 보내는 파일은 모두 합쳐 60MB까지예요. 먼저 보내고 다음에 붙여 줘`);
+    reading.n++;
+    reading.bytes += f.size;
+    try {
+      const a = { icon: KINDS[ext], name: f.name, size: f.size, file: { name: f.name, b64: await toB64(f), meta: {} } };
+      if (KINDS[ext] === '🖼️') {
+        const img = await loadImage(f);
+        a.dataUrl = visionCopy(img);
+        a.file.meta = { w: img.naturalWidth, h: img.naturalHeight, alpha: hasAlpha(img) };
+        URL.revokeObjectURL(img.src);
+      } else if (KINDS[ext] === '🔊') {
+        a.file.meta = { dur: await audioLength(f) };
+      }
+      state.attach.push(a);
+      drawAttach();
+    } catch (e) {
+      warn(`${f.name}: ${e.message}`);
+    } finally {
+      reading.n--;
+      reading.bytes -= f.size;
+    }
+  }
+  function drawAttach() {
+    $('attach').innerHTML = state.attach.map((a, i) => (a.dataUrl
+      ? `<div class="a"><img src="${a.dataUrl}" alt="" title="${esc(a.name || '')}"><button data-i="${i}">✕</button></div>`
+      : `<div class="a file" title="${esc(a.name)}">${a.icon} <span>${esc(a.name)}</span><button data-i="${i}">✕</button></div>`)).join('')
+      + (state.warn ? `<div class="warn">⚠️ ${esc(state.warn)}</div>` : '');
+    $('attach').querySelectorAll('button').forEach((b) => b.onclick = () => { state.attach.splice(Number(b.dataset.i), 1); drawAttach(); });
+  }
+
+  // ── 말로 하기 (브라우저 음성 인식, 한국어) ──
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let rec = null;
+  function stopMic() { if (rec) { try { rec.stop(); } catch { /* 이미 멈춤 */ } } }
+  if (!SR) $('micBtn').classList.add('hidden');
+  $('micBtn').onclick = () => {
+    if (rec) return stopMic();
+    rec = new SR();
+    rec.lang = 'ko-KR';
+    rec.interimResults = true;
+    rec.continuous = true;
+    const base = input.value ? input.value.replace(/\s*$/, ' ') : '';
+    rec.onresult = (e) => {
+      let t = '';
+      for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript;
+      input.value = base + t;
+      fitInput();
+    };
+    rec.onend = () => { rec = null; $('micBtn').classList.remove('on'); };
+    rec.onerror = () => { rec = null; $('micBtn').classList.remove('on'); };
+    rec.start();
+    $('micBtn').classList.add('on');
+  };
+
+  // ── 받은 게임 파일 저장 (멀리 있는 아이 화면) ──
+  // 아빠 화면을 거쳐 받은 게임 파일을 이 브라우저의 디스크 저장소(IndexedDB)에 지문(내용 sha1)별로 둔다.
+  // 창을 닫았다 다시 열어도 지문이 같은 파일은 다시 받지 않는다 (게임이 바뀌면 바뀐 파일만 받는다).
+  // 모두 합쳐 STORE_LIMIT 을 넘으면 가장 오래 안 쓴 파일부터 지운다. 브라우저도 디스크가 모자라면 스스로 지울 수 있다.
+  // 저장소를 못 쓰는 브라우저에서는 예전처럼 창이 열려 있는 동안만 기억한다.
+  const STORE_LIMIT = 300 * 1024 * 1024;
+  const fileStore = (() => {
+    const mem = new Map(), memGames = new Map();
+    let dbp = null;
+    const open = () => dbp || (dbp = new Promise((res) => {
+      try {
+        const rq = indexedDB.open('gongbang-files', 2); // 2: 받아 둔 게임(games) 칸
+        rq.onupgradeneeded = () => {
+          const db = rq.result;
+          if (!db.objectStoreNames.contains('meta')) db.createObjectStore('meta', { keyPath: 'key' });
+          if (!db.objectStoreNames.contains('data')) db.createObjectStore('data');
+          if (!db.objectStoreNames.contains('games')) db.createObjectStore('games', { keyPath: 'name' });
+        };
+        rq.onsuccess = () => res(rq.result);
+        rq.onerror = () => { rq.error && console.warn('게임 파일 저장소를 못 열었어요:', rq.error); res(null); };
+        rq.onblocked = () => res(null);
+      } catch (e) { res(null); }
+    }));
+    const req = (r) => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+    const finish = (tx) => new Promise((res, rej) => { tx.oncomplete = () => res(); tx.onerror = tx.onabort = () => rej(tx.error || new Error('저장소 오류')); });
+    const store = {
+      // 저장해 둔 것 중 keys 에 있는 파일 → Map(지문 → base64)
+      async get(keys) {
+        const out = new Map();
+        for (const k of keys) if (mem.has(k)) out.set(k, mem.get(k));
+        const db = await open();
+        if (!db) return out;
+        try {
+          const st = db.transaction('data').objectStore('data');
+          await Promise.all([...new Set(keys)].filter((k) => !out.has(k)).map(async (k) => { const v = await req(st.get(k)); if (typeof v === 'string') out.set(k, v); }));
+        } catch (e) { console.warn('저장해 둔 게임 파일을 못 읽었어요:', e); }
+        return out;
+      },
+      async put(key, b64) {
+        const db = await open();
+        if (!db) return void mem.set(key, b64);
+        try {
+          const tx = db.transaction(['meta', 'data'], 'readwrite');
+          tx.objectStore('data').put(b64, key);
+          tx.objectStore('meta').put({ key, size: b64.length, used: Date.now() });
+          await finish(tx);
+        } catch (e) { mem.set(key, b64); } // 자리가 모자라면 이번 창에서만 기억
+      },
+      // 이미 있는 파일 지문만 (내용은 읽지 않는다)
+      async has(keys) {
+        const out = new Set([...keys].filter((k) => mem.has(k)));
+        const db = await open();
+        if (!db) return out;
+        try { for (const k of await req(db.transaction('meta').objectStore('meta').getAllKeys())) out.add(k); } catch (e) { /* 없는 것으로 */ }
+        return out;
+      },
+      // 받아 둔 게임: { name, v, ts, html, assets, thumb, thumbT, intro, controls, savedAt }
+      async games() {
+        const db = await open();
+        if (!db) return [...memGames.values()];
+        try { return await req(db.transaction('games').objectStore('games').getAll()); } catch (e) { return [...memGames.values()]; }
+      },
+      async game(name) { return (await store.games()).find((g) => g.name === name) || null; },
+      async putGame(g) {
+        const db = await open();
+        if (!db) return void memGames.set(g.name, g);
+        try { const tx = db.transaction('games', 'readwrite'); tx.objectStore('games').put(g); await finish(tx); } catch (e) { memGames.set(g.name, g); }
+      },
+      async delGame(name) {
+        memGames.delete(name);
+        const db = await open();
+        if (!db) return;
+        try { const tx = db.transaction('games', 'readwrite'); tx.objectStore('games').delete(name); await finish(tx); } catch (e) { /* 다음에 */ }
+      },
+      // 이번에 쓴 파일은 '최근에 씀'으로, 그리고 한도를 넘으면 오래 안 쓴 것부터 지운다 (지금 게임 파일과 받아 둔 게임 파일은 남긴다)
+      async tidy(keys) {
+        const db = await open();
+        if (!db) return;
+        const kept = new Set();
+        for (const g of await store.games()) for (const a of g.assets || []) kept.add(a.key);
+        try {
+          const keep = new Set(keys), now = Date.now();
+          const tx = db.transaction(['meta', 'data'], 'readwrite');
+          const meta = tx.objectStore('meta');
+          const all = await req(meta.getAll());
+          let total = 0;
+          for (const m of all) {
+            total += m.size || 0;
+            if (keep.has(m.key)) { m.used = now; meta.put(m); }
+          }
+          for (const m of all.filter((x) => !keep.has(x.key) && !kept.has(x.key)).sort((a, b) => a.used - b.used)) {
+            if (total <= STORE_LIMIT) break;
+            meta.delete(m.key);
+            tx.objectStore('data').delete(m.key);
+            total -= m.size || 0;
+          }
+          await finish(tx);
+        } catch (e) { console.warn('게임 파일 저장소 정리 실패:', e); }
+      },
+      async usage() {
+        const db = await open();
+        let count = mem.size, bytes = [...mem.values()].reduce((s, v) => s + v.length, 0);
+        if (db) {
+          try { for (const m of await req(db.transaction('meta').objectStore('meta').getAll())) { count++; bytes += m.size || 0; } } catch (e) {}
+        }
+        return { count, bytes: Math.round(bytes * 3 / 4), disk: !!db }; // base64 글자 수 → 원래 크기
+      },
+      async clear() {
+        mem.clear();
+        memGames.clear();
+        const db = await open();
+        if (!db) return;
+        const tx = db.transaction(['meta', 'data', 'games'], 'readwrite');
+        tx.objectStore('meta').clear();
+        tx.objectStore('data').clear();
+        tx.objectStore('games').clear();
+        await finish(tx);
+      },
+    };
+    return store;
+  })();
+
+  // ── 받아 두기 (멀리 있는 아이): 공방에 들어와 있는 동안 게임마다 마지막으로 다 고친 버전을 이 컴퓨터에 받아 둔다 ──
+  // 아빠 컴퓨터가 꺼져 있어도 접속 파일을 열면 '받아 둔 게임'으로 놀 수 있다 (다운로드 폴더 · 파일 탐색기 없이).
+  // 바뀐 파일만 받고, 다 받은 뒤에야 바꿔 넣는다 (받다가 끊기면 전에 받아 둔 버전이 그대로).
+  // 놀기 · 미리보기 파일을 받는 동안에는 잠깐 쉰다 (같은 통로를 쓰니까). 아빠 공방에서 지운 게임은 여기서도 지운다.
+  const keeper = { busy: false, again: false, fg: 0, now: '', timer: 0 };
+  const keepSoon = (ms = 1500) => { if (!REMOTE) return; clearTimeout(keeper.timer); keeper.timer = setTimeout(keepGames, ms); };
+  async function keepGames() {
+    if (!REMOTE || !net.isOpen()) return;
+    if (keeper.busy) { keeper.again = true; return; }
+    keeper.busy = true;
+    try {
+      const { projects: list = [] } = await net.get('/api/projects');
+      const saved = new Map((await fileStore.games()).map((g) => [g.name, g]));
+      for (const name of saved.keys()) if (!list.some((p) => p.name === name)) await fileStore.delGame(name);
+      for (const p of list.filter((x) => x.hasGame)) {
+        const g = saved.get(p.name);
+        if (g && p.version != null && g.v === p.version && g.thumbT === (p.thumb || 0)) {
+          if (g.intro !== (p.intro || '') || g.controls !== (p.controls || '')) await fileStore.putGame({ ...g, intro: p.intro || '', controls: p.controls || '' });
+          continue;
+        }
+        await keepOne(p, g);
+      }
+      if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); // 브라우저가 함부로 지우지 않게 부탁
+    } catch (e) { console.warn('게임 받아 두기를 다음에 다시 해요:', e.message); }
+    finally {
+      keeper.busy = false;
+      keeper.now = '';
+      drawKeep();
+      if (keeper.again) { keeper.again = false; keepSoon(1000); }
+    }
+  }
+  async function keepOne(p, old) {
+    const b = await net.get(`/api/bundle?project=${enc(p.name)}&ready=1`);
+    if (!b || b.error || !b.html) return;
+    const have = await fileStore.has(b.assets.map((a) => a.key));
+    const seen = new Set();
+    const need = b.assets.filter((a) => !have.has(a.key) && !seen.has(a.key) && seen.add(a.key));
+    for (let i = 0; i < need.length; i++) {
+      while (keeper.fg > 0) await sleep(500);
+      if (!net.isOpen()) throw new Error('연결이 끊겼어요');
+      keeper.now = `${p.name} ${i}/${need.length}`;
+      drawKeep();
+      const a = need[i];
+      await fileStore.put(a.key, await toB64(await net.blob(`/api/asset?project=${enc(p.name)}&path=${enc(a.rel)}&key=${a.key}`)));
+    }
+    let thumb = old?.thumb || '', thumbT = old?.thumbT || 0;
+    if ((p.thumb || 0) !== thumbT) {
+      thumb = p.thumb ? await net.blob(`/gb-files/${enc(p.name)}/thumb.jpg?t=${p.thumb}`).then(toB64).catch(() => '') : '';
+      thumbT = p.thumb || 0;
+    }
+    await fileStore.putGame({ name: p.name, v: b.v ?? p.version ?? null, ts: b.ts || p.updated, html: b.html, assets: b.assets, thumb, thumbT, intro: p.intro || '', controls: p.controls || '', origin: p.origin || null, savedAt: Date.now() });
+    fileStore.tidy([]);
+  }
+  // 받아 둔 게임 열기 (아빠 컴퓨터가 꺼져 있을 때)
+  async function savedHtml(name) {
+    const g = await fileStore.game(name);
+    if (!g) throw new Error(`${DEV}에 받아 둔 게임이 아니에요.`);
+    const have = await fileStore.get(g.assets.map((a) => a.key));
+    const files = {};
+    for (const a of g.assets) {
+      if (!have.has(a.key)) throw new Error('받아 둔 파일 일부가 없어요. 다음에 아빠 공방에 들어가면 다시 받아요.');
+      files[a.rel] = [a.mime, have.get(a.key)];
+    }
+    return { g, html: g.html.replace('<!--GB_FILES-->', () => `<script>window.__GB_FILES=${JSON.stringify(files)};<\/script>`) };
+  }
+  // 처음 화면 맨 아래 한 줄: 받아 두는 중 / 받아 둔 게임 수
+  async function drawKeep() {
+    const el = $('keepLine');
+    if (!REMOTE || !el) return;
+    const n = (await fileStore.games()).length;
+    el.classList.toggle('hidden', !keeper.now && !n);
+    el.innerHTML = keeper.now
+      ? `<span class="spin"></span><span>아빠 컴퓨터가 꺼져도 놀 수 있게 게임을 받아 두는 중… <small>${esc(keeper.now)}</small></span>`
+      : `<span>💾</span><span>게임 <b>${n}개</b>를 ${DEV}에 받아 뒀어요. 아빠 컴퓨터가 꺼져 있어도 ${OPEN} 놀 수 있어요.</span>`;
+  }
+
+  // ── 미리보기 ──
+  // 멀리서는 게임 파일을 통로로 받아 iframe 안에 바로 펼친다. 받은 파일은 위의 저장소에 두고 지문이 같으면 다시 받지 않는다.
+  const toB64 = (blob) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] || ''); r.onerror = rej; r.readAsDataURL(blob); });
+  function loading(text) {
+    $('pload').textContent = text || '';
+    $('pload').classList.toggle('hidden', !text);
+  }
+  // ready: ▶ 놀기 (마지막으로 다 고친 버전). 파일은 지문(key)으로 받아서 받는 사이에 바뀌어도 섞이지 않게
+  async function remoteHtml(name, loading, ready = false) {
+    keeper.fg++;
+    try { return await remoteHtml1(name, loading, ready); } finally { keeper.fg--; }
+  }
+  async function remoteHtml1(name, loading, ready) {
+    const b = await net.get(`/api/bundle?project=${enc(name)}${ready ? '&ready=1' : ''}`);
+    if (b.error) return `<!doctype html><meta charset="utf-8"><body style="font-family:sans-serif;padding:24px">${esc(b.error)}</body>`;
+    const keys = b.assets.map((a) => a.key);
+    if (keys.length) loading('저장해 둔 게임 파일 여는 중…');
+    const have = await fileStore.get(keys);
+    const seen = new Set();
+    const need = b.assets.filter((a) => !have.has(a.key) && !seen.has(a.key) && seen.add(a.key)); // 내용이 같은 파일은 한 번만
+    if (need.length) {
+      const total = need.length, mb = (need.reduce((s, a) => s + a.size, 0) / 1e6).toFixed(1);
+      const kept = have.size ? ` · ${have.size}개는 저장해 둔 것` : '';
+      let done = 0, next = 0;
+      loading(`게임 파일 받는 중… 0/${total} (${mb}MB)${kept}`);
+      await Promise.all(Array.from({ length: 4 }, async () => {
+        while (next < need.length) {
+          const a = need[next++];
+          try {
+            const b64 = await toB64(await net.blob(`/api/asset?project=${enc(name)}&path=${enc(a.rel)}&key=${a.key}`));
+            have.set(a.key, b64);
+            await fileStore.put(a.key, b64);
+          } catch (e) { gameError(`${a.rel} 를 받지 못했어요`); }
+          done++;
+          loading(`게임 파일 받는 중… ${done}/${total} (${mb}MB)${kept}`);
+        }
+      }));
+    }
+    if (keys.length) fileStore.tidy(keys);
+    loading('');
+    const files = {};
+    for (const a of b.assets) if (have.has(a.key)) files[a.rel] = [a.mime, have.get(a.key)];
+    return b.html.replace('<!--GB_FILES-->', () => `<script>window.__GB_FILES=${JSON.stringify(files)};<\/script>`);
+  }
+  function waitLoad(ms) {
+    return new Promise((resolve) => {
+      const done = () => { preview.removeEventListener('load', done); clearTimeout(t); resolve(); };
+      const t = setTimeout(done, ms);
+      preview.addEventListener('load', done);
+    });
+  }
+  let reloading = null;
+  function reloadPreview() {
+    if (!state.project) return Promise.resolve();
+    if (reloading) return reloading; // 이미 다시 부르는 중이면 그걸 기다린다
+    const stage = $('playCol').querySelector('.stage');
+    stage.classList.add('flash');
+    setTimeout(() => stage.classList.remove('flash'), 400);
+    reloading = (async () => {
+      if (!REMOTE) {
+        const w = waitLoad(10000);
+        preview.src = `${playUrl()}?t=${Date.now()}`;
+        return w;
+      }
+      try {
+        const html = await remoteHtml(state.project, loading);
+        const w = waitLoad(20000);
+        preview.removeAttribute('src');
+        preview.srcdoc = html;
+        return w;
+      } catch (e) {
+        loading('');
+        gameError(`미리보기를 불러오지 못했어요: ${e.message}`);
+      }
+    })().finally(() => { reloading = null; });
+    return reloading;
+  }
+  function scheduleReload() {
+    clearTimeout(state.reloadTimer);
+    layout.ping('play'); // 휴대폰에서 다른 탭을 보고 있으면 "게임" 탭에 점
+    if (state.paused) return; // 만들기 화면으로 돌아올 때 어차피 새로 불러온다
+    state.reloadTimer = setTimeout(reloadPreview, 700);
+  }
+  function blankPreview() {
+    clearTimeout(state.reloadTimer);
+    preview.removeAttribute('srcdoc');
+    preview.src = 'about:blank';
+  }
+  function pausePreview() {
+    if (state.paused) return;
+    state.paused = true;
+    blankPreview();
+  }
+  function resumePreview() {
+    if (!state.paused) return;
+    state.paused = false;
+    reloadPreview();
+  }
+  $('reloadBtn').onclick = () => reloadPreview();
+  // 크게 보기: 미리보기를 화면 가득 (Esc로 돌아옴)
+  $('workPlay').onclick = () => go(hashOf('play', state.project));
+  $('openBtn').onclick = () => {
+    const stage = $('playCol').querySelector('.stage');
+    if (document.fullscreenElement) document.exitFullscreen();
+    else stage.requestFullscreen().then(() => preview.focus()).catch(() => {});
+  };
+
+  const waiting = new Map();
+  window.addEventListener('message', (ev) => {
+    const d = ev.data;
+    const fromPreview = ev.source === preview.contentWindow, fromPlay = ev.source === playFrame.contentWindow;
+    if (!d || (!fromPreview && !fromPlay)) return;
+    if (fromPreview && d.type === 'gb-error' && d.kind !== 'warn') gameError(d.msg);
+    if (d.type === 'gb-pad-ask') padTo(ev.source, fromPlay ? playing?.name : state.project, fromPreview);
+    if (d.type === 'gb-capture-result' && waiting.has(d.id)) { waiting.get(d.id)(d); waiting.delete(d.id); }
+    if (fromPreview && d.type === 'gb-play-step' && d.id === bot.id) botStep(d);
+    if (fromPreview && d.type === 'gb-play-result' && waiting.has(d.id)) waiting.get(d.id)(d);
+  });
+
+  // ── Claude가 게임을 직접 해 볼 때: 미리보기 위에 무엇을 하는지 보여 준다 (그동안 아이 손은 잠깐 쉼) ──
+  const bot = { id: null, flash: 0 };
+  const botWhat = (st) => {
+    const sec = (ms) => (ms >= 300 ? ` ${(ms / 1000).toFixed(1)}초` : '');
+    switch (st.do) {
+      case 'click': return `👆 ${st.text ? `"${st.text}"` : '여기'} 누르기`;
+      case 'key': return `⌨️ ${st.key} 키${st.ms >= 300 ? `${sec(st.ms)} 꾹` : ''}`;
+      case 'look': return `🖱️ ${[st.dx > 0 ? '오른쪽' : st.dx < 0 ? '왼쪽' : '', st.dy > 0 ? '아래' : st.dy < 0 ? '위' : ''].filter(Boolean).join(' ') || '주위'} 둘러보기`;
+      case 'wait': return st.text ? `⏳ "${st.text}" 기다리는 중` : `⏳${sec(st.ms)} 기다리기`;
+      case 'type': return `✏️ "${st.text}" 쓰기`;
+      case 'shot': return `📸 찰칵${st.note ? ` (${st.note})` : ''}`;
+      case 'call': return `🧪 시험용 지름길 ${st.name}`;
+      default: return '';
+    }
+  };
+  function botShow(on) {
+    $('botLayer').classList.toggle('hidden', !on);
+    $('playCol').querySelector('.stage').classList.toggle('botting', on);
+    if (!on) { $('botCursor').classList.remove('on', 'tap'); $('botSay').innerHTML = ''; $('botCount').textContent = ''; }
+  }
+  function botStep(d) {
+    const st = d.step || {};
+    $('botCount').textContent = `${d.i + 1}/${d.n}`;
+    const what = botWhat(st);
+    $('botSay').innerHTML = st.say ? `${esc(st.say)}<small>${esc(what)}</small>` : esc(what);
+    const cur = $('botCursor');
+    if (st.do === 'click' && d.x != null) {
+      cur.style.left = `${(d.x * 100).toFixed(2)}%`;
+      cur.style.top = `${(d.y * 100).toFixed(2)}%`;
+      cur.classList.add('on');
+      cur.classList.remove('tap');
+      setTimeout(() => { void cur.offsetWidth; cur.classList.add('tap'); }, 320);
+    }
+    if (st.do === 'shot') {
+      const L = $('botLayer');
+      L.classList.remove('flash');
+      void L.offsetWidth;
+      L.classList.add('flash');
+    }
+  }
+  function botPlay(steps) {
+    const ms = steps.reduce((a, st) => a + (st.ms || 0) + 700, 0) + 20000;
+    return new Promise((resolve) => {
+      const id = Math.random().toString(36).slice(2);
+      bot.id = id;
+      botShow(true);
+      const end = (d) => {
+        clearTimeout(t);
+        waiting.delete(id);
+        if (bot.id === id) { bot.id = null; botShow(false); }
+        resolve(d);
+      };
+      const t = setTimeout(() => end({ error: '게임 화면이 제때 끝내지 않았어요', shots: [], log: [] }), ms);
+      waiting.set(id, end);
+      try { preview.contentWindow.postMessage({ type: 'gb-play', id, steps }, '*'); } catch (e) { end({ error: String(e), shots: [], log: [] }); }
+    });
+  }
+  function captureFrame(mark, frame = preview, ms = 6000) {
+    return new Promise((resolve) => {
+      const id = Math.random().toString(36).slice(2);
+      const t = setTimeout(() => { waiting.delete(id); resolve({ error: '게임 화면이 답하지 않았어요', errors: [] }); }, ms);
+      waiting.set(id, (d) => { clearTimeout(t); resolve(d); });
+      try { frame.contentWindow.postMessage({ type: 'gb-capture', id, mark }, '*'); } catch (e) { clearTimeout(t); resolve({ error: String(e), errors: [] }); }
+    });
+  }
+  async function doCapture(ev) {
+    clearTimeout(state.reloadTimer);
+    // 아이가 다른 화면(목록·놀기)에 있어도 클로드가 볼 수 있게 잠깐 불러와서 찍고 다시 멈춘다
+    const folded = layout.closed('play');
+    if (folded) layout.peek(true); // 접어 둔 미리보기도 사진을 찍는 동안만 잠깐 편다
+    if (ev.reload || state.paused) await reloadPreview();
+    if (ev.steps) {
+      // 미리보기가 다시 뜨는 동안에도 "곧 해 볼게요"가 보이게
+      botShow(true);
+      $('botSay').textContent = '🎮 곧 직접 해 볼게요';
+      await sleep(ev.waitMs || 0);
+      const r = await botPlay(ev.steps);
+      if (state.paused) blankPreview();
+      if (folded) layout.peek(false);
+      await post('/api/capture-result', { id: ev.id, played: true, shots: r.shots || [], log: r.log || [], done: r.done || 0, errors: r.errors || [], info: r.info || null, error: r.error || null });
+      return;
+    }
+    await sleep(ev.waitMs || 0);
+    const r = await captureFrame(ev.mark);
+    if (state.paused) blankPreview();
+    if (folded) layout.peek(false);
+    await post('/api/capture-result', { id: ev.id, dataUrl: r.dataUrl, errors: r.errors, info: r.info, error: r.error });
+  }
+
+  // 가리키기
+  const layer = $('pointLayer');
+  $('pointBtn').onclick = () => {
+    if (layout.closed('play')) { layout.open('play'); return; } // 가리키려면 먼저 미리보기를 편다
+    layout.tab('play');
+    layer.classList.toggle('hidden');
+  };
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') layer.classList.add('hidden'); });
+  layer.onclick = async (e) => {
+    const r = layer.getBoundingClientRect();
+    const mark = { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height };
+    layer.classList.add('hidden');
+    layout.tab('chat');
+    if (attachFull()) return warn(`한 번에 ${ATTACH_MAX}개까지 보낼 수 있어요`);
+    const shot = await captureFrame(mark);
+    if (shot.dataUrl) {
+      state.attach.push({ dataUrl: shot.dataUrl, mark });
+      drawAttach();
+      if (!input.value.trim()) input.value = '여기 이거 ';
+      input.focus();
+      input.setSelectionRange(input.value.length, input.value.length);
+      fitInput();
+    }
+  };
+
+  // ── 📦 내려받기 (만들기 화면) ──
+  $('exportBtn').onclick = () => { if (state.project) getVersion(state.project); };
+
+  // ── ↩️ 되돌리기 ──
+  // 클로드에게 말할 때마다 그 전 모습이 저절로 남는다. 고르면 그때로 돌아가고, 지금 모습도 남겨 둔다.
+  function whenText(ts) {
+    const d = new Date(ts), now = new Date();
+    const day = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+    const diff = Math.round((day(now) - day(d)) / 864e5);
+    const t = d.toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' });
+    return `${diff === 0 ? '오늘' : diff === 1 ? '어제' : d.toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' })} ${t}`;
+  }
+  function pointName(c) {
+    if (c.kind === 'restore') return '↩️ 되돌리기 하기 전';
+    if (c.kind === 'origin') return c.label; // 🧪 실험을 시작한 모습 (본 게임에서 복사한 그대로)
+    const said = c.label.length > 40 ? c.label.slice(0, 40) + '…' : c.label;
+    return `“${said}” 하기 전`;
+  }
+  const pointWhen = (c) => `${whenText(c.ts)}${c.count ? '' : ' · 아직 빈 게임'}`;
+  async function showUndo() {
+    if (!state.project) return;
+    const project = state.project;
+    showModal('<h3>↩️ 되돌리기</h3><p class="hint">불러오는 중…</p>');
+    let data;
+    try { data = await net.get(`/api/checkpoints?project=${enc(project)}`); } catch (e) { data = { error: e.message }; }
+    if (data.error) return showModal(`<h3>↩️ 되돌리기</h3><p>${esc(data.error)}</p><div class="btns"><button class="btn" id="closeM">닫기</button></div>`, true);
+    const pts = data.points || [];
+    const rows = pts.map((c) => `
+      <div class="cp${c.now ? ' now' : ''}">
+        ${c.thumb ? `<img data-src="/gb-files/${enc(project)}/cp/${c.thumb}.jpg" alt="">` : `<div class="ph" style="--h:${hue(project)}">${c.count ? '🎮' : '📄'}</div>`}
+        ${c.v ? `<span class="vtag" title="이때 게임 버전">v${c.v}</span>` : ''}
+        <div class="ct"><b>${esc(pointName(c))}</b><span>${esc(pointWhen(c))}</span></div>
+        ${c.now ? '<span class="nowtag">지금 이 모습</span>' : `<button class="btn btn-sm btn-make go" data-id="${esc(c.id)}"${data.working ? ' disabled' : ''}>이때로</button>`}
+      </div>`).join('');
+    showModal(`<h3>↩️ 되돌리기</h3>
+      ${data.now ? `<p class="vnow">지금 게임은 <b>v${data.now}</b> · 클로드가 고칠 때마다 번호가 하나씩 올라가요</p>` : ''}
+      <p class="hint">클로드에게 말하기 전 모습이 저절로 남아 있어요. 돌아가고 싶은 때를 골라요.<br>지금 모습도 남겨 두니까 마음이 바뀌면 다시 돌아올 수 있어요.</p>
+      ${data.working ? '<p class="hint">⚠️ 클로드가 일하는 중에는 되돌릴 수 없어요. ⏹ 멈춘 뒤에 해 봐요.</p>' : ''}
+      <div class="cplist">${rows || '<p class="hint">아직 남은 모습이 없어요. 클로드에게 처음 말하면 그때부터 생겨요.</p>'}</div>
+      <div class="btns"><button class="btn" id="closeM">닫기</button></div>`, true);
+    hydrate($('modalBody'));
+    $('modalBody').querySelectorAll('button.go').forEach((b) => (b.onclick = () => confirmUndo(project, pts.find((c) => c.id === b.dataset.id))));
+  }
+  function confirmUndo(project, c) {
+    showModal(`<h3>이때로 돌아갈까요?</h3>
+      <p>${c.v ? `<span class="vtag">v${c.v}</span> ` : ''}<b>${esc(pointName(c))}</b> <span class="hint">(${esc(pointWhen(c))})</span></p>
+      <p class="hint">게임 파일이 그때 모습으로 바뀌어요. 지금 모습도 남겨 둬서 다시 돌아올 수 있어요.</p>
+      <div class="btns"><button class="btn" id="backU">${ic('back')}목록</button><button class="btn btn-make" id="doU">${ic('undo')}돌아가기</button></div>`);
+    $('backU').onclick = showUndo;
+    $('doU').onclick = async () => {
+      $('doU').disabled = true;
+      const r = await post('/api/restore', { project, id: c.id });
+      if (r.error) return showModal(`<h3>되돌리지 못했어요</h3><p>${esc(r.error)}</p><div class="btns"><button class="btn" id="closeM">닫기</button></div>`, true);
+      hideModal();
+      if (r.changed) scheduleReload(); // '저절로 새로 고침'을 꺼 놨어도 되돌린 모습은 바로 보여 준다
+    };
+  }
+  $('undoBtn').onclick = showUndo;
+
+  // ── 아빠 메뉴 ──
+  $('dadBtn').onclick = async () => {
+    const [s, t] = await Promise.all([net.get('/api/settings'), net.get('/api/trash').catch(() => ({ items: [] }))]);
+    showModal(`<h3>⚙️ 아빠 메뉴</h3>
+      <div class="field"><label class="h">이 컴퓨터에서 쓰는 내 이름</label>
+        <input type="text" id="myName" maxlength="20" value="${esc(myName())}">
+        <div class="hint">대화에서 누가 한 부탁인지 이름으로 보여요. 멀리 있는 아이는 들어올 때 쓴 별명으로 보여요. Claude도 이름을 보고 누구 부탁인지 알아요.</div></div>
+      <div class="field"><label class="h">누가 만들까요?</label>
+        <div class="radio"><label><input type="radio" name="mode" value="real" ${s.mode === 'real' ? 'checked' : ''}> 진짜 Claude</label>
+        <label><input type="radio" name="mode" value="fake" ${s.mode === 'fake' ? 'checked' : ''}> 연습용 가짜 (돈 안 듦)</label></div>
+        <div class="hint">연습용 가짜는 정해진 대본대로만 움직여요. 화면·블렌더·미리보기를 시험할 때 써요.</div></div>
+      <div class="field"><label class="h">얼마나 꼼꼼하게?</label>
+        <select id="effort"><option value="low">가볍게 (빠르고 싸요)</option><option value="medium">보통 (추천)</option><option value="high">꼼꼼하게 (느리고 비싸요)</option></select></div>
+      <div class="field"><label class="h">하루 예산 (달러)</label>
+        <input type="number" id="budget" min="0" max="100" step="0.5" value="${s.dailyBudget}">
+        <div class="hint">진짜 Claude가 하루에 이만큼 쓰면 그날은 멈춰요. Console의 월 한도와는 따로 걸리는 안전장치예요.</div></div>
+      <div class="field"><label class="h">📊 요청별 기록</label><div id="reqSum" class="hint">불러오는 중…</div>
+        <div class="reqacts"><button class="btn btn-sm" id="reqOpen">${ic('book')}자세히 보기</button></div></div>
+      <div class="field"><label class="h">블렌더</label><div class="hint">${s.blenderFound ? '✅ ' : '⚠️ 못 찾음: '}${esc(s.blenderPath)}</div></div>
+      <div class="field"><label class="h">🗑️ 휴지통 (지운 게임)</label><div id="trashList"></div>
+        <div class="hint">되살리기는 누르면 바로 돼요. 아주 없애려면 이 폴더에서 직접 지우세요: ${esc(t.folder || '휴지통')}</div></div>
+      <div class="btns"><button class="btn" id="closeM">취소</button><button class="btn btn-make" id="saveM">저장</button></div>`, true);
+    drawTrash(t.items || []);
+    $('effort').value = s.effort;
+    $('reqOpen').onclick = () => showRequests();
+    net.get('/api/requests?days=7').then((r) => {
+      const box = $('reqSum');
+      if (box) box.innerHTML = r.summary.n ? `최근 7일: ${reqSumText(r.summary)}` : '최근 7일 동안 진짜 Claude에게 한 부탁이 아직 없어요.';
+    }).catch(() => { if ($('reqSum')) $('reqSum').textContent = '기록을 못 불러왔어요.'; });
+    $('saveM').onclick = async () => {
+      const mode = document.querySelector('input[name=mode]:checked').value;
+      const nm = $('myName').value.replace(/[<>\[\]]/g, '').trim().slice(0, 20);
+      localStorage.setItem('gongbang.myName', nm || '아빠');
+      await post('/api/settings', { mode, effort: $('effort').value, dailyBudget: Number($('budget').value) });
+      hideModal();
+      connect();
+    };
+  };
+
+  // ── 📊 요청별 기록 (아빠만): 아이가 한 번 부탁해서 클로드가 일을 마칠 때까지가 한 줄 ──
+  const money = (n) => `$${(n || 0).toFixed(2)}`;
+  const dur = (ms) => {
+    const s = Math.round((ms || 0) / 1000);
+    return s < 60 ? `${s}초` : `${Math.floor(s / 60)}분${s % 60 ? ` ${s % 60}초` : ''}`;
+  };
+  const modelName = (m) => (m === 'fake' ? '연습' : String(m || '').replace(/^claude-/, '').replace(/-(\d+)-(\d+)$/, ' $1.$2').replace(/^./, (c) => c.toUpperCase()));
+  const EFFORT = { low: '가볍게', medium: '보통', high: '꼼꼼' };
+  const ENDS = {
+    done: ['✅', '끝냄'], stopped: ['⏹', '멈춤'], budget: ['💸', '예산 다 씀'], refusal: ['🚫', '거절'], max_tokens: ['✂️', '잘림'],
+    too_long: ['⏳', '너무 오래'], api_error: ['⚠️', '오류'], net_error: ['📡', '연결 끊김'], crash: ['💥', '공방 문제'],
+  };
+  const reqSumText = (s) => `부탁 ${s.n}번 · 모두 ${money(s.cost)} · 한 번에 평균 ${money(s.avgCost)}`
+    + ` (가운데 ${money(s.medCost)}, 가장 큰 ${money(s.maxCost)}) · 평균 ${s.avgCalls.toFixed(1)}단계 · 평균 ${dur(s.avgMs)}`
+    + `${s.undone ? ` · ↩️ 되돌림 ${s.undone}` : ''}${s.complained ? ` · 💬 다시 해 달라 ${s.complained}` : ''}`;
+  async function showRequests(project = '', days = '7') {
+    const [list, r] = await Promise.all([
+      net.get('/api/projects').catch(() => ({ projects: [] })),
+      net.get(`/api/requests?days=${days}${project ? `&project=${encodeURIComponent(project)}` : ''}`).catch((e) => ({ error: e.message })),
+    ]);
+    const s = r.summary;
+    const row = (x) => {
+      const [icon, label] = ENDS[x.end] || ['❔', x.end || '?'];
+      const undo = x.signals?.some((g) => g.kind === 'undo');
+      const again = x.signals?.find((g) => g.kind === 'complaint');
+      const b = x.blender || {};
+      const when = new Date(x.start).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
+      const tools = Object.entries(x.tools || {}).map(([k, t]) => `${k} ×${t.n}${t.err ? ` (오류 ${t.err})` : ''}`).join('\n');
+      const tok = x.tokens || {};
+      return `<tr class="${x.mode === 'fake' ? 'fake' : ''}">
+        <td class="nw">${esc(when)}</td><td class="nm">${esc(x.project)}</td>
+        <td class="rq" title="${esc((x.who || []).join(', '))}: ${esc(x.text)}">${esc(x.text || '')}${x.kidDuring ? ` <small>+${x.kidDuring}</small>` : ''}</td>
+        <td class="nw">${esc(modelName(x.model))}<small>${esc(EFFORT[x.effort] || x.effort || '')}</small></td>
+        <td class="num" title="${esc(tools)}">${x.calls}${x.retries ? `<small>재시도 ${x.retries}</small>` : ''}</td>
+        <td class="num" title="입력 ${tok.input} · 출력 ${tok.output} · 캐시 읽기 ${tok.cacheRead} · 캐시 쓰기 ${tok.cacheWrite} · 가장 긴 입력 ${x.ctxMax}">${x.mode === 'fake' ? '–' : money(x.cost)}</td>
+        <td class="num" title="클로드 ${dur(x.modelMs)} · 도구 ${dur(x.toolMs)}${x.cpu != null ? ` · 컴퓨터 CPU ${x.cpu}%` : ''}">${dur(x.ms)}</td>
+        <td class="num">${b.runs ? `${b.runs}번 · ${dur(b.ms)}${b.cpu != null ? `<small>CPU ${b.cpu}%</small>` : ''}` : '–'}</td>
+        <td class="nw" title="${esc(x.error || '')}${x.verBefore != null ? ` v${x.verBefore}→v${x.verAfter ?? '?'}` : ''}${x.filesChanged != null ? ` · 바뀐 파일 ${x.filesChanged}` : ''}">${icon} ${esc(label)}${undo ? ' <b title="↩️ 되돌리기로 되돌림">↩️</b>' : ''}${again ? ` <b title="${esc(again.text)}">💬</b>` : ''}</td></tr>`;
+    };
+    showModal(`<h3>📊 요청별 기록</h3>
+      <div class="rfilter"><select id="rProj"><option value="">모든 게임</option>${(list.projects || []).map((p) => `<option value="${esc(p.name)}">${esc(p.name)}</option>`).join('')}</select>
+        <select id="rDays"><option value="7">최근 7일</option><option value="30">최근 30일</option><option value="0">전체</option></select></div>
+      <div class="rsum">${r.error ? `⚠️ ${esc(r.error)}` : s.n ? reqSumText(s) : '이 기간에 진짜 Claude에게 한 부탁이 없어요.'}</div>
+      <div class="rwrap"><table class="rtable"><thead><tr><th>언제</th><th>게임</th><th>부탁</th><th>모델</th><th>단계</th><th>비용</th><th>걸린 시간</th><th>블렌더</th><th>결과</th></tr></thead>
+        <tbody>${(r.items || []).map(row).join('') || '<tr><td colspan="9" class="empty">아직 기록이 없어요.</td></tr>'}</tbody></table></div>
+      <p class="hint">한 줄 = 아이가 한 번 부탁해서 클로드가 일을 마칠 때까지. 단계는 클로드를 부른 횟수예요. 칸에 마우스를 올리면 토큰·도구·CPU가 보여요.
+        ↩️ 는 그 뒤에 되돌리기로 되돌린 것, 💬 는 끝나고 바로 "다시 해 줘" "안 돼" 같은 말을 한 것(어림짐작)이에요. 회색 줄은 연습용이라 합계에 안 들어가요.</p>
+      <div class="btns"><a class="btn" href="/api/requests.csv${project ? `?project=${encodeURIComponent(project)}` : ''}" download>${ic('download')}엑셀로 받기</a>
+        <button class="btn" id="rBack">${ic('back')}아빠 메뉴</button><button class="btn btn-make" id="closeM">닫기</button></div>`, true, 'wide');
+    $('rProj').value = project;
+    $('rDays').value = days;
+    $('rProj').onchange = $('rDays').onchange = () => showRequests($('rProj').value, $('rDays').value);
+    $('rBack').onclick = () => $('dadBtn').onclick();
+  }
+
+  function drawTrash(items, note) {
+    const box = $('trashList');
+    if (!box) return;
+    box.innerHTML = (note ? `<div class="tnote">${note}</div>` : '') + (items.map((it) => `<div class="titem">
+        <span><b>${esc(it.name)}</b><small>${new Date(it.deleted).toLocaleString('ko-KR', { dateStyle: 'medium', timeStyle: 'short' })}에 지움</small></span>
+        <button class="btn btn-sm btn-fix" data-id="${esc(it.id)}">${ic('undo')}되살리기</button></div>`).join('') || '<div class="hint">비어 있어요.</div>');
+    box.querySelectorAll('button[data-id]').forEach((b) => {
+      b.onclick = async () => {
+        b.disabled = true;
+        const r = await post('/api/trash/restore', { id: b.dataset.id });
+        const now = await net.get('/api/trash').catch(() => ({ items: [] }));
+        drawTrash(now.items || [], r.error ? `⚠️ ${esc(r.error)}` : `✅ ‘${esc(r.name)}’ 게임을 되살렸어요.`);
+        if (!r.error && document.body.dataset.view === 'home') showHome();
+      };
+    });
+  }
+
+  // ── 아빠 화면: 멀리 있는 아이 접속 (YAJA처럼 방 코드) ──
+  const asks = [];
+  function drawAsk() {
+    const a = asks[0];
+    $('askBox').classList.toggle('hidden', !a);
+    if (!a) return;
+    $('askBox').innerHTML = `<div>🌐 <b>${esc(a.name)}</b> 이(가) 공방에 들어오려고 해요. 허락할까요?</div><div class="btns"><button class="btn" id="askNo">거절</button><button class="btn btn-play" id="askYes">허락</button></div>`;
+    const done = (ok) => { asks.shift(); a.resolve(ok); drawAsk(); };
+    $('askYes').onclick = () => done(true);
+    $('askNo').onclick = () => done(false);
+  }
+  function drawHost() {
+    const btn = $('hostBtn');
+    const n = [...host.guests.values()].filter((g) => g.ok).length;
+    btn.innerHTML = ic('globe') + `<span>${esc(host.state === 'open' ? `${host.code} · ${n}명` : host.state === 'opening' ? '여는 중…' : '아이 접속')}</span>`;
+    btn.classList.toggle('on', host.state === 'open');
+    if (!$('modal').classList.contains('hidden') && $('hostPanel')) showHost();
+  }
+  function showHost() {
+    const guests = [...host.guests.values()].filter((g) => g.ok);
+    const file = '게임공방 접속.html';
+    const body = host.state === 'open' ? `
+        <p>아이에게 이 <b>코드</b>를 알려 주세요:</p>
+        <div class="bigcode">${esc(host.code)}</div>
+        <p class="hint">아이 컴퓨터에서 <b>${file}</b> 을(를) 크롬이나 엣지로 열고 이름과 코드를 넣으면, 여기서 허락할 수 있어요. 휴대폰은 설치해 둔 <b>공방 앱</b>에 같은 코드를 넣으면 돼요. 한 번 허락한 기기는 다음부터 바로 들어와요.<br>
+        <b>이 공방 화면(탭)을 닫으면 아이 연결도 끊겨요.</b> 컴퓨터가 잠들지 않게 해 주세요.</p>
+        <div class="field"><label class="h">지금 들어온 사람</label><div class="hint">${guests.length ? guests.map((g) => `• ${esc(g.name)}${g.project ? ` — ${esc(g.project)}` : ''}`).join('<br>') : '아직 없어요'}</div></div>`
+      : host.state === 'opening' ? '<p>문을 여는 중…</p>'
+        : `<p>멀리 있는 아이가 아빠 컴퓨터의 공방에 들어와서 같이 만들 수 있게 해요. YAJA처럼 <b>방 코드</b>로 연결되고, 아빠가 허락한 사람만 들어와요.</p>
+        <p class="hint">아이는 아빠 메뉴(⚙️)를 쓸 수 없어요. 사용료는 아빠 계정에서 나가고 하루 예산이 그대로 적용돼요.</p>`;
+    showModal(`<div id="hostPanel"><h3>🌐 아이 접속</h3>${host.error ? `<p class="hint">⚠️ ${esc(host.error)}</p>` : ''}${body}
+      <div class="field"><label class="h">아이에게 보낼 파일 (한 번만)</label>
+        <div class="hint">카톡 등으로 이 파일을 보내 주세요: <a class="btn btn-sm" href="/send/${enc(file)}" download="${file}">${ic('download')}${file}</a></div></div>
+      <div class="btns">${host.state === 'open' ? '<button class="btn" id="forgetH">허락한 기기 모두 잊기</button><button class="btn" id="closeH">문 닫기</button>' : '<button class="btn btn-play" id="openH">문 열기</button>'}<button class="btn" id="closeM">닫기</button></div></div>`, true);
+    if ($('openH')) $('openH').onclick = () => { host.error = null; host.open().catch((e) => { host.error = e.message; showHost(); }); };
+    if ($('closeH')) $('closeH').onclick = () => host.close();
+    if ($('forgetH')) $('forgetH').onclick = () => { host.forget(); alert('다음에 들어올 때 다시 허락을 물어요.'); };
+  }
+  if (host) {
+    host.ask = (name) => new Promise((resolve) => { asks.push({ name, resolve }); drawAsk(); });
+    host.onChange = drawHost;
+    $('hostBtn').onclick = showHost;
+    const code = localStorage.getItem('gongbang.hostCode');
+    if (code) host.open(code).catch(() => {}); // 새로 고침해도 같은 코드로 다시 연다
+  }
+
+  function showModal(html, closable, size = '') {
+    $('modalBody').innerHTML = html;
+    $('modalBody').closest('.card')?.classList.toggle('wide', size === 'wide');
+    $('modal').classList.remove('hidden');
+    if (closable && $('closeM')) $('closeM').onclick = hideModal;
+  }
+  function hideModal() { $('modal').classList.add('hidden'); }
+
+  // ── 시작: 처음 화면부터 (마지막에 만들던 게임은 처음 화면의 "이어서 만들기"로 바로 갈 수 있다) ──
+  function start() {
+    route();
+  }
+
+  // 멀리 있는 아이: 먼저 방 코드로 아빠 공방에 붙는다
+  // 이 접속 파일이 다운로드 폴더에 있으면: 바탕화면으로 옮기라고 아빠에게 한 번 알려 준다
+  const inDownloads = () => { try { return location.protocol === 'file:' && /\/(downloads|다운로드)\//i.test(decodeURIComponent(location.pathname)); } catch (e) { return false; } };
+  let pendingHash = ''; // 들어가면 가려던 곳 (만들기 화면에서 새로 고침했을 때 등)
+  // 들어가기 칸 (처음 화면 위): 이름 · 공방 코드 · 들어가기. 한 번 만들고 글만 바꾼다
+  function drawConnect(msg) {
+    if (!$('cGo')) {
+      $('connectBox').innerHTML = `<div class="cstate"><span class="cplug">🔌</span><span id="cMsg" aria-live="polite"></span></div>
+        <div class="crow">
+          <label class="cf"><span>내 이름 (별명)</span><input type="text" id="cName" maxlength="20" value="${esc(localStorage.getItem('gongbang.name') || '')}"></label>
+          <label class="cf code"><span>공방 코드</span><input type="text" id="cCode" class="codein" maxlength="8" value="${esc(localStorage.getItem('gongbang.code') || '')}"></label>
+          <button class="btn btn-lg btn-play" id="cGo">${ic('play')}들어가기</button>
+        </div>
+        <p class="hint">아빠 컴퓨터에서 "🌐 아이 접속"을 열면 코드가 나와요. 들어가면 새 게임을 만들고 고칠 수 있어요.</p>`;
+      $('cGo').onclick = connectNow;
+      $('cName').onkeydown = (e) => { if (e.key === 'Enter') $('cCode').focus(); };
+      $('cCode').onkeydown = (e) => { if (e.key === 'Enter') connectNow(); };
+    }
+    if (msg !== undefined || !$('cMsg').textContent) $('cMsg').textContent = msg || '아직 아빠 공방에 안 들어갔어요.';
+  }
+  // 아빠 공방에 안 붙어 있을 때의 처음 화면: 위에 들어가기 칸, 아래에 이 컴퓨터에 받아 둔 게임 (공방 안과 같은 큰 카드, ▶ 놀기만)
+  async function showOffline(msg) {
+    const seq = ++viewSeq;
+    show('home');
+    document.body.classList.add('offline');
+    $('heroSub').textContent = '받아 둔 게임은 지금 바로 놀 수 있어요. 새로 만들거나 고치려면 아빠 공방에 들어가요.';
+    $('shelfTitle').textContent = `💾 ${DEV}에 받아 둔 게임`;
+    drawConnect(msg);
+    const games = (await fileStore.games()).sort((x, y) => (y.savedAt || 0) - (x.savedAt || 0));
+    if (seq !== viewSeq) return;
+    $('gcount').textContent = games.length ? `${games.length}개` : '';
+    const grid = $('gameGrid');
+    grid.innerHTML = familyOrder(games).map((g, i) => `<div class="gcard${g.origin ? ' exp' : ''}" data-p="${esc(g.name)}" style="--i:${i}">
+        <button class="gthumb" data-act="play" title="바로 놀기">${g.thumb ? `<img src="data:image/jpeg;base64,${g.thumb}" alt="">` : `<div class="ph" style="--h:${hue(g.name)}">🎮</div>`}<span class="shine"></span><span class="playhint">${ic('play')}</span></button>
+        <div class="gbody">
+          <button class="gname" data-act="play" title="바로 놀기">${esc(g.name)}</button>${originHtml(g)}
+          <div class="gintro">${esc(g.intro || '아직 소개가 없어요.')}</div>
+          <div class="gmeta">${esc(dayText(g.ts || g.savedAt))} ${g.v ? `<span class="badge done" title="${DEV}에 받아 둔 버전 — 공방에 들어올 때마다 마지막으로 고친 버전으로 바뀌어요">💾 v${g.v}</span>` : ''}</div>
+          <div class="gacts"><button class="btn btn-lg btn-play" data-act="play">${ic('play')}놀기</button></div>
+        </div>
+      </div>`).join('') || `<div class="noGames"><div class="emoji">🌱</div><b>아직 받아 둔 게임이 없어요</b><span>위에 이름과 공방 코드를 넣고 들어가면 우리 집 게임이 보이고, ${DEV}에도 받아 둬요.</span></div>`;
+    grid.querySelectorAll('[data-act="play"]').forEach((el) => { el.onclick = () => go(hashOf('play', el.closest('.gcard').dataset.p)); });
+    $('offFoot').innerHTML = `<div id="cStore" class="storeline"></div>
+      ${inDownloads() ? '<p class="cmove">💡 <b>아빠에게</b>: 이 접속 파일이 지금 <b>다운로드</b> 폴더에 있어요. 바탕화면으로 옮겨 두면, 다음부터 아이가 바탕화면에서 두 번 눌러 바로 열 수 있어요.</p>' : ''}`;
+    await drawStore();
+  }
+  async function connectNow() {
+    const name = $('cName').value.trim() || '아이';
+    const code = $('cCode').value.trim().toUpperCase();
+    if (code.length < 4) return $('cCode').focus();
+    localStorage.setItem('gongbang.name', name);
+    localStorage.setItem('gongbang.code', code);
+    $('cGo').disabled = true;
+    $('connectBox').classList.add('busy');
+    $('cMsg').textContent = '연결하는 중…';
+    connGen++; // 저절로 다시 잇던 것은 그만 (두 번 잇지 않게)
+    reconnecting = false;
+    net.onState = (st) => { if (st === 'waiting') $('cMsg').textContent = '아빠가 허락하기를 기다리는 중… 아빠 화면에 "허락" 버튼이 떠요.'; };
+    try {
+      await net.connect(code, name);
+      net.onState = onRemoteState;
+      cameOnline();
+    } catch (e) {
+      const n = (await fileStore.games()).length;
+      $('cMsg').textContent = e.message + (n ? ' 그동안 아래 받아 둔 게임으로 놀 수 있어요.' : '');
+    } finally {
+      $('cGo').disabled = false;
+      $('connectBox').classList.remove('busy');
+    }
+  }
+  // 아빠 공방에 들어갔다: 받아 둔 게임 화면이었으면 진짜 처음 화면(또는 가려던 곳)으로. 받아 둔 게임을 하는 중이면 그대로 (나가면 처음 화면)
+  function cameOnline() {
+    $('cMsg').textContent = '';
+    keepSoon(2000);
+    if (playing) return;
+    const h = pendingHash;
+    pendingHash = '';
+    if (h && h !== location.hash) go(h);
+    else route();
+  }
+  // 이 컴퓨터에 저장해 둔 게임 파일 (받아 둔 게임 화면 아래)
+  const mbOf = (b) => (b < 1e6 ? `${Math.max(1, Math.round(b / 1024))}KB` : `${(b / 1024 / 1024).toFixed(1)}MB`);
+  async function drawStore() {
+    const box = $('cStore');
+    if (!box) return;
+    const u = await fileStore.usage();
+    if (!$('cStore')) return;
+    if (!u.count) { box.innerHTML = u.disk ? '' : '<span>이 브라우저는 게임 파일을 저장해 두지 못해서, 창을 열 때마다 다시 받아요.</span>'; return; }
+    box.innerHTML = `<span>${DEV}에 저장해 둔 게임 파일 <b>${mbOf(u.bytes)}</b> · 다음에 게임이 빨리 열려요</span><button class="btn btn-sm" id="cClear">${ic('trash')}지우기</button>`;
+    $('cClear').onclick = async () => {
+      if (!confirm('받아 둔 게임도 함께 지워져요. 아빠 컴퓨터가 꺼져 있으면 다시 받을 때까지 놀 수 없어요. 지울까요?')) return;
+      $('cClear').disabled = true;
+      try { await fileStore.clear(); } catch (e) {}
+      if (document.body.classList.contains('offline')) await showOffline();
+      if ($('cStore')) $('cStore').innerHTML = '<span>지웠어요. 다음에 공방에 들어오면 다시 받아 둬요.</span>';
+    };
+  }
+
+  // 연결이 끊기면 같은 코드로 조용히 다시 잇는다
+  let reconnecting = false, connGen = 0;
+  async function onRemoteState(s) {
+    if (s !== 'closed' || reconnecting) return;
+    reconnecting = true;
+    const gen = ++connGen;
+    setStatus({ state: 'offline' });
+    for (let i = 0; ; i++) {
+      await sleep(Math.min(15000, 3000 + i * 2000));
+      if (gen !== connGen) return; // 아이가 들어가기 칸에서 직접 들어가는 중
+      try {
+        await net.connect(localStorage.getItem('gongbang.code'), localStorage.getItem('gongbang.name') || '아이');
+        if (gen !== connGen) return;
+        net.onState = onRemoteState;
+        reconnecting = false;
+        if (document.body.classList.contains('offline')) cameOnline(); // 끊긴 사이에 받아 둔 게임 화면이 떠 있었으면
+        else keepSoon(2000);
+        if (state.project && !state.paused) reloadPreview();
+        return;
+      } catch (e) { /* 아빠 화면이 다시 열릴 때까지 계속 */ }
+    }
+  }
+
+  if (REMOTE) {
+    drawConnect();
+    start(); // 아직 안 들어갔으니 받아 둔 게임 화면 (받아 둔 게임을 하던 주소면 바로 놀기)
+    // 이름과 코드를 알면 바로 들어가 본다 (아빠 컴퓨터가 꺼져 있으면 받아 둔 게임 화면 그대로)
+    if (localStorage.getItem('gongbang.name') && (localStorage.getItem('gongbang.code') || '').length >= 4) connectNow();
+    else ($('cName').value ? $('cCode') : $('cName')).focus();
+    setInterval(() => keepSoon(0), 3 * 60 * 1000); // 들어와 있는 동안 3분마다 새 버전이 있나 본다
+  } else start();
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "우리 집 게임 공방",
+  "short_name": "게임 공방",
+  "description": "아빠 컴퓨터의 게임 공방에 들어가서 게임을 만들고 노는 앱",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0a0d24",
+  "theme_color": "#121739",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
