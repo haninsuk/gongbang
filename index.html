@@ -361,7 +361,7 @@ body.offline .hacts, body.offline #keepLine { display: none !important; }
 .installbar .ibig { flex: none; font-size: var(--fs-xl); }
 .installbar .itxt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; line-height: 1.45; }
 .installbar .itxt > span { color: #d3d8f0; font-size: var(--fs-sm); }
-@media (max-width: 760px) { .installbar { flex-wrap: wrap; padding: 14px; } .installbar .itxt { flex: 1 1 calc(100% - 60px); } .installbar #installGo { flex: 1 1 auto; justify-content: center; } }
+@media (max-width: 760px) { .installbar { flex-wrap: wrap; padding: 14px; } .installbar .itxt { flex: 1 1 calc(100% - 60px); } .installbar #installGo, .installbar #openOut { flex: 1 1 auto; justify-content: center; } }
 .connectbox .cstate { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: var(--fs-md); line-height: 1.5; }
 .connectbox .cplug { flex: none; font-size: var(--fs-xl); }
 .connectbox.busy .cplug { animation: wave 1.2s ease-in-out infinite; }
@@ -3164,6 +3164,17 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
   const SAMSUNG = /SamsungBrowser/i.test(navigator.userAgent);
   const EDGE = /Edg\//.test(navigator.userAgent);
   const PLACE = TOUCH ? '홈 화면' : '바탕화면 · 시작 메뉴';
+  // 카카오톡 · 네이버 · 인스타그램 같은 앱 안의 브라우저(인앱 브라우저)는 앱을 설치할 수 없다 → 크롬(아이폰은 사파리)으로 열게 한다
+  const UA = navigator.userAgent;
+  const KAKAO = /KAKAOTALK/i.test(UA);
+  const ANDROID = /Android/i.test(UA);
+  const INAPP = KAKAO ? '카카오톡' : /NAVER\(inapp/i.test(UA) ? '네이버 앱' : /Instagram/i.test(UA) ? '인스타그램' : /FBAN|FBAV|FB_IAB/i.test(UA) ? '페이스북' : /\bLine\//i.test(UA) ? '라인' : /DaumApps/i.test(UA) ? '다음 앱' : /BAND\//i.test(UA) ? '밴드' : /everytimeApp|whale.*inapp/i.test(UA) ? '앱' : '';
+  const OUT = IOS ? '사파리' : '크롬';
+  const pageUrl = () => location.href.split('#')[0];
+  const chromeIntent = () => `intent://${pageUrl().replace(/^https?:\/\//, '')}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(pageUrl())};end`;
+  // 버튼(링크)으로 바로 나가는 주소: 카카오톡은 자기 주소(kakaotalk://web/openExternal), 다른 앱은 안드로이드면 크롬 열기(intent://)
+  const outHref = () => (KAKAO ? `kakaotalk://web/openExternal?url=${encodeURIComponent(pageUrl())}` : ANDROID ? chromeIntent() : '');
+  const menuWay = () => (IOS ? '오른쪽 아래 <b>⋯</b> 또는 <b>공유</b> → <b>Safari로 열기</b>' : '오른쪽 위 <b>⋮</b> → <b>다른 브라우저로 열기</b>');
   let installed = false; // 방금 이 화면에서 설치했다
   let hasApp = false; // 이 기기에 공방 앱이 이미 설치돼 있다
   function drawInstall() {
@@ -3172,6 +3183,18 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
     const show = APP && !standalone();
     bar.classList.toggle('hidden', !show);
     if (!show) return;
+    if (INAPP) { // 인앱 브라우저: 설치 대신 크롬 · 사파리로 열기
+      const href = outHref();
+      bar.innerHTML = `<span class="ibig">📲</span>
+        <span class="itxt"><b>${INAPP} 안에서는 앱을 설치할 수 없어요</b><span>${OUT}에서 열면 설치할 수 있어요. 버튼이 안 되면 ${menuWay()}를 눌러요.</span></span>
+        ${href ? `<a class="btn btn-lg btn-make" id="openOut" href="${esc(href)}">${ic('expand')}${OUT}에서 열기</a>` : `<button class="btn btn-lg btn-make" id="openOut">${ic('expand')}${OUT}에서 열기</button>`}`;
+      $('openOut').onclick = (e) => {
+        if (!href) { e.preventDefault(); howToOpenOut(); return; }
+        // 카카오톡 안드로이드에서 자기 주소가 안 먹힐 때가 있다: 2초 뒤에도 이 화면이면 크롬 열기로 한 번 더
+        if (KAKAO && ANDROID) setTimeout(() => { if (document.visibilityState === 'visible') location.href = chromeIntent(); }, 2000);
+      };
+      return;
+    }
     if (installed || hasApp) {
       bar.innerHTML = `<span class="ibig">✅</span><span class="itxt"><b>${installed ? '설치했어요!' : `${DEV}에 공방 앱이 설치돼 있어요`}</b><span>${PLACE}의 <b>🎮 게임 공방</b> 아이콘으로 열면 ${TOUCH ? '화면 가득' : '주소창 없는 창으로'} 열려요.</span></span>`;
       return;
@@ -3194,9 +3217,12 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
       ${IOS ? '' : '<p class="hint">이 화면을 한 번 누르고 30초쯤 있으면, 브라우저가 준비를 마쳐서 다음에는 이 버튼으로 바로 설치 창이 열려요.</p>'}
       <div class="btns"><button class="btn btn-make" id="closeM">알겠어요</button></div>`, true);
   }
+  function howToOpenOut() {
+    showModal(`<h3>📲 ${OUT}에서 열기</h3><p class="hint">${INAPP} 화면의 ${menuWay()}를 눌러요. ${OUT}에서 열리면 처음 화면의 <b>앱 설치</b>로 설치할 수 있어요.</p><div class="btns"><button class="btn btn-make" id="closeM">알겠어요</button></div>`, true);
+  }
   async function installNow() {
     const ev = window.GB_INSTALL;
-    if (!ev) { howToInstall(); return; }
+    if (!ev) { if (INAPP) howToOpenOut(); else howToInstall(); return; }
     window.GB_INSTALL = null; // 설치 창은 한 번만 열 수 있다 (취소하면 브라우저가 나중에 다시 알려 준다)
     try {
       await ev.prompt();
@@ -3208,7 +3234,7 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
   // 이 기기에 이미 설치돼 있나 (안드로이드 크롬 84+, 컴퓨터 크롬 · 엣지 140+ 에서만 알 수 있다)
   async function checkHasApp() {
     try {
-      if (APP && !standalone() && navigator.getInstalledRelatedApps) { hasApp = (await navigator.getInstalledRelatedApps()).length > 0; drawInstall(); }
+      if (APP && !standalone() && !INAPP && navigator.getInstalledRelatedApps) { hasApp = (await navigator.getInstalledRelatedApps()).length > 0; drawInstall(); }
     } catch (e) { /* 모르면 버튼을 그대로 */ }
   }
   addEventListener('gb-install', () => { hasApp = false; drawInstall(); }); // 설치할 수 있다고 알려 왔으면 (지웠다는 뜻) 버튼
