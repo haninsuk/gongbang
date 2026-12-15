@@ -409,6 +409,8 @@ body.offline .hacts, body.offline #keepLine { display: none !important; }
 
 /* 멀리 있는 아이 접속 */
 .bigcode { font-size: var(--fs-5xl); font-weight: 800; letter-spacing: 10px; text-align: center; color: var(--yellow); background: rgba(0, 0, 0, .3); border-radius: 16px; padding: 14px 0; margin: 10px 0; font-family: var(--mono); }
+.applink { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 6px 0 8px; padding: 10px 12px; border-radius: 12px; background: rgba(0, 0, 0, .3); }
+.applink a { color: var(--yellow); font-family: var(--mono); font-size: var(--fs-md); word-break: break-all; flex: 1 1 220px; }
 .codein { text-transform: uppercase; letter-spacing: 6px; font-size: var(--fs-2xl) !important; font-family: var(--mono); text-align: center; }
 .ask { position: fixed; top: 74px; left: 50%; transform: translateX(-50%); z-index: 30; background: rgba(24, 29, 68, .97); border: 2px solid var(--mint); border-radius: 18px; padding: 16px 18px; box-shadow: 0 16px 50px rgba(0, 0, 0, .6); width: min(440px, 92vw); line-height: 1.5; }
 .ask .btns { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
@@ -3148,25 +3150,46 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
     btn.classList.toggle('on', host.state === 'open');
     if (!$('modal').classList.contains('hidden') && $('hostPanel')) showHost();
   }
+  // 아이가 들어오는 곳: 인터넷 주소에 올린 공방 앱 (휴대폰 앱 올리기.cmd 가 올리는 GitHub Pages). 컴퓨터 · 휴대폰 모두 이 주소 하나.
+  const APP_URL = 'https://haninsuk.github.io/gongbang/';
   function showHost() {
     const guests = [...host.guests.values()].filter((g) => g.ok);
-    const file = '게임공방 접속.html';
+    const file = '게임공방 접속.html'; // 예전 방식 (인터넷 주소를 못 열 때만)
     const body = host.state === 'open' ? `
         <p>아이에게 이 <b>코드</b>를 알려 주세요:</p>
         <div class="bigcode">${esc(host.code)}</div>
-        <p class="hint">아이 컴퓨터에서 <b>${file}</b> 을(를) 크롬이나 엣지로 열고 이름과 코드를 넣으면, 여기서 허락할 수 있어요. 휴대폰은 설치해 둔 <b>공방 앱</b>에 같은 코드를 넣으면 돼요. 한 번 허락한 기기는 다음부터 바로 들어와요.<br>
+        <p class="hint">아이가 컴퓨터나 휴대폰에서 아래 <b>공방 앱 주소</b>를 크롬이나 엣지로 열고 이름과 코드를 넣으면, 여기서 허락할 수 있어요. 한 번 허락한 기기는 다음부터 바로 들어와요.<br>
         <b>이 공방 화면(탭)을 닫으면 아이 연결도 끊겨요.</b> 컴퓨터가 잠들지 않게 해 주세요.</p>
         <div class="field"><label class="h">지금 들어온 사람</label><div class="hint">${guests.length ? guests.map((g) => `• ${esc(g.name)}${g.project ? ` — ${esc(g.project)}` : ''}`).join('<br>') : '아직 없어요'}</div></div>`
       : host.state === 'opening' ? '<p>문을 여는 중…</p>'
         : `<p>멀리 있는 아이가 아빠 컴퓨터의 공방에 들어와서 같이 만들 수 있게 해요. YAJA처럼 <b>방 코드</b>로 연결되고, 아빠가 허락한 사람만 들어와요.</p>
         <p class="hint">아이는 아빠 메뉴(⚙️)를 쓸 수 없어요. 사용료는 아빠 계정에서 나가고 하루 예산이 그대로 적용돼요.</p>`;
     showModal(`<div id="hostPanel"><h3>🌐 아이 접속</h3>${host.error ? `<p class="hint">⚠️ ${esc(host.error)}</p>` : ''}${body}
-      <div class="field"><label class="h">아이에게 보낼 파일 (한 번만)</label>
-        <div class="hint">카톡 등으로 이 파일을 보내 주세요: <a class="btn btn-sm" href="/send/${enc(file)}" download="${file}">${ic('download')}${file}</a></div></div>
+      <div class="field"><label class="h">아이에게 알려 줄 주소 (한 번만)</label>
+        <div class="applink"><a href="${APP_URL}" target="_blank" rel="noopener">${APP_URL}</a><button class="btn btn-sm" id="copyApp">${ic('check')}주소 복사</button></div>
+        <div class="hint">카톡 등으로 이 주소를 보내 주세요. 카카오톡에서 열면 <b>크롬에서 열기</b> 버튼이 나오고, 처음 화면의 <b>앱 설치</b>로 설치하면 다음부터 🎮 아이콘으로 바로 열려요. 공방 화면이 바뀌어도 주소는 그대로라 다시 보낼 필요 없어요.</div>
+        <div class="hint">인터넷 주소를 못 여는 컴퓨터만: <a href="/send/${enc(file)}" download="${file}">예전 접속 파일 받기</a></div></div>
       <div class="btns">${host.state === 'open' ? '<button class="btn" id="forgetH">허락한 기기 모두 잊기</button><button class="btn" id="closeH">문 닫기</button>' : '<button class="btn btn-play" id="openH">문 열기</button>'}<button class="btn" id="closeM">닫기</button></div></div>`, true);
     if ($('openH')) $('openH').onclick = () => { host.error = null; host.open().catch((e) => { host.error = e.message; showHost(); }); };
     if ($('closeH')) $('closeH').onclick = () => host.close();
     if ($('forgetH')) $('forgetH').onclick = () => { host.forget(); alert('다음에 들어올 때 다시 허락을 물어요.'); };
+    $('copyApp').onclick = async () => {
+      if (await copyText(APP_URL)) $('copyApp').innerHTML = `${ic('check')}복사했어요!`;
+      else prompt('이 주소를 복사해 주세요:', APP_URL);
+    };
+  }
+  // 글 복사: 요즘 방식(clipboard) → 막힌 브라우저는 예전 방식(execCommand) → 그래도 안 되면 false
+  async function copyText(t) {
+    try { await navigator.clipboard.writeText(t); return true; } catch (e) { /* 막힌 브라우저 */ }
+    const ta = document.createElement('textarea');
+    ta.value = t;
+    ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { /* 없음 */ }
+    ta.remove();
+    return ok;
   }
   if (host) {
     host.ask = (name) => new Promise((resolve) => { asks.push({ name, resolve }); drawAsk(); });
