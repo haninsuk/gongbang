@@ -1208,9 +1208,11 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
 </script>
 <script>
 // 게임 공방 화면: 대화 / 게임 미리보기 / 클로드가 하는 일 을 실시간으로 그린다.
-// 이 PC(아빠 화면)와 멀리 있는 아이(게임공방 접속.html)가 같은 코드를 쓴다. 차이는 net.js 가 맡는다.
+// 이 PC(아빠 화면)와 멀리 있는 아이(공방 앱)가 같은 코드를 쓴다. 차이는 net.js 가 맡는다.
+// 이 코드는 서버가 ui/app/ 의 파일들을 이어서 만든다 — 고칠 때는 ui/app/ 의 파일을 고친다 (appjs.mjs).
 (function () {
   'use strict';
+// 📁 ui/app/01-기본.js — 기본: 함께 쓰는 값 · 읽기 쉬운 말풍선 · 작은 도구들 · 배경 별빛 · 화면 나누기(주소 → 화면)
   const $ = (id) => document.getElementById(id);
   // 버튼 아이콘 (index.html 맨 위 그림 모음). 버튼 안에는 그림 글자 대신 이것을 쓴다.
   const ic = (name) => `<svg class="ic" aria-hidden="true"><use href="#i-${name}"/></svg>`;
@@ -1433,6 +1435,7 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
   $('homeBtn').onclick = () => go('#/');
   $('brand').onclick = () => go('#/');
 
+// 📁 ui/app/02-처음-소개.js — 처음 화면 · 🧪 실험 · 게임 소개 · 📦 내려받기와 버전 · 게임 지우기
   // ── 처음 화면 ──
   $('tNew').onclick = () => newGame();
   let projects = [];
@@ -1787,6 +1790,7 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
     blankPreview();
   }
 
+// 📁 ui/app/03-놀기.js — ▶ 놀기: 게임만 화면 가득
   // ── 놀기: 게임만 화면 가득 ──
   let playing = null;
   function pvLoading(text) {
@@ -1922,7 +1926,25 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
     else $('playView').requestFullscreen().then(() => playFrame.focus()).catch(() => {});
   };
 
+// 📁 ui/app/04-만들기.js — 만들기 화면: 게임마다 안 보낸 글 · 세 칸 나누기 · 실시간 소식 · 지금 하는 일 · 대화 그리기
+  // 게임마다 아직 안 보낸 글 · 붙인 파일 (다른 게임으로 가면 맡겨 두고, 돌아오면 다시 꺼낸다 — 엉뚱한 게임에 보내지 않게)
+  const drafts = new Map();
+  const draftOf = (p) => { if (!drafts.has(p)) drafts.set(p, { text: '', attach: [] }); return drafts.get(p); };
+  function switchDraft(from, to) {
+    if (from === to) return;
+    dropMic(); // 말로 하던 중이면 멈춘다 (다른 게임 칸에 글이 써지지 않게)
+    if (from && (input.value.trim() || state.attach.length)) drafts.set(from, { text: input.value, attach: state.attach });
+    else if (from) drafts.delete(from);
+    const d = drafts.get(to);
+    drafts.delete(to);
+    input.value = d ? d.text : '';
+    state.attach = d ? d.attach : [];
+    state.warn = '';
+    drawAttach();
+    fitInput();
+  }
   function openProject(name) {
+    switchDraft(state.project, name);
     state.project = name;
     localStorage.setItem('gongbang.project', name);
     document.title = `${name} 만들기 — 게임 공방`;
@@ -2274,11 +2296,12 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
     if (all.length > 8) all[0].remove();
   }
 
+// 📁 ui/app/05-보내기.js — 보내기 · 📎 파일 올리기 · 🎤 말로 하기
   // ── 보내기 ── 못 보내면 false (쓴 글과 붙인 파일은 되돌려 놓는다)
   async function sendText(text) {
     if (!state.project) { newGame(); return false; }
     if (reading.n) { warn('파일을 아직 읽는 중이에요. 다 붙으면 보내 줘'); return false; }
-    const sent = state.attach;
+    const proj = state.project, sent = state.attach;
     const images = [], files = [];
     for (const a of sent) {
       let fi;
@@ -2288,10 +2311,10 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
     if (!text.trim() && !images.length && !files.length) return true;
     state.attach = [];
     drawAttach();
-    const r = await post('/api/message', { project: state.project, text, images, files, from: myName() });
+    const r = await post('/api/message', { project: proj, text, images, files, from: myName() });
     if (r.error) {
-      state.attach = sent.concat(state.attach).slice(0, ATTACH_MAX);
-      drawAttach();
+      if (state.project === proj) { state.attach = sent.concat(state.attach).slice(0, ATTACH_MAX); drawAttach(); }
+      else { const d = draftOf(proj); d.attach = sent.concat(d.attach).slice(0, ATTACH_MAX); }
       gameError(`메시지를 못 보냈어요: ${r.error}`);
       return false;
     }
@@ -2308,14 +2331,15 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
   input.addEventListener('blur', () => document.body.classList.remove('typing'));
   new ResizeObserver(() => fitInput()).observe($('chatCol')); // 칸 너비가 바뀌면 줄 수도 바뀐다
   async function sendInput() {
-    const t = input.value;
+    const t = input.value, proj = state.project;
     if (reading.n) return warn('파일을 아직 읽는 중이에요. 다 붙으면 보내 줘');
     input.value = '';
     fitInput();
     stopMic();
     input.focus();
     if (await sendText(t)) return;
-    // 못 보냈으면 쓴 글을 입력 칸에 되돌려 놓는다 (그사이 새로 쓴 글은 뒤에 붙인다)
+    // 못 보냈으면 쓴 글을 입력 칸에 되돌려 놓는다 (그사이 새로 쓴 글은 뒤에 붙인다). 다른 게임으로 갔으면 그 게임 몫으로
+    if (state.project !== proj) { const d = draftOf(proj); d.text = d.text.trim() ? `${t}\n${d.text}` : t; return; }
     input.value = input.value.trim() ? `${t}\n${input.value}` : t;
     fitInput();
   }
@@ -2394,6 +2418,7 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
     if (attachBytes() + f.size > TOTAL_MAX) return warn(`${f.name}: 한 번에 보내는 파일은 모두 합쳐 60MB까지예요. 먼저 보내고 다음에 붙여 줘`);
     reading.n++;
     reading.bytes += f.size;
+    const proj = state.project;
     try {
       const a = { icon: KINDS[ext], name: f.name, size: f.size, file: { name: f.name, b64: await toB64(f), meta: {} } };
       if (KINDS[ext] === '🖼️') {
@@ -2404,8 +2429,8 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
       } else if (KINDS[ext] === '🔊') {
         a.file.meta = { dur: await audioLength(f) };
       }
-      state.attach.push(a);
-      drawAttach();
+      if (state.project !== proj) draftOf(proj).attach.push(a);
+      else { state.attach.push(a); drawAttach(); }
     } catch (e) {
       warn(`${f.name}: ${e.message}`);
     } finally {
@@ -2425,6 +2450,7 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   let rec = null;
   function stopMic() { if (rec) { try { rec.stop(); } catch { /* 이미 멈춤 */ } } }
+  function dropMic() { if (rec) { rec.onresult = null; stopMic(); } } // 게임을 바꿀 때: 남은 말이 새 게임 칸에 써지지 않게
   if (!SR) $('micBtn').classList.add('hidden');
   $('micBtn').onclick = () => {
     if (rec) return stopMic();
@@ -2445,6 +2471,7 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
     $('micBtn').classList.add('on');
   };
 
+// 📁 ui/app/06-받아두기.js — 💾 받은 게임 파일 저장(IndexedDB) · 받아 두기 (멀리 있는 아이)
   // ── 받은 게임 파일 저장 (멀리 있는 아이 화면) ──
   // 아빠 화면을 거쳐 받은 게임 파일을 이 브라우저의 디스크 저장소(IndexedDB)에 지문(내용 sha1)별로 둔다.
   // 창을 닫았다 다시 열어도 지문이 같은 파일은 다시 받지 않는다 (게임이 바뀌면 바뀐 파일만 받는다).
@@ -2581,9 +2608,12 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
       const { projects: list = [] } = await net.get('/api/projects');
       const saved = new Map((await fileStore.games()).map((g) => [g.name, g]));
       for (const name of saved.keys()) if (!list.some((p) => p.name === name)) await fileStore.delGame(name);
+      // 버전이 같아도 파일이 다 있는지 본다 (저장소가 모자라 못 넣은 파일은 창을 닫으면 사라지니, 빠진 것만 다시 받는다)
+      const have = await fileStore.has([...saved.values()].flatMap((g) => (g.assets || []).map((a) => a.key)));
       for (const p of list.filter((x) => x.hasGame)) {
         const g = saved.get(p.name);
-        if (g && p.version != null && g.v === p.version && g.thumbT === (p.thumb || 0)) {
+        const whole = g && (g.assets || []).every((a) => have.has(a.key));
+        if (whole && p.version != null && g.v === p.version && g.thumbT === (p.thumb || 0)) {
           if (g.intro !== (p.intro || '') || g.controls !== (p.controls || '')) await fileStore.putGame({ ...g, intro: p.intro || '', controls: p.controls || '' });
           continue;
         }
@@ -2643,6 +2673,7 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
       : `<span>💾</span><span>게임 <b>${n}개</b>를 ${DEV}에 받아 뒀어요. 아빠 컴퓨터가 꺼져 있어도 ${OPEN} 놀 수 있어요.</span>`;
   }
 
+// 📁 ui/app/07-미리보기.js — 미리보기 · 클로드가 게임을 해 볼 때 · 📦 내려받기 · ↩️ 되돌리기
   // ── 미리보기 ──
   // 멀리서는 게임 파일을 통로로 받아 iframe 안에 바로 펼친다. 받은 파일은 위의 저장소에 두고 지문이 같으면 다시 받지 않는다.
   const toB64 = (blob) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] || ''); r.onerror = rej; r.readAsDataURL(blob); });
@@ -2935,6 +2966,7 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
   }
   $('undoBtn').onclick = showUndo;
 
+// 📁 ui/app/08-아빠.js — ⚙️ 아빠 메뉴 · 🔁 중계 서버 · 📊 요청별 기록 · 🌐 아이 접속(문 열기)
   // ── 아빠 메뉴 ──
   $('dadBtn').onclick = async () => {
     const [s, t] = await Promise.all([net.get('/api/settings'), net.get('/api/trash').catch(() => ({ items: [] }))]);
@@ -3152,6 +3184,7 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
   }
   function hideModal() { $('modal').classList.add('hidden'); }
 
+// 📁 ui/app/09-시작.js — 📲 앱으로 설치 · 시작 · 멀리 있는 아이 연결
   // ── 📲 앱으로 설치 (인터넷 주소로 연 아이 화면만) ──
   // 브라우저 탭으로 열었으면 처음 화면에 늘 설치 띠를 보여 준다 (설치한 앱으로 열었으면 안 보임).
   // · 크롬 · 엣지가 "설치할 수 있어요"(beforeinstallprompt)라고 알려 줬으면: 앱 설치 버튼 → 바로 브라우저 설치 창
@@ -3296,7 +3329,10 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
   async function connectNow() {
     const name = $('cName').value.trim() || '아이';
     const code = $('cCode').value.trim().toUpperCase();
-    if (code.length < 4) return $('cCode').focus();
+    if (code.length < 4) { // 그냥 커서만 옮기면 아이는 버튼이 고장 난 줄 안다 → 왜 안 되는지 말해 준다
+      $('cMsg').textContent = code ? '🔑 공방 코드가 너무 짧아요. 아빠가 알려 준 글자를 모두 넣어 줘.' : '🔑 공방 코드를 넣어 줘. 아빠 컴퓨터에서 "🌐 아이 접속"을 누르면 나오는 글자예요.';
+      return $('cCode').focus();
+    }
     localStorage.setItem('gongbang.name', name);
     localStorage.setItem('gongbang.code', code);
     $('cGo').disabled = true;
