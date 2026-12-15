@@ -335,7 +335,7 @@ body.dragging iframe { pointer-events: none; }
 .modal h3 { margin: 0 0 14px; font-family: var(--fun); font-weight: 400; font-size: var(--fs-3xl); }
 .modal .new { display: flex; gap: 8px; margin-top: 14px; }
 .modal .new .btn { height: auto; align-self: stretch; }
-.modal input[type=text], .modal input[type=number], .modal select {
+.modal input[type=text], .modal input[type=password], .modal input[type=number], .modal select {
   flex: 1; background: rgba(0, 0, 0, .3); color: var(--text); border: 2px solid var(--line2); border-radius: 12px; padding: 11px 13px; font: inherit; outline: none;
 }
 .modal input:focus, .modal select:focus { border-color: var(--yellow); box-shadow: 0 0 0 4px rgba(255, 210, 63, .16); }
@@ -392,7 +392,9 @@ body.offline .hacts, body.offline #keepLine { display: none !important; }
 .keycap { display: inline-grid; place-items: center; width: 24px; height: 24px; vertical-align: -6px; border-radius: 7px; background: var(--line2); color: var(--text); border: 1px solid rgba(255, 255, 255, .25); }
 .keycap .ic { width: 15px; height: 15px; }
 .modal p.hint { font-size: var(--fs-sm); color: var(--dim); line-height: 1.55; margin: 0 0 10px; }
-.modal .field input[type=text] { width: 100%; }
+.modal .field input[type=text], .modal .field input[type=password] { width: 100%; }
+.modal .field input + input { margin-top: 6px; }
+[hidden] { display: none !important; }
 .zoom { position: fixed; inset: 0; background: rgba(0, 0, 0, .85); display: grid; place-items: center; z-index: 20; cursor: zoom-out; animation: fadeIn .2s ease both; }
 .zoom img { max-width: 92vw; max-height: 92vh; border-radius: 12px; }
 @keyframes fadeIn { from { opacity: 0; } }
@@ -905,6 +907,11 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
   // ── 멀리 있는 아이 쪽 ──
   // 안부(ping) 시간: 10초마다 묻고, 물은 뒤 25초 넘게 아무 소식이 없으면 끊긴 것으로 본다 (5초마다 살핌)
   const HB = () => Object.assign({ ping: 10000, limit: 25000, tick: 5000 }, window.GB_HB || {});
+  // 중계 서버(Cloudflare TURN): 회사 · 학교 와이파이처럼 두 쪽이 직접 이어지지 않을 때 대신 이어 준다.
+  // 키는 아빠 컴퓨터에만 있고, 아이에게는 하루짜리 통행증(iceServers)만 아빠 화면이 뒷길로 건넨다.
+  const iceList = (turn) => [{ urls: 'stun:stun.l.google.com:19302' }, ...turn];
+  const saveIce = (ice, exp) => { try { localStorage.setItem('gongbang.ice', JSON.stringify({ ice, exp })); } catch (e) { /* 저장 못 해도 이번에는 쓴다 */ } };
+  const savedIce = () => { try { const v = JSON.parse(localStorage.getItem('gongbang.ice') || 'null'); return v && v.exp - Date.now() > 30 * 60000 && Array.isArray(v.ice) ? iceList(v.ice) : undefined; } catch (e) { return undefined; } };
 
   function remoteClient() {
     let peer = null, conn = null, seq = 0, evCb = null, errCb = null, sub = null;
@@ -924,52 +931,70 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
         code = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
         return new Promise((resolve, reject) => {
           if (!window.Peer) return reject(new Error('온라인 모듈을 불러오지 못했어요. 인터넷 연결을 확인하세요.'));
-          try { peer && peer.destroy(); } catch (e) { /* 이미 닫힘 */ }
-          const mine = (peer = new window.Peer());
-          let settled = false, waiting = false;
-          const fail = (msg) => { if (peer !== mine) return; if (!settled) { settled = true; reject(new Error(msg)); } else api.onState('closed', msg); };
-          // 아빠 방이 닫혀 있으면 PeerJS 가 한참 답을 안 줄 때가 있다: 20초 안에 닿지 않으면 그만 (허락을 기다리는 중이면 그대로)
-          const giveUp = setTimeout(() => {
-            if (settled || waiting || peer !== mine) return;
-            settled = true;
-            reject(new Error('아빠 컴퓨터의 공방에 닿지 않아요. 아빠 컴퓨터가 꺼져 있거나 "아이 접속"이 닫혀 있어요.'));
-            peer = null;
-            try { mine.destroy(); } catch (e) { /* 이미 닫힘 */ }
-          }, 20000);
-          peer.on('error', (e) => fail(e.type === 'peer-unavailable' ? '그 코드의 공방을 찾을 수 없어요. 아빠 화면에서 "아이 접속"이 열려 있는지, 코드가 맞는지 확인하세요.' : `연결 문제: ${e.type || e.message}`));
-          peer.on('open', () => {
-            conn = mine.connect(PREFIX + code, { reliable: true });
-            const hb = { asked: 0, heard: Date.now(), answers: false };
-            conn.on('open', () => {
-              send({ t: 'hello', name, cid });
-              // 큰 파일(게임 모델 등)은 수백 조각으로 와서 다 모여야 메시지 하나가 된다. 조각이 오는 동안에도 살아 있는 것으로 본다.
-              try { conn.dataChannel.addEventListener('message', () => { hb.heard = Date.now(); }); } catch (e) { /* 없으면 메시지로만 */ }
+          // reached: 아빠 화면이 뒷길로 인사(gb-ice)를 보내 왔다 = 공방은 찾았다. viaTurn: 중계 서버(TURN)까지 넣어서 해 보는 중
+          let settled = false, waiting = false, giveUp = 0, reached = false;
+          const attempt = (ice) => {
+            clearTimeout(giveUp);
+            try { peer && peer.destroy(); } catch (e) { /* 이미 닫힘 */ }
+            const mine = (peer = new window.Peer(ice ? { config: { iceServers: ice } } : undefined));
+            const fail = (msg) => { if (peer !== mine) return; if (!settled) { settled = true; clearTimeout(giveUp); reject(new Error(msg)); } else api.onState('closed', msg); };
+            // 아빠 방이 닫혀 있으면 PeerJS 가 한참 답을 안 줄 때가 있다: 20초 안에 닿지 않으면 그만 (허락을 기다리는 중이면 그대로)
+            giveUp = setTimeout(() => {
+              if (settled || waiting || peer !== mine) return;
+              settled = true;
+              reject(new Error(!reached ? '아빠 컴퓨터의 공방에 닿지 않아요. 아빠 컴퓨터가 꺼져 있거나 "아이 접속"이 닫혀 있어요.'
+                : ice ? '공방은 찾았는데 중계 서버로도 이어지지 않아요. 잠시 뒤 다시 해 보거나, 다른 인터넷(휴대폰 데이터 · 집 와이파이)으로 해 보세요.'
+                  : '공방은 찾았는데 이 인터넷에서는 바로 이어지지 않아요 (회사 · 학교 와이파이는 막혀 있을 때가 많아요). 휴대폰 데이터나 집 와이파이로 해 보세요. 아빠 공방에 중계 서버를 켜 두면 여기서도 돼요.'));
+              peer = null;
+              try { mine.destroy(); } catch (e) { /* 이미 닫힘 */ }
+            }, 20000);
+            peer.on('error', (e) => fail(e.type === 'peer-unavailable' ? '그 코드의 공방을 찾을 수 없어요. 아빠 화면에서 "아이 접속"이 열려 있는지, 코드가 맞는지 확인하세요.' : `연결 문제: ${e.type || e.message}`));
+            // 뒷길: 아빠 화면은 요청을 받자마자 PeerJS 신호 서버를 거쳐 인사와 중계 서버 통행증을 보낸다 (직접 길이 막혀도 이건 온다)
+            mine.on('connection', (bc) => {
+              const m = bc.metadata;
+              setTimeout(() => { try { bc.close(); } catch (e) { /* 이미 닫힘 */ } }, 1000);
+              if (peer !== mine || !m || m.t !== 'gb-ice') return;
+              reached = true;
+              if (!Array.isArray(m.ice) || !m.ice.length) return;
+              saveIce(m.ice, m.exp);
+              // 직접 길이 4초 안에 안 열리면 중계 서버를 넣어 다시 (한 번만)
+              if (!ice) setTimeout(() => { if (peer === mine && !settled && !waiting && !(conn && conn.open)) attempt(iceList(m.ice)); }, 4000);
             });
-            // 안부 묻기: 10초마다 "잘 있어요?"를 보내고, 아빠 화면이 25초 넘게 답이 없으면 (답할 줄 아는 화면일 때만)
-            // 아빠 컴퓨터가 잠들었거나 끊긴 것이니 닫는다 → app.js 가 같은 코드로 조용히 다시 잇는다.
-            // 브라우저가 뒤에 있는 창의 시계를 느리게 돌려도, 물은 뒤 답이 왔는지만 보므로 잘못 끊지 않는다.
-            const me = conn;
-            clearInterval(api.watch);
-            api.watch = setInterval(() => {
-              if (conn !== me) { clearInterval(api.watch); return; }
-              const now = Date.now();
-              if (hb.answers && hb.asked > hb.heard && now - hb.asked > HB().limit) { clearInterval(api.watch); try { me.close(); } catch (e) { /* 이미 닫힘 */ } return; }
-              if (hb.asked <= hb.heard && now - hb.asked >= HB().ping && me.open) { hb.asked = now; me.send({ t: 'ping' }); }
-            }, HB().tick);
-            conn.on('data', (d) => {
-              if (!d || typeof d !== 'object') return;
-              hb.heard = Date.now();
-              if (d.t === 'ping') { send({ t: 'pong' }); return; }
-              if (d.t === 'pong') { hb.answers = true; return; }
-              if (d.t === 'welcome') { clearTimeout(giveUp); settled = true; resolve(); if (sub) send({ t: 'sub', project: sub }); api.onState('open'); }
-              else if (d.t === 'wait') { waiting = true; api.onState('waiting'); }
-              else if (d.t === 'denied') fail('아빠가 접속을 허락하지 않았어요.');
-              else if (d.t === 'res') { const p = pending.get(d.id); if (p) { pending.delete(d.id); p.res(d); } }
-              else if (d.t === 'ev') { if (evCb) evCb(JSON.parse(d.data)); }
-              else if (d.t === 'ev_error') { if (errCb) errCb(); }
+            peer.on('open', () => {
+              conn = mine.connect(PREFIX + code, { reliable: true, metadata: { gbIce: 1 } });
+              const hb = { asked: 0, heard: Date.now(), answers: false };
+              conn.on('open', () => {
+                send({ t: 'hello', name, cid });
+                // 큰 파일(게임 모델 등)은 수백 조각으로 와서 다 모여야 메시지 하나가 된다. 조각이 오는 동안에도 살아 있는 것으로 본다.
+                try { conn.dataChannel.addEventListener('message', () => { hb.heard = Date.now(); }); } catch (e) { /* 없으면 메시지로만 */ }
+              });
+              // 안부 묻기: 10초마다 "잘 있어요?"를 보내고, 아빠 화면이 25초 넘게 답이 없으면 (답할 줄 아는 화면일 때만)
+              // 아빠 컴퓨터가 잠들었거나 끊긴 것이니 닫는다 → app.js 가 같은 코드로 조용히 다시 잇는다.
+              // 브라우저가 뒤에 있는 창의 시계를 느리게 돌려도, 물은 뒤 답이 왔는지만 보므로 잘못 끊지 않는다.
+              const me = conn;
+              clearInterval(api.watch);
+              api.watch = setInterval(() => {
+                if (conn !== me) { clearInterval(api.watch); return; }
+                const now = Date.now();
+                if (hb.answers && hb.asked > hb.heard && now - hb.asked > HB().limit) { clearInterval(api.watch); try { me.close(); } catch (e) { /* 이미 닫힘 */ } return; }
+                if (hb.asked <= hb.heard && now - hb.asked >= HB().ping && me.open) { hb.asked = now; me.send({ t: 'ping' }); }
+              }, HB().tick);
+              conn.on('data', (d) => {
+                if (!d || typeof d !== 'object') return;
+                hb.heard = Date.now();
+                if (d.t === 'ping') { send({ t: 'pong' }); return; }
+                if (d.t === 'pong') { hb.answers = true; return; }
+                if (d.t === 'welcome') { clearTimeout(giveUp); settled = true; resolve(); if (sub) send({ t: 'sub', project: sub }); api.onState('open'); }
+                else if (d.t === 'wait') { waiting = true; api.onState('waiting'); }
+                else if (d.t === 'denied') fail('아빠가 접속을 허락하지 않았어요.');
+                else if (d.t === 'res') { const p = pending.get(d.id); if (p) { pending.delete(d.id); p.res(d); } }
+                else if (d.t === 'ev') { if (evCb) evCb(JSON.parse(d.data)); }
+                else if (d.t === 'ev_error') { if (errCb) errCb(); }
+              });
+              conn.on('close', () => { if (peer !== mine) return; failAll('연결이 끊겼어요'); fail('연결이 끊겼어요'); if (errCb) errCb(); });
             });
-            conn.on('close', () => { failAll('연결이 끊겼어요'); fail('연결이 끊겼어요'); if (errCb) errCb(); });
-          });
+          };
+          attempt(savedIce()); // 전에 받아 둔 통행증이 아직 쓸 만하면 처음부터 넣는다 (직접 길이 되면 그쪽을 먼저 쓴다)
         });
       },
       req(method, path, body) {
@@ -1039,7 +1064,10 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
       host.code = code || Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => CODE_CHARS[b % CODE_CHARS.length]).join('');
       host.state = 'opening';
       host.onChange();
-      const peer = (host.peer = new window.Peer(PREFIX + host.code));
+      host.ice = await turnPass();
+      const peer = (host.peer = new window.Peer(PREFIX + host.code, host.ice ? { config: { iceServers: iceList(host.ice.ice) } } : undefined));
+      clearInterval(host.turnTimer);
+      host.turnTimer = setInterval(() => host.refreshTurn(), 30 * 60000);
       clearInterval(host.sweeper);
       host.sweeper = setInterval(sweep, HB().tick);
       peer.on('open', () => { host.state = 'open'; localStorage.setItem('gongbang.hostCode', host.code); host.onChange(); });
@@ -1052,8 +1080,16 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
         host.onChange();
       });
     },
+    // 중계 서버 통행증을 새로 받아 다음 연결부터 쓴다 (아빠 메뉴에서 키를 넣거나 바꿨을 때도)
+    async refreshTurn() {
+      const got = await turnPass();
+      host.ice = got;
+      if (host.peer) host.peer.options.config = Object.assign({}, host.peer.options.config, got ? { iceServers: iceList(got.ice) } : {});
+      return got;
+    },
     close(keepCode) {
       clearInterval(host.sweeper);
+      clearInterval(host.turnTimer);
       for (const g of host.guests.values()) { try { g.es && g.es.close(); g.conn.close(); } catch (e) { /* 이미 닫힘 */ } }
       host.guests.clear();
       if (host.peer) { try { host.peer.destroy(); } catch (e) { /* 이미 닫힘 */ } }
@@ -1089,7 +1125,19 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
       if (g.ok && g.pinged <= g.seen && now - g.pinged >= HB().ping) { g.pinged = now; try { if (c.open) c.send({ t: 'ping' }); } catch (e) { /* 다음에 */ } }
     }
   }
+  // 공방 서버에서 중계 서버 통행증 받기 (키를 안 넣었거나 실패하면 null → 직접 길만)
+  async function turnPass() {
+    try { const r = await fetch('/api/turn').then((x) => x.json()); return r.iceServers && r.iceServers.length ? { ice: r.iceServers, exp: r.expires } : null; } catch (e) { return null; }
+  }
+  // 뒷길: 요청한 아이 쪽에 PeerJS 신호 서버를 거쳐 인사 + 통행증을 보낸다. 직접 길이 막혀도 이건 닿는다.
+  function backTalk(to) {
+    try {
+      const b = host.peer.connect(to, { metadata: { t: 'gb-ice', ice: host.ice ? host.ice.ice : null, exp: host.ice ? host.ice.exp : 0 } });
+      setTimeout(() => { try { b.close(); } catch (e) { /* 이미 닫힘 */ } }, 15000);
+    } catch (e) { /* 다음 요청 때 */ }
+  }
   function guest(c) {
+    if (c.metadata && c.metadata.gbIce) backTalk(c.peer);
     const g = { conn: c, name: '', cid: '', ok: false, es: null, project: null, at: Date.now(), seen: Date.now(), ponged: false, pinged: 0, shaky: 0, asking: false };
     host.guests.set(c.connectionId, g);
     const send = (m) => { if (c.open) c.send(m); };
@@ -2897,12 +2945,19 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
         <div class="hint">진짜 Claude가 하루에 이만큼 쓰면 그날은 멈춰요. Console의 월 한도와는 따로 걸리는 안전장치예요.</div></div>
       <div class="field"><label class="h">📊 요청별 기록</label><div id="reqSum" class="hint">불러오는 중…</div>
         <div class="reqacts"><button class="btn btn-sm" id="reqOpen">${ic('book')}자세히 보기</button></div></div>
+      <div class="field"><label class="h">🔁 중계 서버 (회사 · 학교 와이파이용, Cloudflare TURN)</label>
+        <div class="hint" id="turnState"></div>
+        <input type="text" id="turnId" placeholder="Turn Token ID" autocomplete="off" spellcheck="false">
+        <input type="password" id="turnSecret" placeholder="API Token" autocomplete="new-password" spellcheck="false">
+        <div class="reqacts"><button class="btn btn-sm" id="turnSave">키 넣고 시험하기</button> <button class="btn btn-sm" id="turnTest">지금 키로 시험</button> <button class="btn btn-sm" id="turnClear">키 지우기</button></div>
+        <div class="hint">Cloudflare → Realtime → TURN Server 에서 만든 키를 넣어요. 키는 이 컴퓨터(data 폴더)에만 두고, 아이 화면에는 하루짜리 통행증만 건네요. 직접 이어지면 중계 서버는 쓰지 않아요.</div></div>
       <div class="field"><label class="h">블렌더</label><div class="hint">${s.blenderFound ? '✅ ' : '⚠️ 못 찾음: '}${esc(s.blenderPath)}</div></div>
       <div class="field"><label class="h">🗑️ 휴지통 (지운 게임)</label><div id="trashList"></div>
         <div class="hint">되살리기는 누르면 바로 돼요. 아주 없애려면 이 폴더에서 직접 지우세요: ${esc(t.folder || '휴지통')}</div></div>
       <div class="btns"><button class="btn" id="closeM">취소</button><button class="btn btn-make" id="saveM">저장</button></div>`, true);
     drawTrash(t.items || []);
     $('effort').value = s.effort;
+    drawTurn(s.turn || {});
     $('reqOpen').onclick = () => showRequests();
     net.get('/api/requests?days=7').then((r) => {
       const box = $('reqSum');
@@ -2917,6 +2972,51 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
       connect();
     };
   };
+
+  // ── 🔁 중계 서버 (아빠 메뉴) ──
+  function drawTurn(t, note) {
+    const box = $('turnState');
+    if (!box) return;
+    box.innerHTML = (t.configured ? `✅ 켜짐 (키 ${esc(t.id)})` : '꺼짐 — 회사 · 학교 와이파이에서는 아이 화면이 안 이어질 수 있어요.')
+      + (t.error ? ` · ⚠️ ${esc(t.error)}` : '') + (note ? `<br>${note}` : '');
+    $('turnTest').hidden = $('turnClear').hidden = !t.configured;
+  }
+  // 이 브라우저에서 중계 서버에 실제로 닿는지: 중계 서버로만 가는 길(relay)을 찾아본다
+  async function relayCheck(ice) {
+    const pc = new RTCPeerConnection({ iceServers: ice, iceTransportPolicy: 'relay' });
+    const kinds = new Set();
+    pc.onicecandidate = (e) => { if (e.candidate && e.candidate.type === 'relay') kinds.add(e.candidate.protocol); };
+    pc.createDataChannel('t');
+    await pc.setLocalDescription(await pc.createOffer());
+    await new Promise((r) => { const t = setTimeout(r, 8000); pc.onicegatheringstatechange = () => { if (pc.iceGatheringState === 'complete') { clearTimeout(t); r(); } }; });
+    pc.close();
+    return [...kinds];
+  }
+  async function turnTry(ice, t) {
+    drawTurn(t, '🔎 중계 서버에 닿는지 보는 중…');
+    const kinds = await relayCheck(ice).catch(() => []);
+    drawTurn(t, kinds.length ? `🎉 시험 통과: 중계 서버에 닿아요 (${kinds.join(' · ')})` : '⚠️ 키는 맞는데 이 컴퓨터에서 중계 서버에 닿지 않아요. 잠시 뒤 다시 시험해 보세요.');
+    if (host) host.refreshTurn().catch(() => {}); // 열려 있는 문은 다음 연결부터 바로 쓴다
+  }
+  $('modal').addEventListener('click', async (e) => {
+    const id = e.target && e.target.id;
+    if (id === 'turnSave') {
+      const r = await net.post('/api/turn', { id: $('turnId').value, secret: $('turnSecret').value }).catch((er) => ({ error: er.message }));
+      if (r.error) { drawTurn((await net.get('/api/settings')).turn || {}, `⚠️ ${esc(r.error)}`); return; }
+      $('turnId').value = ''; $('turnSecret').value = '';
+      await turnTry(r.iceServers, r.turn);
+    } else if (id === 'turnTest') {
+      const r = await net.get('/api/turn');
+      const t = (await net.get('/api/settings')).turn || {};
+      if (!r.iceServers) { drawTurn(t, `⚠️ ${esc(r.error || '통행증을 받지 못했어요')}`); return; }
+      await turnTry(r.iceServers, t);
+    } else if (id === 'turnClear') {
+      if (!confirm('중계 서버 키를 이 컴퓨터에서 지울까요? (Cloudflare 의 키는 그대로예요)')) return;
+      const r = await net.post('/api/turn', { clear: true });
+      drawTurn(r.turn || {}, '지웠어요.');
+      if (host) host.refreshTurn().catch(() => {});
+    }
+  });
 
   // ── 📊 요청별 기록 (아빠만): 아이가 한 번 부탁해서 클로드가 일을 마칠 때까지가 한 줄 ──
   const money = (n) => `$${(n || 0).toFixed(2)}`;
