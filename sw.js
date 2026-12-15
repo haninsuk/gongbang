@@ -3,7 +3,7 @@
 // · 게임 · 글꼴 라이브러리(three.js 등 cdn): 한 번 받으면 저장해 둔 것을 쓴다 (주소에 버전이 박혀 있어 바뀌지 않는다)
 //   → 받아 둔 게임을 인터넷 없이도 할 수 있다
 // 받아 둔 게임 파일 자체는 앱이 브라우저 저장소(IndexedDB)에 따로 둔다.
-const VERSION = 'bbce7d0296f2';
+const VERSION = '7210efca43b2';
 const SHELL = `gongbang-shell-${VERSION}`;
 const LIBS = 'gongbang-libs-1';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
