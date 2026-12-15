@@ -629,12 +629,6 @@ body:not([data-view=make]) .makeonly { display: none; }
 .dkeys { background: var(--glass2); border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px 16px; }
 .dkeys h3 { margin: 0 0 12px; font-family: var(--fun); font-weight: 400; font-size: var(--fs-xl); }
 .dkeys h3 small { font-family: var(--body); color: var(--dim); font-size: var(--fs-sm); margin-left: 6px; }
-.pvkeys { position: absolute; inset: 0; z-index: 4; display: grid; place-items: center; padding: 20px; overflow: auto; background: rgba(8, 10, 28, .8); cursor: pointer; animation: fadeIn .2s ease both; }
-.pvkeys .kcard { width: min(1000px, 94vw); background: rgba(24, 29, 68, .97); border: 1px solid var(--line2); border-radius: 24px; padding: 24px 28px 20px; display: grid; gap: 20px; justify-items: center; }
-.pvkeys h2 { margin: 0; font-family: var(--fun); font-weight: 400; font-size: var(--fs-3xl); display: flex; align-items: center; gap: 10px; }
-.pvkeys .gbk { width: 100%; }
-.pvkeys small { color: var(--dim); font-size: var(--fs-md); }
-.pvkeys small b { color: var(--yellow); }
 /* 대화: 누가 · 언제 */
 .who time { font-weight: 400; color: var(--dim); opacity: .8; margin-left: 7px; font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
 .daysep { display: flex; align-items: center; gap: 12px; margin: 6px 0; color: var(--dim); font-size: var(--fs-xs); }
@@ -949,7 +943,7 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
 
 <!-- 게임 놀기: 게임만 화면 가득. 맨 위 줄은 처음에도 숨어 있고, 마우스를 맨 위로 올릴 때만 나온다 -->
 <section id="playView" class="playview hidden">
-  <iframe id="playFrame" title="게임" allow="autoplay; fullscreen; microphone; gamepad"></iframe>
+  <iframe id="playFrame" data-keys="first" title="게임" allow="autoplay; fullscreen; microphone; gamepad"></iframe>
   <div id="pvload" class="pload hidden"></div>
   <div id="pvEdge" class="pvedge"></div>
   <div id="pvTip" class="pvtip hidden">마우스를 화면 맨 위로 올리면 <b>나가기</b>가 나와요</div>
@@ -960,11 +954,10 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
     <div id="pvFam" class="pvfam"></div>
     <span class="pvhint">마우스를 맨 위로 올리면 이 줄이 다시 나와요 · 마우스가 갇히면 Esc</span>
     <div class="spacer"></div>
-    <button id="pvKeysBtn" class="btn btn-sm hidden" title="이 게임의 조작법 (F1)"><svg class="ic" aria-hidden="true"><use href="#i-keys"/></svg>조작법</button>
+    <button id="pvKeysBtn" class="btn btn-sm hidden" title="조작법 보기 · 키 바꾸기 (F1)"><svg class="ic" aria-hidden="true"><use href="#i-keys"/></svg>조작법</button>
     <button id="pvPad" class="btn btn-sm touchonly" title="게임 위에 조이스틱 · 버튼 보이기"></button>
     <button id="pvFull" class="btn btn-sm"><svg class="ic" aria-hidden="true"><use href="#i-expand"/></svg>전체 화면</button>
   </div>
-  <div id="pvKeys" class="pvkeys hidden" role="dialog" aria-label="조작법"></div>
   <div id="pvFresh" class="pvfresh hidden"><span id="pvFreshText">✨ 클로드가 다 고쳤어요!</span><button id="pvRestart" class="btn btn-sm btn-play"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg><span id="pvRestartText">고친 게임으로 다시 놀기</span></button></div>
 </section>
 
@@ -1299,12 +1292,20 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
 
 </script>
 <script>
-// 📁 ui/keys.js — ⌨️ 조작법 그림: 조작법 한 줄(about.json 의 controls)을 읽어서 키보드 · 마우스 그림으로 그린다.
-// 예: "WASD 이동 · 마우스로 보기 · Shift 달리기 · E 줍기/숨기"
-// 게임 소개 · 놀기 화면(app.js)과 내려받은 게임의 시작 화면(app-stamp.js)이 같이 쓴다. 게임마다 따로 만들지 않는다.
-// 키를 바꿀 수 있는 게임은 글 대신 지금 쓰는 키를 알려 준다: window.GB_KEYS = () => [['이동', { KeyW: '앞', KeyS: '뒤' }], ['손전등', 'Mouse2'], ['보기', 'MouseMove']]
-//   (이름은 키보드 이벤트의 code. 마우스는 Mouse0 왼쪽 · Mouse1 휠 누르기 · Mouse2 오른쪽 · Mouse3/4 옆 버튼 · Wheel 휠 · MouseMove 움직이기)
-// GBKeys.parse(글이나 목록) → { items: [{ keys, mouse, label }], notes: [못 알아들은 글] }   GBKeys.html(글이나 목록, { big }) → 그림 + 풀이 ('' = 그릴 것 없음)
+// 📁 ui/keys.js — ⌨️ 조작법 창: 모든 게임의 조작법을 보여 주고 키를 바꾸는 곳은 여기 하나다.
+// 이 파일을 고치면 모든 게임이 한꺼번에 바뀐다 (예전 게임 · 새 게임 · 아들 앱 · 새로 내려받는 파일). 게임마다 따로 만들지 않는다.
+//
+// 1) 그림: 조작법 한 줄(about.json 의 controls)을 읽어서 게임이 쓰는 키만 크게 그린다 (게임 소개 · 내려받은 파일의 시작 화면도 같은 그림)
+//    예: "WASD 이동 · 마우스로 보기 · Shift 달리기 · E 줍기/숨기"
+// 2) 창: 놀다가 F1. 공방이 게임 화면 맨 앞에 이 파일을 끼워 넣는다 (exporter.mjs 의 keysHead). window.GB_KEYINFO = { game, controls } 가 있으면 저절로 준비한다.
+//    열려 있는 동안 게임을 멈춘다 (친구와 이어져 있으면 멈추지 않는다).
+// 3) 키 바꾸기: 게임은 처음 정한 키만 안다. 바꾼 키를 누르면 여기서 원래 키로 바꿔서 게임에 전한다. 그래서 게임은 할 일이 없다.
+//    키를 스스로 저장하는 게임(야자)만 window.GB_KEYS · window.GB_SETKEY 를 두고 창은 여기 것을 쓴다:
+//      window.GB_KEYS = () => [['이동', { KeyW: '앞', KeyS: '뒤' }], ['손전등', 'Mouse2'], ['보기', 'MouseMove']]   지금 키
+//      window.GB_SETKEY = (지금 키, 새 키) => true 또는 안 되는 까닭(글)      window.GB_SETKEY() = 기본 키로
+// 게임이 쓸 수 있는 것 (이름을 바꾸면 예전 게임이 안 된다):
+//    window.GB.openKeys() 창 열기 · window.GB.key('KeyZ') 그 키를 지금은 무엇으로 쓰는지 (게임 화면에 키 이름을 쓸 때)
+// 키 이름은 키보드 이벤트의 code, 마우스는 Mouse0 왼쪽 · Mouse1 휠 누르기 · Mouse2 오른쪽 · Mouse3/4 옆 버튼 · Wheel 휠 · MouseMove 움직이기
 window.GBKeys = (function () {
   'use strict';
   const WASD = ['w', 'a', 's', 'd'], ARROWS = ['left', 'up', 'down', 'right'];
@@ -1386,26 +1387,7 @@ window.GBKeys = (function () {
     }
     return { mouse, rest: rest.replace(/\s+/g, ' ').trim() };
   }
-  // 게임이 알려 준 목록: [['이동', { KeyW: '앞', … }], ['손전등', 'Mouse2', 'KeyF'], …]
-  function fromList(list) {
-    const items = [];
-    for (const row of list) {
-      if (!Array.isArray(row)) continue;
-      const it = { keys: [], mouse: [], label: String(row[0] || ''), subs: {} };
-      for (const x of row.slice(1)) {
-        for (const [code, name] of x && typeof x === 'object' ? Object.entries(x) : [[String(x || ''), '']]) {
-          if (!code) continue;
-          const m = CODE_MOUSE[code], id = m || idOf(code);
-          (m ? it.mouse : it.keys).push(id);
-          if (name) it.subs[id] = String(name);
-        }
-      }
-      if (it.keys.length || it.mouse.length) items.push(it);
-    }
-    return { items, notes: [] };
-  }
   function parse(text) {
-    if (Array.isArray(text)) return fromList(text);
     const items = [], notes = [];
     for (const part of split(text)) {
       // 괄호 안의 키는 설명이다: "Z 펀치(쓰러지면 연타)". 괄호 밖에 아무것도 없을 때만 안을 본다: "점프 (Space)"
@@ -1425,97 +1407,444 @@ window.GBKeys = (function () {
     return { items, notes };
   }
 
-  // ── 그리기 ──
-  const COLORS = ['#3ee6a8', '#ffd23f', '#ff93a6', '#74bbff', '#c9a2ff', '#ffae66', '#8ce8ff', '#ff9be4', '#bdea7c', '#f3e3a1', '#a9b8ff', '#ffa58c', '#e6e9f7', '#5fd3c6', '#d6a878', '#d8d24f'];
+  // ── 줄(rows): [{ label, group, keys: [{ code, slot, sub }] }]   slot = 게임이 아는 원래 키, code = 지금 쓰는 키, sub = 그림 속 짧은 말 ──
+  const ID_CODE = Object.fromEntries(Object.entries(CODE).map(([c, id]) => [id, c])), MOUSE_CODE = Object.fromEntries(Object.entries(CODE_MOUSE).map(([c, m]) => [m, c]));
+  const codeOf = (id) => ID_CODE[id] || (/^[a-z]$/.test(id) ? `Key${id.toUpperCase()}` : /^\d$/.test(id) ? `Digit${id}` : id.toUpperCase());
+  const ARROW = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
+  const DIR = { KeyW: 0, ArrowUp: 0, KeyS: 1, ArrowDown: 1, KeyA: 2, ArrowLeft: 2, KeyD: 3, ArrowRight: 3 };
+  const short = (label) => label.split(/[/(·]/)[0].trim() || label;
+  const groupOf = (label, codes) => (/이동|움직|걷기|보기|둘러|시점|조준|방향/.test(label) || (codes.length > 1 && codes.every((c) => c in DIR)) ? 'move'
+    : /점프|달리|뛰|앉|숙이|엎드|기어|구르|회피|피하|대시|날기|날아|헤엄|수영/.test(label) ? 'body' : 'act');
+  function rowsOf(src) {
+    const raw = Array.isArray(src)
+      ? src.filter(Array.isArray).map(([label, ...rest]) => ({ label: String(label || ''), keys: rest.flatMap((x) => (x && typeof x === 'object' ? Object.entries(x) : x ? [[String(x), '']] : [])) }))
+      : parse(src).items.map((it) => ({ label: it.label, keys: [...it.keys.map(codeOf), ...it.mouse.map((m) => MOUSE_CODE[m])].map((c) => [c, '']) }));
+    const deep = raw.some((r) => r.keys.some(([c]) => c === 'MouseMove')); // 둘러보는 게임은 앞 · 뒤, 나머지는 위 · 아래
+    return raw.filter((r) => r.keys.length).map((r) => {
+      const codes = r.keys.map(([c]) => c), dirs = codes.filter((c) => c in DIR).length;
+      const say = (code) => (dirs > 1 && code in DIR ? [deep ? '앞' : '위', deep ? '뒤' : '아래', '왼쪽', '오른쪽'][DIR[code]] : short(r.label));
+      return { label: r.label, group: groupOf(short(r.label), codes), keys: r.keys.map(([code, sub]) => ({ code, slot: code, sub: sub ? String(sub) : say(code) })) };
+    });
+  }
+  const withMap = (rows, map) => rows.map((r) => ({ ...r, keys: r.keys.map((k) => ({ ...k, code: map[k.slot] || k.slot })) }));
+
+  // ── 이 컴퓨터에 적어 둔 내 키: { 게임: { map: { 원래 키: 바꾼 키 } } }, 키를 스스로 저장하는 게임은 { 게임: { list: 지금 키 } } ──
+  const STORE = 'gongbang.keys';
+  const readAll = () => { try { return JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch (e) { return {}; } };
+  function write(game, v) {
+    try {
+      const all = readAll();
+      if (v) all[game] = v; else delete all[game];
+      localStorage.setItem(STORE, JSON.stringify(all));
+    } catch (e) { /* 저장이 막힌 곳에서는 이번만 */ }
+  }
+  // 게임의 조작이 바뀌어서 안 맞게 된 것은 버린다
+  function goodMap(rows, map) {
+    const slots = [...new Set(rows.flatMap((r) => r.keys.map((k) => k.slot)))], out = {};
+    for (const s of slots) if (map && typeof map[s] === 'string' && map[s] !== s) out[s] = map[s];
+    return new Set(slots.map((s) => out[s] || s)).size === slots.length ? out : {};
+  }
+  // 이 컴퓨터에서 쓰는 키로 (게임 소개 · 내려받은 파일의 시작 화면)
+  function mine(game, controls) {
+    const s = readAll()[game];
+    if (s && Array.isArray(s.list)) return rowsOf(s.list);
+    const rows = rowsOf(controls);
+    return s && s.map ? withMap(rows, goodMap(rows, s.map)) : rows;
+  }
+
+  // ── 키 이름 ──
+  const LONG = { ...Object.fromEntries(Object.entries(CODE).map(([c, id]) => [c, show(id)])), Mouse0: '마우스 왼쪽', Mouse1: '마우스 휠 누르기', Mouse2: '마우스 오른쪽', Mouse3: '마우스 옆(뒤)', Mouse4: '마우스 옆(앞)', Wheel: '마우스 휠', MouseMove: '마우스' };
+  const nameOf = (code) => LONG[code] || show(idOf(code));
+  const OKKEY = /^(Key[A-Z]|Digit\d|Numpad\w+|Arrow\w+|Shift(Left|Right)|Space|Tab|Enter|Backspace|CapsLock|Backquote|Minus|Equal|Bracket\w+|Backslash|Semicolon|Quote|Comma|Period|Slash|Insert|Delete|Home|End|PageUp|PageDown|Mouse[0-4])$/;
+
+  // ── 그림: 쓰는 키가 있는 쪽만 잘라서 크게 ──
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  // 키보드 한 줄씩 [키, 너비]. '' 은 이름 없는 빈 키. 여기 없는 키(F1, ` …)는 풀이에만 나온다
-  const row = (s) => s.split('').map((c) => [c, 1]);
-  const ROWS = [
-    [['esc', 1], ...row('1234567890-='), ['back', 1.5]],
-    [['tab', 1.5], ...row('qwertyuiop[]\\')],
-    [['caps', 1.75], ...row("asdfghjkl;'"), ['enter', 1.75]],
-    [['shift', 2.25], ...row('zxcvbnm,./'), ['rshift', 2.25]],
-    [['ctrl', 1.5], ['', 1.25], ['alt', 1.25], ['space', 6], ['ralt', 1.25], ['', 1.25], ['rctrl', 2]],
-  ];
-  const ONKEY = { rshift: 'Shift', rctrl: 'Ctrl', ralt: 'Alt' }; // 그림 안에서는 짧게
-  const U = 50, WIDE = 14.5 * U;
-  const short = (label) => label.split(/[/(]/)[0].trim();
-  function key(k, x, y, w, it, big) {
-    const name = k ? ONKEY[k] || show(k) : '', W = w * U - 5, H = U - 5, cx = x + W / 2;
-    if (!it) return `<rect x="${x}" y="${y}" width="${W}" height="${H}" rx="9" class="k"/>${name ? `<text x="${cx}" y="${y + 28}" class="n" font-size="${name.length > 1 ? 12 : 15}">${name}</text>` : ''}`;
-    // 크게 볼 때는 키 안에 하는 일도 적는다 (길면 풀이에서만). 여러 키로 움직이는 것은 화살표로
-    let sub = '';
-    if (big) {
-      const move = { w: '↑', a: '←', s: '↓', d: '→' }[k];
-      if (it.subs?.[k]) sub = it.subs[k];
-      else if (it.keys.length > 2) sub = move && it.keys.includes('w') && it.keys.includes('d') ? move : '';
-      else sub = short(it.label);
-      if (ARROWS.includes(k) && it.keys.length > 1 && !it.subs?.[k]) sub = '';
-    }
-    const fs = sub ? Math.min(13, (W - 5) / sub.length) : 0;
-    if (fs < 8.5) sub = '';
-    const n = name.length > 1 ? (big ? 14 : 17) : (sub ? 18 : 23);
-    return `<rect x="${x}" y="${y + 3}" width="${W}" height="${H}" rx="9" fill="${it.color}" opacity=".45"/><rect x="${x}" y="${y}" width="${W}" height="${H}" rx="9" fill="${it.color}"/>`
-      + `<text x="${cx}" y="${y + (sub ? 19 : 22 + n * 0.36)}" class="on" font-size="${n}">${name}</text>${sub ? `<text x="${cx}" y="${y + 37}" class="on s" font-size="${fs.toFixed(1)}">${esc(sub)}</text>` : ''}`;
+  const line = (s) => s.split('').map((c) => [codeOf(c.toLowerCase()), 1]);
+  const BOARD = [
+    [['Backquote', 1], ...line('1234567890-='), ['Backspace', 2]],
+    [['Tab', 1.5], ...line('QWERTYUIOP[]'), ['Backslash', 1.5]],
+    [['CapsLock', 1.75], ...line("ASDFGHJKL;'"), ['Enter', 2.25]],
+    [['ShiftLeft', 2.25], ...line('ZXCVBNM,./'), ['ShiftRight', 2.75]],
+    [['ControlLeft', 1.25], ['', 1.25], ['AltLeft', 1.25], ['Space', 6.25], ['AltRight', 1.25], ['', 1.25], ['ControlRight', 2.5]],
+  ].flatMap((r, y) => { let x = 0; return r.map(([code, w]) => { const k = { code, w, x, y }; x += w; return k; }); });
+  const ONKEY = { ShiftRight: 'Shift', ControlLeft: 'Ctrl', ControlRight: 'Ctrl', AltLeft: 'Alt', AltRight: 'Alt', CapsLock: 'Caps', Backspace: '⌫' };
+  const MICE = ['Mouse0', 'Mouse1', 'Mouse2', 'Mouse3', 'Mouse4', 'Wheel', 'MouseMove'];
+  const U = 50; // 보통 키 한 칸
+  const wide = (t) => [...t].reduce((n, c) => n + (c.charCodeAt(0) < 128 ? 0.6 : 0.95), 0); // 글자 크기가 1일 때의 너비
+  // 칸에 들어가는 가장 큰 글자 (길면 띄어쓴 곳에서 두 줄로). 너무 작아지면 null → 그림 아래에 따로 쓴다
+  function fit(text, w, max) {
+    let best = { lines: [text], size: Math.min(max, w / wide(text)) };
+    [...text].forEach((c, i) => {
+      if (c !== ' ' || !i) return;
+      const lines = [text.slice(0, i), text.slice(i + 1)], size = Math.min(max * 0.8, w / Math.max(...lines.map(wide)));
+      if (size > best.size) best = { lines, size };
+    });
+    return best.size < 8.5 ? null : best;
   }
-  function mouseSvg(x, y, by, big) {
-    const c = (k) => (by[k] ? by[k].color : ''), w = 104, h = 160, r = 50, mid = y + 66;
-    const btn = (k, d) => `<path d="${d}" ${c(k) ? `fill="${c(k)}"` : 'class="k"'}/>`;
-    let s = `<path d="M${x} ${mid + 4}h${w}v${h - 70 - r}a${r} ${r} 0 0 1 -${r} ${r}h-${w - 2 * r}a${r} ${r} 0 0 1 -${r} -${r}z" class="k"/>`
-      + btn('left', `M${x} ${mid}v-${66 - r}a${r} ${r} 0 0 1 ${r} -${r}v66z`) + btn('right', `M${x + w} ${mid}v-${66 - r}a${r} ${r} 0 0 0 -${r} -${r}v66z`)
-      + `<rect x="${x + w / 2 - 9}" y="${y + 18}" width="18" height="34" rx="9" fill="${c('wheel') || c('wheelclick') || '#2b3163'}" stroke="#12163a" stroke-width="3"/>`;
-    // 옆 버튼 (있는 게임만) · 크게 볼 때는 버튼에 하는 일도
-    if (by.side1 || by.side2) s += [['side2', 70], ['side1', 94]].map(([k, dy]) => `<rect x="${x - 6}" y="${y + dy}" width="11" height="21" rx="4" fill="${c(k) || '#2b3163'}" stroke="#12163a" stroke-width="2"/>`).join('');
-    const say = (k, tx, ty, w2) => { const t = by[k] && big ? by[k].subs?.[k] || short(by[k].label) : ''; const f = t ? Math.min(13, w2 / t.length) : 0; if (f >= 8.5) s += `<text x="${tx}" y="${ty}" class="on s" font-size="${f.toFixed(1)}">${esc(t)}</text>`; };
-    say('left', x + 23, y + 46, 38);
-    say('right', x + w - 23, y + 46, 38);
-    if (by.move) { // 움직이기: 네 방향 화살표
-      const cx = x + w / 2, cy = y + h / 2, a = (px, py, d) => `<path transform="translate(${px} ${py}) rotate(${d})" d="M-11 7L0 -8L11 7z" fill="${by.move.color}"/>`;
-      s += a(cx, y - 16, 0) + a(x + w + 17, cy, 90) + a(cx, y + h + 16, 180) + a(x - 17, cy, 270);
-      const label = big ? (by.move.subs?.move || short(by.move.label)).slice(0, 5) : '';
-      if (label) s += `<text x="${cx}" y="${y + 112}" font-size="17" font-weight="800" fill="${by.move.color}">${esc(label)}</text>`;
+  const words = (f, x, y, cls) => f.lines.map((l, i) => `<text x="${x}" y="${(y + (i - (f.lines.length - 1) / 2) * f.size * 1.08 + f.size * 0.36).toFixed(1)}" class="${cls}" font-size="${f.size.toFixed(1)}">${esc(l)}</text>`).join('');
+  // src: 조작법 한 줄이나 rows.   pick: 누를 수 있게 (창에서)   armed: 지금 바꾸는 키
+  function html(src, { pick = false, armed = '' } = {}) {
+    const rows = Array.isArray(src) && src[0] && src[0].keys ? src : rowsOf(src);
+    if (!rows.length) return '';
+    const by = {}, small = [];
+    for (const r of rows) for (const k of r.keys) by[k.code] ||= { ...k, label: r.label, group: r.group };
+    const fixed = (code) => !code || code === 'MouseMove' || code === 'Wheel';
+    const attr = (code) => {
+      const b = by[code];
+      return `class="c ${b ? `g-${b.group}` : 'dim'}${armed && code === armed ? ' now' : ''}"${pick && !fixed(code) ? ` data-c="${esc(code)}"${b ? ` role="button" tabindex="0" aria-label="${esc(`${b.sub} ${nameOf(code)}, 누르면 바꿔요`)}"` : ''}` : ''}`;
+    };
+    function cell(code, x, y, w) {
+      const b = by[code], W = w * U - 5, H = U - 5, cx = x + W / 2, name = code ? ONKEY[code] || nameOf(code) : '';
+      if (!b) return `<g ${attr(code)}><rect x="${x}" y="${y}" width="${W}" height="${H}" rx="9"/>${name ? `<text x="${cx}" y="${y + 27}" class="n" font-size="${name.length > 1 ? 11 : 14}">${esc(name)}</text>` : ''}</g>`;
+      const f = b.sub && fit(b.sub, W - 5, 17);
+      if (b.sub && !f) small.push(code);
+      return `<g ${attr(code)}><rect x="${x}" y="${y + 3}" width="${W}" height="${H}" rx="9" opacity=".45"/><rect x="${x}" y="${y}" width="${W}" height="${H}" rx="9"/>`
+        + `${f ? `${words(f, cx, y + 17, 't')}<text x="${cx}" y="${y + 40}" class="k" font-size="11">${esc(name)}</text>` : words({ lines: [name], size: name.length > 1 ? 15 : 21 }, cx, y + 22, 't')}</g>`;
     }
-    return s;
-  }
-  const cap = (it, k) => `<kbd style="--c:${it.color}">${show(k)}</kbd>`;
-  const MOUSE = { left: '마우스 클릭', right: '오른쪽 클릭', wheel: '마우스 휠', wheelclick: '휠 누르기', side1: '마우스 옆(뒤)', side2: '마우스 옆(앞)', move: '마우스' };
-  function html(text, { big = false } = {}) {
-    const { items, notes } = parse(text);
-    if (!items.length) return '';
-    style();
-    items.forEach((it, i) => { it.color = COLORS[i % COLORS.length]; });
-    const keyOf = {}, mouseOf = {};
-    for (const it of items) { for (const k of it.keys) keyOf[k] ||= it; for (const k of it.mouse) mouseOf[k] ||= it; }
-    const anyKey = Object.keys(keyOf).length, anyMouse = Object.keys(mouseOf).length;
-    let body = '', x = 0;
-    if (anyKey) {
-      ROWS.forEach((r, j) => { let kx = 0; for (const [k, w] of r) { body += key(k, kx, j * U, w, keyOf[k], big); kx += w * U; } });
-      x = WIDE;
-      if (ARROWS.some((k) => keyOf[k])) {
-        x += 18;
-        for (const [k, i, j] of [['up', 1, 3], ['left', 0, 4], ['down', 1, 4], ['right', 2, 4]]) body += key(k, x + i * U, j * U, 1, keyOf[k], big);
-        x += 3 * U;
+    // 1) 키보드: 쓰는 키의 왼쪽 끝부터 오른쪽 끝까지, 맨 윗줄부터 맨 아랫줄까지만
+    const used = BOARD.filter((k) => by[k.code]), body = [];
+    let x = 0, H = 0;
+    if (used.length) {
+      const rest = used.filter((k) => k.code !== 'Space'), space = !!by.Space;
+      let a = rest.length ? Math.min(...rest.map((k) => k.x)) : 3.75, b = rest.length ? Math.max(...rest.map((k) => k.x + k.w)) : 10;
+      if (b - a < 5) { b = Math.min(15, a + 5); a = Math.min(a, b - 5); }
+      let s0 = Math.max(3.75, a);
+      const s1 = Math.min(10, b);
+      if (space && s1 - s0 < 3) { s0 = Math.max(0, s1 - 3); a = Math.min(a, s0); }
+      const top = Math.min(...used.map((k) => k.y)), bottom = Math.max(...used.map((k) => k.y));
+      const shown = BOARD.filter((k) => k.y >= top && k.y <= bottom && (k.code === 'Space' ? space : by[k.code] || (k.x >= a - 0.3 && k.x + k.w <= b + 0.3 && !(space && k.y === 4 && k.x < s1 && k.x + k.w > s0 + 0.01))));
+      const left = Math.min(a, ...shown.filter((k) => k.code !== 'Space').map((k) => k.x));
+      for (const k of shown) {
+        const [kx, kw] = k.code === 'Space' ? [s0, s1 - s0] : [k.x, k.w];
+        body.push(cell(k.code, (kx - left) * U, (k.y - top) * U, kw));
+        x = Math.max(x, (kx - left + kw) * U);
       }
+      H = (bottom - top + 1) * U;
     }
-    if (anyMouse) { x += 54; body += mouseSvg(x, 44, mouseOf, big); x += 104 + 34; }
-    const svg = `<svg viewBox="-2 -2 ${x + 2} ${5 * U + 4}" role="img" aria-label="${esc(items.map((it) => `${[...it.keys.map(show), ...it.mouse.map((k) => MOUSE[k])].join(' ')} ${it.label}`).join(' · '))}"${anyKey ? '' : ' class="only"'}>${body}</svg>`;
-    const list = items.map((it) => `<li><span class="c">${it.keys.map((k) => cap(it, k)).join('')}${it.mouse.filter((k) => k !== 'move' || it.mouse.length === 1).map((k) => `<kbd style="--c:${it.color}">${MOUSE[k]}</kbd>`).join('')}</span>${it.label ? `<b>${esc(it.label)}</b>` : ''}</li>`).join('');
-    return `<div class="gbk${big ? ' big' : ''}">${svg}<ul>${list}</ul>${notes.length ? `<p>${notes.map(esc).join(' · ')}</p>` : ''}</div>`;
+    // 2) 방향키: WASD 와 같은 일이면 그리지 않고 한 줄로만 알린다
+    const also = rows.some((r) => r.keys.length >= 8 && ARROW.every((c) => r.keys.some((k) => k.code === c)));
+    const parts = [];
+    if (!also && ARROW.some((c) => by[c])) parts.push({ w: 3 * U, h: 2 * U, draw: (px, py) => cell('ArrowUp', px + U, py, 1) + ['ArrowLeft', 'ArrowDown', 'ArrowRight'].map((c, i) => cell(c, px + i * U, py + U, 1)).join('') });
+    // 3) 마우스: 쓰는 게임만. 키를 바꾸는 창에서는 언제나 (마우스 버튼으로도 바꿀 수 있다)
+    if (pick || MICE.some((c) => by[c])) parts.push(by.MouseMove ? { w: 156, h: 206, draw: (px, py) => mouse(px + 24, py + 20) } : { w: 120, h: 170, draw: (px, py) => mouse(px + 9, py + 2) });
+    function mouse(px, py) {
+      const w = 108, h = 166, r = 52, mid = py + 72, cx = px + w / 2, cy = py + h / 2, look = by.MouseMove;
+      const btn = (code, d, tx) => {
+        const b = by[code], f = b && fit(b.sub, 44, 16);
+        if (b && b.sub && !f) small.push(code);
+        return `<g ${attr(code)}><path d="${d}"/>${f ? words(f, tx, py + 58, 't') : ''}</g>`;
+      };
+      const tri = (tx, ty, d) => `<path transform="translate(${tx} ${ty}) rotate(${d})" d="M-10 6L0 -7L10 6z"/>`;
+      for (const c of ['Mouse1', 'Mouse3', 'Mouse4', 'Wheel']) if (by[c]) small.push(c); // 버튼이 작아서 글은 그림 아래에
+      return `<g ${attr('MouseMove')}><path class="body" d="M${px} ${mid + 4}h${w}v${h - 76 - r}a${r} ${r} 0 0 1 -${r} ${r}h-${w - 2 * r}a${r} ${r} 0 0 1 -${r} -${r}z"/>`
+        + `${look ? `${tri(cx, py - 12, 0)}${tri(px + w + 14, cy, 90)}${tri(cx, py + h + 13, 180)}${tri(px - 14, cy, 270)}${words(fit(look.sub, 92, 19) || { lines: ['둘러보기'], size: 19 }, cx, py + 114, 'l')}` : ''}</g>`
+        + btn('Mouse0', `M${px} ${mid}v-${72 - r}a${r} ${r} 0 0 1 ${r} -${r}v72z`, px + 26) + btn('Mouse2', `M${px + w} ${mid}v-${72 - r}a${r} ${r} 0 0 0 -${r} -${r}v72z`, px + w - 26)
+        + `<g ${attr(by.Wheel ? 'Wheel' : 'Mouse1')}><rect class="ring" x="${cx - 9}" y="${py + 14}" width="18" height="36" rx="9"/></g>`
+        + (pick || by.Mouse3 || by.Mouse4 ? [['Mouse4', 78], ['Mouse3', 104]].map(([c, dy]) => `<g ${attr(c)}><rect class="ring" x="${px - 7}" y="${py + dy}" width="13" height="23" rx="5"/></g>`).join('') : '');
+    }
+    const tall = Math.max(H, ...parts.map((p) => p.h));
+    let side = '';
+    for (const p of parts) { if (x) x += 22; side += p.draw(x, (tall - p.h) / 2); x += p.w; }
+    // 그림에 없는 키(숫자패드 …)와 글이 안 들어간 것은 그림 아래에 글로
+    const drawn = new Set([...BOARD.map((k) => k.code), ...ARROW, ...MICE]);
+    const extra = [...new Set([...small, ...Object.keys(by).filter((c) => !drawn.has(c))])];
+    // 한 키로 더 할 수 있는 일: "줍기/숨기/구하기" → 줍기: 숨기 · 구하기,   "펀치(쓰러지면 연타)" → 펀치: 쓰러지면 연타
+    const more = rows.flatMap((r) => r.keys.slice(0, 1).map((k) => {
+      const m = r.label.startsWith(k.sub) && !extra.includes(k.code) && /^\s*[/(·]\s*(.+?)\)?$/.exec(r.label.slice(k.sub.length));
+      return m ? `<li class="also"><b>${esc(k.sub)}</b>${esc(m[1].replace(/\s*[/·]\s*/g, ' · '))}</li>` : '';
+    }));
+    const tail = extra.map((c) => `<li ${attr(c)}><kbd>${esc(nameOf(c))}</kbd>${esc(by[c].label || by[c].sub)}</li>`).join('') + more.join('') + (also ? '<li class="also">방향키로도 움직여요</li>' : '');
+    const about = pick ? '' : ` role="img" aria-label="${esc(rows.map((r) => `${r.keys.map((k) => nameOf(k.code)).join(' ')} ${r.label}`).join(' · '))}"`;
+    const svg = x ? `<svg viewBox="-2 -2 ${x + 4} ${tall + 6}" style="max-width:${Math.round(x * 1.75)}px"${about}><g transform="translate(0 ${(tall - H) / 2})">${body.join('')}</g>${side}</svg>` : '';
+    if (!pick) style();
+    return `<div class="gbk">${svg}${tail ? `<ul>${tail}</ul>` : ''}</div>`;
   }
+  const CSS = '.gbk{display:grid;gap:12px;justify-items:center;color:#f3f5ff}.gbk svg{display:block;width:100%;height:auto;margin:0 auto;font-family:inherit;text-anchor:middle;overflow:visible}'
+    + '.gbk .g-move{--c:#74bbff}.gbk .g-body{--c:#3ee6a8}.gbk .g-act{--c:#ffc24d}.gbk .c rect,.gbk .c path{fill:var(--c)}.gbk .dim rect,.gbk .dim path,.gbk .c .body{fill:#2d3361}.gbk .c .ring{stroke:#181c44;stroke-width:3}'
+    + '.gbk .n{fill:rgba(243,245,255,.42);font-weight:600}.gbk .t{fill:#0e1230;font-weight:800}.gbk .k{fill:#0e1230;font-weight:700;opacity:.68}.gbk .l{fill:var(--c);font-weight:800}'
+    + '.gbk ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 20px;font-size:16px}.gbk li{display:flex;align-items:center;gap:8px;font-weight:700}.gbk li.also{color:#b7bee0;font-weight:500}.gbk li.also b{color:#f3f5ff}'
+    + '.gbk kbd{padding:4px 9px;border-radius:7px;background:var(--c);color:#0e1230;font:inherit;font-weight:800}'
+    + '@media (pointer:coarse){.gbk svg{display:none}}'; // 손가락 화면에는 키보드가 없다 (조이스틱 · 버튼에 이름이 적혀 있다)
   let styled = false;
   function style() {
     if (styled) return;
     styled = true;
     const st = document.createElement('style');
-    st.textContent = '.gbk{display:grid;gap:14px;color:#f3f5ff}.gbk svg{display:block;width:100%;height:auto;font-family:inherit;text-anchor:middle}.gbk svg.only{width:130px;margin:0 auto}'
-      + '.gbk .k{fill:rgba(170,182,255,.13)}.gbk .n{fill:rgba(243,245,255,.38);font-weight:600}.gbk .on{fill:#10142f;font-weight:800}.gbk .s{font-weight:700}'
-      + '.gbk ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px 20px}.gbk li{display:flex;align-items:center;gap:8px;font-size:15px;line-height:1.35}.gbk li b{font-weight:700}'
-      + '.gbk .c{display:inline-flex;gap:3px;flex:none}.gbk kbd{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 7px;border-radius:7px;background:var(--c);color:#10142f;font:800 13px/1 inherit;font-family:inherit;box-shadow:inset 0 -2px 0 rgba(0,0,0,.22)}'
-      + '.gbk p{margin:0;font-size:14px;color:#b7bee0}.gbk.big{gap:20px}.gbk.big ul{justify-content:center;gap:10px 26px}.gbk.big li{font-size:18px}.gbk.big kbd{min-width:32px;height:32px;font-size:15px;border-radius:9px}'
-      + '@media (pointer:coarse){.gbk svg{display:none}}'; // 손가락 화면에는 키보드가 없다 (조이스틱 · 버튼에 이름이 적혀 있다)
+    st.textContent = CSS;
     document.head.appendChild(st);
   }
-  return { parse, html };
+
+  // ══ 여기부터는 게임 화면 안에서만 (window.GB_KEYINFO 가 있을 때) ══
+  function attach({ game = '', controls = '' }) {
+    const coarse = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches) || (() => { try { return localStorage.getItem('gongbang.touch') === '1'; } catch (e) { return false; } })();
+    const base = rowsOf(controls), slots = new Set(base.flatMap((r) => r.keys.map((k) => k.slot)));
+    let map = goodMap(base, readAll()[game]?.map), back = {};
+    const flip = () => { back = Object.fromEntries(Object.entries(map).map(([slot, code]) => [code, slot])); };
+    flip();
+    const own = () => typeof window.GB_KEYS === 'function'; // 키를 스스로 저장하는 게임
+    const canSet = () => !own() || typeof window.GB_SETKEY === 'function';
+    function rows() {
+      if (!own()) return withMap(base, map);
+      try {
+        const list = window.GB_KEYS();
+        if (Array.isArray(list) && list.length) {
+          if (JSON.stringify(readAll()[game]?.list) !== JSON.stringify(list)) write(game, { list });
+          return rowsOf(list);
+        }
+      } catch (e) { /* 아직 준비가 덜 된 게임 */ }
+      return base;
+    }
+
+    // ── 바꾼 키 → 원래 키 ──
+    const sent = {}, skip = {}, at = { x: innerWidth / 2, y: innerHeight / 2 }; // sent: 지금 누르고 있는 것 { 진짜 키: 게임에 보낸 키 }
+    const change = (code) => (own() ? code : back[code] || (map[code] ? '' : code)); // '' = 다른 키로 옮겨서 이제 안 쓰는 키
+    const CH = { Space: [' ', 32], Enter: ['Enter', 13], Tab: ['Tab', 9], Escape: ['Escape', 27], Backspace: ['Backspace', 8], CapsLock: ['CapsLock', 20], ArrowLeft: ['ArrowLeft', 37], ArrowUp: ['ArrowUp', 38], ArrowRight: ['ArrowRight', 39], ArrowDown: ['ArrowDown', 40],
+      ShiftLeft: ['Shift', 16], ShiftRight: ['Shift', 16], ControlLeft: ['Control', 17], ControlRight: ['Control', 17], AltLeft: ['Alt', 18], AltRight: ['Alt', 18],
+      Backquote: ['`', 192], Minus: ['-', 189], Equal: ['=', 187], BracketLeft: ['[', 219], BracketRight: [']', 221], Backslash: ['\\', 220], Semicolon: [';', 186], Quote: ["'", 222], Comma: [',', 188], Period: ['.', 190], Slash: ['/', 191] };
+    const holding = (re) => Object.values(sent).some((c) => re.test(c));
+    function sendKey(type, code, repeat, to) {
+      const shift = holding(/^Shift/);
+      const [key, num] = /^Key/.test(code) ? [shift ? code[3] : code[3].toLowerCase(), code.charCodeAt(3)] : /^Digit/.test(code) ? [code[5], code.charCodeAt(5)] : CH[code] || [code, 0];
+      const e = new KeyboardEvent(type, { key, code, location: num >= 16 && num <= 18 ? (/Left$/.test(code) ? 1 : 2) : 0, bubbles: true, cancelable: true, composed: true, view: window, repeat: !!repeat, shiftKey: shift, ctrlKey: holding(/^Control/) });
+      for (const p of ['keyCode', 'which']) Object.defineProperty(e, p, { get: () => num });
+      (to && to.isConnected ? to : document.body || document).dispatchEvent(e);
+    }
+    function sendMouse(down, button, click) {
+      const el = document.pointerLockElement || document.elementFromPoint(at.x, at.y) || document.body;
+      const o = { bubbles: true, cancelable: true, composed: true, view: window, clientX: at.x, clientY: at.y, screenX: at.x, screenY: at.y, button, buttons: down ? [1, 4, 2, 8, 16][button] : 0 };
+      el.dispatchEvent(new PointerEvent(down ? 'pointerdown' : 'pointerup', { ...o, pointerId: 1, pointerType: 'mouse', isPrimary: true }));
+      el.dispatchEvent(new MouseEvent(down ? 'mousedown' : 'mouseup', o));
+      if (click && button === 0) el.dispatchEvent(new MouseEvent('click', o));
+    }
+    function press(code, to, as, repeat) {
+      if (sent[code] !== undefined && !repeat) return;
+      sent[code] = as;
+      if (!as) return;
+      if (!as.startsWith('Mouse')) sendKey('keydown', as, repeat, to);
+      else if (!repeat) sendMouse(true, +as[5]);
+    }
+    function release(code, to, click = true) {
+      const as = sent[code];
+      delete sent[code];
+      if (!as) return;
+      if (as.startsWith('Mouse')) sendMouse(false, +as[5], click); else sendKey('keyup', as, false, to);
+    }
+    const releaseAll = () => Object.keys(sent).forEach((c) => release(c, null, false)); // 창이 열리거나 다른 곳으로 가면 누르고 있던 것을 놓는다
+    const typing = (t) => !!(t && t.closest && t.closest('input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=button]), textarea, select, [contenteditable]'));
+    const stop = (e) => { e.stopImmediatePropagation(); if (e.cancelable) e.preventDefault(); };
+
+    function onKey(e) {
+      if (!e.isTrusted) return; // 클로드가 해 볼 때 · 조이스틱 · 여기서 보낸 것은 이미 원래 키다
+      const down = e.type === 'keydown', c = e.code;
+      if (panel) return panelKey(e, down);
+      if (down && c === 'F1' && rows().length) { stop(e); if (!e.repeat) open(); return; }
+      if (!down) {
+        if (sent[c] === c) delete sent[c];
+        else if (sent[c] !== undefined || change(c) !== c) { stop(e); release(c, e.target); }
+        return;
+      }
+      if (typing(e.target)) return;
+      const as = change(c), combo = e.altKey || e.metaKey || (e.ctrlKey && !slots.has('ControlLeft'));
+      if (as === c || combo) { sent[c] = c; return; } // 그대로인 키는 손대지 않는다
+      stop(e);
+      press(c, e.target, as, e.repeat);
+    }
+    // 마우스 버튼으로 바꾼 것. 왼쪽 버튼은 게임 속 메뉴도 눌러야 하니, 잠겨 있거나 게임 그림(canvas) 위일 때만
+    function onMouse(e) {
+      if (!e.isTrusted) return;
+      if (panel) return panelMouse(e);
+      if (!(e.button >= 0) || e.type === 'wheel') return;
+      at.x = e.clientX; at.y = e.clientY;
+      const c = `Mouse${e.button}`, to = document.activeElement;
+      if (/down$/.test(e.type) && sent[c] === undefined) {
+        const as = change(c);
+        skip[c] = '';
+        if (as === c || (e.button === 0 && !document.pointerLockElement && e.target.tagName !== 'CANVAS')) { sent[c] = c; return; }
+        if (e.button > 0 || map.Mouse0) skip[c] = 'only'; // 게임이 안 쓰던 왼쪽 버튼이면 누른 것도 그대로 전한다
+        press(c, to, as);
+      }
+      if (/up$/.test(e.type) && sent[c] !== undefined) { if (sent[c] === c) delete sent[c]; else release(c, to); }
+      if (skip[c]) stop(e);
+    }
+    if (!coarse) {
+      for (const t of ['keydown', 'keyup']) addEventListener(t, onKey, true);
+      addEventListener('keypress', (e) => { if (panel) stop(e); }, true);
+      for (const t of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click', 'dblclick', 'auxclick', 'contextmenu', 'touchstart', 'touchend', 'wheel']) addEventListener(t, onMouse, { capture: true, passive: false });
+      for (const t of ['pointermove', 'mousemove']) addEventListener(t, (e) => { at.x = e.clientX; at.y = e.clientY; if (panel) e.stopImmediatePropagation(); }, true);
+      addEventListener('blur', releaseAll);
+    }
+
+    // ── 창이 열려 있는 동안 게임 멈추기: 다음 그림(requestAnimationFrame)과 타이머를 미뤄 둔다 ──
+    // 온라인 방을 열었거나 친구와 이어져 있으면(WebSocket · WebRTC) 멈추지 않는다: 멈추면 친구 쪽이 끊긴다
+    const raf = window.requestAnimationFrame.bind(window), wait = window.setTimeout.bind(window), every = window.setInterval.bind(window), cancel = window.clearTimeout.bind(window);
+    const frames = new Set(), lateFrames = [], lateTimers = new Map();
+    let frozen = false, ids = 0;
+    window.requestAnimationFrame = (cb) => {
+      const id = ++ids, run = (t) => {
+        if (!frames.has(id)) return;
+        if (frozen) { lateFrames.push(run); return; }
+        frames.delete(id);
+        cb(t);
+      };
+      frames.add(id);
+      raf(run);
+      return id;
+    };
+    window.cancelAnimationFrame = (id) => { frames.delete(id); };
+    window.setTimeout = (fn, ms, ...a) => {
+      if (typeof fn !== 'function') return wait(fn, ms);
+      const id = wait(() => { if (frozen) lateTimers.set(id, () => fn.apply(window, a)); else fn.apply(window, a); }, ms);
+      return id;
+    };
+    window.setInterval = (fn, ms, ...a) => every(typeof fn === 'function' ? () => { if (!frozen) fn.apply(window, a); } : fn, ms);
+    window.clearTimeout = window.clearInterval = (id) => { lateTimers.delete(id); cancel(id); };
+    function thaw() {
+      frozen = false;
+      lateFrames.splice(0).forEach((run) => raf(run));
+      for (const run of lateTimers.values()) wait(run, 0);
+      lateTimers.clear();
+    }
+    const links = [];
+    for (const name of ['RTCPeerConnection', 'WebSocket']) {
+      if (window[name]) window[name] = new Proxy(window[name], { construct(T, a, N) { const x = Reflect.construct(T, a, N); links.push(x); return x; } });
+    }
+    const online = () => links.some((x) => x.connectionState === 'connected' || x.readyState === 1);
+    // 마우스를 잠그는 게임: 창을 닫을 때 게임이 부탁했던 그대로 다시 잠그려고 적어 둔다
+    const lockWith = Element.prototype.requestPointerLock;
+    let lastLock = null;
+    if (lockWith) Element.prototype.requestPointerLock = function (...a) { lastLock = [this, a]; return lockWith.apply(this, a); };
+
+    // ── 창 ──
+    let panel = null, armed = '', armedAt = 0, sure = 0, relock = false, seen = '', poll = 0;
+    const q = (s) => panel.root.querySelector(s);
+    // first: 놀기를 처음 시작할 때 저절로. 스스로 저장하는 게임(야자)은 아직 불러오는 중이라 멈추지 않는다
+    function open({ first = false } = {}) {
+      if (panel || coarse || window.__gbPlaying || !rows().length) return false;
+      releaseAll();
+      relock = !!document.pointerLockElement;
+      if (relock) document.exitPointerLock();
+      frozen = !online() && !(first && own());
+      const host = document.createElement('gb-keys'), root = host.attachShadow({ mode: 'open' });
+      root.innerHTML = `<style>${CSS}${PANEL}</style><dialog aria-label="조작법"><header><h2>${esc(game)} 조작법</h2><button type="button" data-b="reset"></button></header><p class="say" aria-live="polite"></p><div class="pic"></div><p class="groups"></p>`
+        + '<footer><button type="button" data-b="close" class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.8v14.4a1 1 0 0 0 1.5.86l11.6-7.2a1 1 0 0 0 0-1.72L8.5 3.94A1 1 0 0 0 7 4.8z" fill="currentColor"/></svg>게임하기</button><small></small></footer></dialog>';
+      document.documentElement.appendChild(host);
+      panel = { host, root, dlg: root.querySelector('dialog') };
+      armed = ''; sure = 0;
+      draw();
+      panel.dlg.addEventListener('close', close);
+      panel.dlg.showModal();
+      q('[data-b=close]').focus();
+      poll = every(() => {
+        if (JSON.stringify(rows()) !== seen) draw(); // 늦게 준비된 게임이 자기 키를 알려 줬다
+        if (frozen && online()) { thaw(); draw(); }
+      }, 400);
+      return true;
+    }
+    function close() {
+      if (!panel) return;
+      const { host, dlg } = panel;
+      panel = null; armed = '';
+      clearInterval(poll);
+      if (dlg.open) dlg.close();
+      host.remove();
+      thaw();
+      if (!relock || !lastLock || !lastLock[0].isConnected) return;
+      try { const r = lockWith.apply(lastLock[0], lastLock[1]); if (r && r.catch) r.catch(() => {}); } catch (e) { /* 게임의 "눌러서 계속" 화면으로 */ }
+    }
+    const find = (code) => rows().flatMap((r) => r.keys).find((k) => k.code === code)?.sub || '';
+    function draw(text = '', kind = 'ok') {
+      const now = rows(), can = canSet();
+      seen = JSON.stringify(now);
+      q('.pic').innerHTML = html(now, { pick: can, armed });
+      if (!panel.root.activeElement) q('[data-b=close]').focus(); // 누른 그림이 새로 그려져서 사라졌을 때
+      q('.say').className = `say ${armed ? 'wait' : text ? kind : ''}`;
+      q('.say').textContent = armed ? `${text ? `${text} ` : ''}“${find(armed)}”에 쓸 새 키나 마우스 버튼을 누르세요` : text || (can ? '바꾸고 싶은 키를 마우스로 누르세요' : '이 게임의 조작법이에요');
+      const names = { move: '움직이기', body: '몸', act: '행동' }, has = Object.keys(names).filter((g) => now.some((r) => r.group === g));
+      q('.groups').innerHTML = has.length > 1 ? has.map((g) => `<span class="${g}">${names[g]}</span>`).join('') : '';
+      const rs = q('[data-b=reset]');
+      rs.hidden = !can || (!armed && !own() && !Object.keys(map).length);
+      rs.textContent = armed ? '그만두기' : sure ? '정말 기본 키로?' : '기본 키로';
+      rs.className = sure ? 'sure' : '';
+      q('small').textContent = online() ? '온라인 게임이라 게임은 계속 움직여요 · F1 로 다시 봐요' : '놀다가 F1 을 누르면 다시 나와요';
+    }
+    function arm(code) { armed = code; armedAt = performance.now(); sure = 0; draw(); }
+    function set(to) {
+      const from = armed, who = find(from), other = find(to);
+      if (to !== from && own()) {
+        const r = window.GB_SETKEY(from, to);
+        if (typeof r === 'string') return draw(r);
+      } else if (to !== from) {
+        if (!OKKEY.test(to) && !slots.has(to)) return draw('그 키는 쓸 수 없어요.');
+        const at2 = (code) => [...slots].find((s) => (map[s] || s) === code), m = { ...map, [at2(from)]: to };
+        if (at2(to)) m[at2(to)] = from;
+        save(goodMap(base, m));
+      }
+      armed = '';
+      draw(to === from ? '' : `바꿨어요: ${who} → ${nameOf(to)}${other ? `, ${other} → ${nameOf(from)}` : ''}`);
+    }
+    function save(m) { map = m; flip(); write(game, Object.keys(m).length ? { map: m } : null); }
+    function reset() {
+      if (armed) { armed = ''; return draw(); }
+      if (!sure) {
+        const me = (sure = performance.now());
+        wait(() => { if (panel && sure === me) { sure = 0; draw(); } }, 3000);
+        return draw('한 번 더 누르면 모두 처음 키로 돌아가요', 'warn');
+      }
+      sure = 0;
+      if (own()) window.GB_SETKEY(); else save({});
+      draw('기본 키로 돌아왔어요');
+    }
+    function panelKey(e, down) {
+      e.stopImmediatePropagation();
+      if (/^F(5|11|12)$/.test(e.code) || (!armed && e.code === 'Tab')) return; // 새로고침 · 전체 화면 · 버튼 사이 옮겨 다니기는 그대로
+      e.preventDefault();
+      if (!down || e.repeat) return;
+      if (armed) { if (e.code === 'Escape' || e.code === 'F1') { armed = ''; draw(); } else set(e.code); return; }
+      const push = /^(Enter|Space)$/.test(e.code), on = push && panel.root.activeElement;
+      if (on && on.dataset.c) arm(on.dataset.c);
+      else if (on && on.dataset.b === 'reset') reset();
+      else if (push || /^(F1|Escape)$/.test(e.code)) close();
+    }
+    let eat = false; // 새 키를 고른 그 누르기의 click 은 버린다
+    function panelMouse(e) {
+      e.stopImmediatePropagation();
+      if (e.button > 0 || e.type === 'contextmenu') e.preventDefault();
+      const hit = (s) => e.composedPath().find((n) => n.matches && n.matches(s)), key = hit('[data-c]'), btn = hit('[data-b]');
+      if (e.type === 'pointerdown') {
+        eat = false;
+        if (!armed || performance.now() - armedAt < 350) return; // 두 번 누르기는 한 번으로
+        if (e.button > 0) set(`Mouse${e.button}`);
+        else if (key) { eat = true; set(key.dataset.c); }
+        else if (!btn) draw('마우스 왼쪽은 그림 속 마우스에서 눌러 주세요.');
+      } else if (e.type === 'click' && !eat) {
+        if (btn) { if (btn.dataset.b === 'close') close(); else reset(); } else if (!armed && key && !key.classList.contains('dim')) arm(key.dataset.c);
+      }
+    }
+    window.GB = { key: (code) => nameOf((!own() && map[code]) || code), ...(coarse ? {} : { openKeys: () => open() }) }; // 손가락 화면에는 창이 없다
+    // 공방의 ▶ 놀기에서는 이 컴퓨터에서 처음 하는 게임이면(조작법이 바뀌었을 때도) 저절로 한 번 연다. 놀기 칸에만 data-keys 가 있다 (ui/index.html)
+    addEventListener('DOMContentLoaded', () => {
+      try {
+        if (window.frameElement?.dataset.keys !== 'first') return;
+        const seen = JSON.parse(localStorage.getItem('gongbang.keysSeen') || '{}') || {};
+        if (seen[game] === controls || !open({ first: true })) return;
+        localStorage.setItem('gongbang.keysSeen', JSON.stringify({ ...seen, [game]: controls }));
+      } catch (e) { /* 놀기가 아닌 곳 */ }
+    });
+    Object.assign(api, { open, close, toggle: () => (panel ? close() : open()), can: () => !coarse && rows().length > 0 });
+    addEventListener('load', () => wait(rows, 1500)); // 스스로 저장하는 게임의 키를 적어 둔다 (게임 소개에서도 보이게)
+  }
+  const PANEL = ':host{all:initial}*{box-sizing:border-box}dialog{width:min(1060px,94vw);max-width:none;max-height:96vh;margin:auto;padding:22px 30px 20px;border:1px solid rgba(170,182,255,.28);border-radius:24px;background:#181c44;color:#f3f5ff;font-family:"Pretendard Variable",Pretendard,"Malgun Gothic",system-ui,sans-serif;overflow:auto;user-select:none;cursor:default;outline:0}dialog::backdrop{background:rgba(5,7,20,.78)}'
+    + 'header{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:44px}h2{margin:0;font-size:26px;font-weight:800}p{margin:0}'
+    + '.say{margin:10px 0 18px;padding:11px 18px;border-radius:13px;background:rgba(170,182,255,.1);font-size:20px;font-weight:700;line-height:1.4;text-align:center}.say.wait{background:#ffd23f;color:#241b00}.say.ok{background:rgba(62,230,168,.17);color:#8df5cd}.say.warn{background:rgba(255,120,140,.2);color:#ffb3be}'
+    + '.pic svg{max-height:max(170px,calc(96vh - 330px))}.pic [data-c]{outline:0}.pic .c:not(.dim)[data-c],.wait~.pic [data-c]{cursor:pointer}.pic .c:not(.dim)[data-c]:hover,.pic [data-c]:focus-visible{filter:brightness(1.14)}.wait~.pic .dim[data-c]:hover{filter:brightness(1.6)}.pic [data-c]:focus-visible rect:last-of-type,.pic [data-c]:focus-visible path{stroke:#fff;stroke-width:3}'
+    + '.pic .now rect,.pic .now path{stroke:#fff;stroke-width:3.5}.pic .now{animation:now .5s ease-in-out infinite alternate}@keyframes now{to{filter:brightness(1.28)}}@media (prefers-reduced-motion:reduce){.pic .now{animation:none}}'
+    + '.groups{display:flex;justify-content:center;gap:8px 24px;margin-top:14px;font-size:16px;color:#c9cfee}.groups:empty{display:none}.groups span::before{content:"";display:inline-block;width:14px;height:14px;margin-right:8px;border-radius:4px;vertical-align:-1px;background:var(--c)}.groups .move{--c:#74bbff}.groups .body{--c:#3ee6a8}.groups .act{--c:#ffc24d}'
+    + 'footer{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:16px}small{font-size:15px;color:#b7bee0}button{font:inherit;font-size:17px;font-weight:800;color:#f3f5ff;background:#2d3571;border:0;border-radius:13px;padding:10px 18px;cursor:pointer;box-shadow:0 3px 0 #171c47}button[hidden]{display:block;visibility:hidden}button:active{transform:translateY(2px);box-shadow:none}button:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}button.sure{background:#c8364f}'
+    + '.go{display:flex;align-items:center;gap:8px;font-size:21px;padding:12px 30px 12px 24px;background:#2bd598;color:#06281b;box-shadow:0 4px 0 #179c6c}.go svg{width:22px;height:22px}';
+
+  const api = { parse, html, css: CSS, mine, rowsOf, nameOf };
+  if (window.GB_KEYINFO) attach(window.GB_KEYINFO);
+  return api;
 })();
 
 </script>
@@ -1949,8 +2278,7 @@ window.GBKeys = (function () {
     const p = projects.find((x) => x.name === name);
     if (!p) return go('#/');
     const d = $('gameDetail');
-    const myKeys = keysFor(name, p.controls || ''); // 이 컴퓨터에서 바꿔 쓰는 키 (그런 게임만)
-    const keysPic = editing ? '' : GBKeys.html(myKeys || p.controls); // 조작법 그림 (그릴 것이 없으면 글로)
+    const keysPic = editing || TOUCH ? '' : GBKeys.html(GBKeys.mine(name, p.controls)); // 조작법 그림: 이 컴퓨터에서 쓰는 키로 (그릴 것이 없거나 휴대폰이면 글로)
     const info = editing ? `
         <h3>소개</h3><textarea id="eIntro" rows="4" maxlength="400" placeholder="어떤 게임인지 한두 문장으로 써 줘">${esc(p.intro)}</textarea>
         <h3>조작법</h3><textarea id="eCtl" rows="2" maxlength="400" placeholder="예: ←→ 이동 · Space 점프 · Z 공격 · 마우스로 보기">${esc(p.controls)}</textarea>
@@ -1969,7 +2297,7 @@ window.GBKeys = (function () {
         ${expList(p)}
         ${p.hasGame ? `<h3>놀이 시간</h3>${p.played?.length ? playRows(p.played) : '<p class="muted small">아직 없어요. ▶ 놀기로 논 시간이 사람마다 여기에 쌓여요.</p>'}` : ''}
         <div class="dmeta"><span>마지막으로 고친 날: ${new Date(p.updated).toLocaleString('ko-KR', { dateStyle: 'long', timeStyle: 'short' })}</span></div>`;
-    d.innerHTML = `<div class="dwrap"><div class="dleft"><div class="dthumb">${thumbHtml(p)}</div>${keysPic ? `<div class="dkeys"><h3>조작법${myKeys ? ' <small>내가 게임에서 맞춰 둔 키</small>' : ''}</h3>${keysPic}</div>` : ''}${editing ? '' : versionBox(p)}</div>
+    d.innerHTML = `<div class="dwrap"><div class="dleft"><div class="dthumb">${thumbHtml(p)}</div>${keysPic ? `<div class="dkeys"><h3>조작법 <small>놀다가 F1 을 누르면 키를 바꿀 수 있어요</small></h3>${keysPic}</div>` : ''}${editing ? '' : versionBox(p)}</div>
         <div class="dinfo"><h1>${esc(p.name)}</h1><div class="gmeta">${badges(p)}</div>${info}</div></div>`;
     hydrate(d);
     // 뒤 배경: 게임 사진을 크게 흐리게
@@ -2274,68 +2602,12 @@ window.GBKeys = (function () {
     try { win.postMessage({ type: 'gb-pad', controls: controls || '', on: padOn() }, '*'); } catch (e) { /* 그사이 다른 게임으로 */ }
   }
 
-  // ── ⌨️ 조작법 그림 (ui/keys.js) ──
-  // 놀기를 시작하면 게임 위에 크게 보여 준다: 이 컴퓨터에서 게임마다 처음 세 번, 그리고 조작법이 바뀌었을 때.
-  // 아무 키나 누르거나 화면을 누르면 닫힌다. 놀다가 F1 (또는 맨 위 줄의 조작법)로 다시 본다. 휴대폰은 조이스틱 · 버튼에 이름이 적혀 있어서 안 쓴다.
-  async function controlsOf(name) {
-    if (REMOTE && !net.isOpen()) return (await fileStore.game(name).catch(() => null))?.controls || '';
-    const list = await net.get('/api/projects').then((r) => r.projects || projects).catch(() => projects);
-    return list.find((x) => x.name === name)?.controls || '';
-  }
-  // 키를 바꿀 수 있는 게임(야자 등)은 지금 쓰는 키를 window.GB_KEYS 로 알려 준다 → 이 컴퓨터에 적어 두고 그림에 쓴다 (게임 소개에서도)
-  // 조작법 한 줄(controls)이 그 뒤로 바뀌었으면 다시 놀 때까지 한 줄 쪽을 쓴다.
-  const readMyKeys = () => { try { return JSON.parse(localStorage.getItem('gongbang.myKeys') || '{}'); } catch (e) { return {}; } };
-  const keysFor = (name, text) => { const m = readMyKeys()[name]; return m && m.text === text ? m.list : null; };
-  function learnKeys() {
-    if (!playing || playing.text === undefined) return;
-    try {
-      const f = playFrame.contentWindow.GB_KEYS, list = typeof f === 'function' ? f() : f;
-      if (!Array.isArray(list) || !list.length) return;
-      const all = readMyKeys(), now = JSON.stringify({ text: playing.text, list });
-      if (JSON.stringify(all[playing.name]) === now) return;
-      all[playing.name] = JSON.parse(now);
-      localStorage.setItem('gongbang.myKeys', JSON.stringify(all));
-      playing.keys = GBKeys.html(all[playing.name].list, { big: true });
-      $('pvKeysBtn').classList.toggle('hidden', !playing.keys);
-      if (!$('pvKeys').classList.contains('hidden')) showKeys();
-    } catch (e) { /* 다음에 */ }
-  }
-  async function readyKeys(name, me) {
-    $('pvKeysBtn').classList.add('hidden');
-    hideKeys();
-    if (TOUCH) return;
-    const text = await controlsOf(name);
-    if (playing !== me) return;
-    me.text = text;
-    me.keys = GBKeys.html(keysFor(name, text) || text, { big: true });
-    $('pvKeysBtn').classList.toggle('hidden', !me.keys);
-    if (!me.keys) return;
-    let seen = {};
-    try { seen = JSON.parse(localStorage.getItem('gongbang.keysSeen') || '{}'); } catch (e) { /* 처음부터 */ }
-    const s = seen[name]?.text === text ? seen[name] : { text, n: 0 };
-    if (s.n >= 3) return;
-    seen[name] = { text, n: s.n + 1 };
-    localStorage.setItem('gongbang.keysSeen', JSON.stringify(seen));
-    showKeys();
-  }
-  function showKeys() {
-    if (!playing?.keys) return;
-    $('pvKeys').innerHTML = `<div class="kcard"><h2>${ic('keys')}${esc(playing.name)} 조작법</h2>${playing.keys}<button class="btn btn-lg btn-play">${ic('play')}알겠어요!</button><small>아무 키나 눌러도 닫혀요 · 놀다가 <b>F1</b> 을 누르면 다시 나와요</small></div>`;
-    $('pvKeys').classList.remove('hidden');
-  }
-  function hideKeys() {
-    if ($('pvKeys').classList.contains('hidden')) return;
-    $('pvKeys').classList.add('hidden');
-    if (playing) playFrame.focus();
-  }
-  $('pvKeys').onclick = hideKeys;
-  $('pvKeysBtn').onclick = () => { hideBar(); learnKeys(); showKeys(); };
-  function playKey(e) {
-    if (!playing || e.repeat) return;
-    const on = !$('pvKeys').classList.contains('hidden');
-    if (e.key === 'F1' && playing.keys) { e.preventDefault(); if (on) hideKeys(); else { learnKeys(); showKeys(); } } else if (on) hideKeys();
-  }
-  addEventListener('keydown', playKey, true);
+  // ── ⌨️ 조작법 창 (ui/keys.js) ──
+  // 창은 게임 칸 안에서 열린다: 게임을 처음 할 때 저절로, 그다음은 F1. 여기서는 맨 위 줄의 조작법 버튼과, 게임 밖을 눌러 둔 채 누른 F1 만 이어 준다.
+  const keysIn = () => { try { const k = playFrame.contentWindow.GBKeys; return playing && k.can && k.can() ? k : null; } catch (e) { return null; } };
+  function openKeys() { const k = keysIn(); if (k) { playFrame.focus(); k.toggle(); } }
+  $('pvKeysBtn').onclick = () => { hideBar(); openKeys(); };
+  addEventListener('keydown', (e) => { if (playing && e.key === 'F1') { e.preventDefault(); if (!e.repeat) openKeys(); } }, true);
 
   // ── 🕒 논 시간 (스팀처럼 게임마다 · 사람마다) ──
   // 놀기 화면이 보이는 동안만 센다. 5분 넘게 아무것도 안 누르고 안 움직이면 쉰다 (켜 두고 자리를 비운 시간은 빼기).
@@ -2352,7 +2624,6 @@ window.GBKeys = (function () {
   function countPlay() {
     const now = Date.now(), gap = now - played.last;
     played.last = now;
-    if (!TOUCH) learnKeys();
     if (!playing || document.hidden || now - played.touched > IDLE) return;
     if (gap > 0) addPlayed(playing.name, Math.min(gap, 10000)); // 컴퓨터가 잠들었다 깨면 그동안은 빼기
     if (now - played.sent > 60000) sendPlayed();
@@ -2375,16 +2646,15 @@ window.GBKeys = (function () {
     try {
       const w = playFrame.contentWindow;
       for (const t of ['keydown', 'pointerdown', 'pointermove', 'wheel']) listen.call(w, t, touched, { capture: true, passive: true });
-      listen.call(w, 'keydown', playKey, true);
-      listen.call(w, 'pointerdown', hideKeys, true); // 마우스가 게임에 잠겨 있을 때(3D) 누르면 게임 쪽으로 온다
     } catch (e) { /* 다른 주소의 화면 */ }
+    $('pvKeysBtn').classList.toggle('hidden', !keysIn());
   });
 
   async function startPlay(name) {
     if (playing?.name === name) return;
     const me = (playing = { name, at: Date.now() });
     played.last = played.touched = played.sent = Date.now();
-    readyKeys(name, me);
+    $('pvKeysBtn').classList.add('hidden');
     $('pvName').textContent = name;
     drawFamily(name, me);
     hideBar();
@@ -2438,7 +2708,6 @@ window.GBKeys = (function () {
     if (!playing) return;
     countPlay();
     playing = null;
-    hideKeys();
     sendPlayed();
     $('pvFresh').classList.add('hidden');
     pvLoading('');
@@ -3089,7 +3358,7 @@ window.GBKeys = (function () {
         try { for (const k of await req(db.transaction('meta').objectStore('meta').getAllKeys())) out.add(k); } catch (e) { /* 없는 것으로 */ }
         return out;
       },
-      // 받아 둔 게임: { name, v, ts, html, assets, thumb, thumbT, intro, controls, savedAt }
+      // 받아 둔 게임: { name, v, ts, html, assets, thumb, thumbT, intro, controls, shell, savedAt }
       async games() {
         const db = await open();
         if (!db) return [...memGames.values()];
@@ -3166,7 +3435,7 @@ window.GBKeys = (function () {
     if (keeper.busy) { keeper.again = true; return; }
     keeper.busy = true;
     try {
-      const { projects: list = [] } = await net.get('/api/projects');
+      const { projects: list = [], shell } = await net.get('/api/projects'); // shell: 게임 앞에 끼우는 것(조작법 창 …)의 지문
       const saved = new Map((await fileStore.games()).map((g) => [g.name, g]));
       for (const name of saved.keys()) if (!list.some((p) => p.name === name)) await fileStore.delGame(name);
       // 버전이 같아도 파일이 다 있는지 본다 (저장소가 모자라 못 넣은 파일은 창을 닫으면 사라지니, 빠진 것만 다시 받는다)
@@ -3174,7 +3443,7 @@ window.GBKeys = (function () {
       for (const p of list.filter((x) => x.hasGame)) {
         const g = saved.get(p.name);
         const whole = g && (g.assets || []).every((a) => have.has(a.key));
-        if (whole && p.version != null && g.v === p.version && g.thumbT === (p.thumb || 0)) {
+        if (whole && p.version != null && g.v === p.version && g.thumbT === (p.thumb || 0) && (!shell || g.shell === shell)) {
           if (g.intro !== (p.intro || '') || g.controls !== (p.controls || '')) await fileStore.putGame({ ...g, intro: p.intro || '', controls: p.controls || '' });
           continue;
         }
@@ -3208,7 +3477,7 @@ window.GBKeys = (function () {
       thumb = p.thumb ? await net.blob(`/gb-files/${enc(p.name)}/thumb.jpg?t=${p.thumb}`).then(toB64).catch(() => '') : '';
       thumbT = p.thumb || 0;
     }
-    await fileStore.putGame({ name: p.name, v: b.v ?? p.version ?? null, ts: b.ts || p.updated, html: b.html, assets: b.assets, thumb, thumbT, intro: p.intro || '', controls: p.controls || '', origin: p.origin || null, savedAt: Date.now() });
+    await fileStore.putGame({ name: p.name, v: b.v ?? p.version ?? null, ts: b.ts || p.updated, shell: b.shell, html: b.html, assets: b.assets, thumb, thumbT, intro: p.intro || '', controls: p.controls || '', origin: p.origin || null, savedAt: Date.now() });
     fileStore.tidy([]);
   }
   // 받아 둔 게임 열기 (아빠 컴퓨터가 꺼져 있을 때)
