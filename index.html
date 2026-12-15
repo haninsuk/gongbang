@@ -864,7 +864,6 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
   <symbol id="i-shrink" viewBox="0 0 24 24"><path d="M20 10h-6V4M4 14h6v6M14 10l7-7M10 14l-7 7"/></symbol>
   <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6.2L4.9 18a2 2 0 0 0 1.75 3h10.7a2 2 0 0 0 1.75-3L14 9.2V3"/><path d="M7.4 14.5h9.2"/></symbol>
   <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5.2l3.4 2"/></symbol>
-  <symbol id="i-keys" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12.5" rx="2.5"/><path d="M6.5 10h.01M10.2 10h.01M13.8 10h.01M17.5 10h.01M8 14.5h8"/></symbol>
   <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20.5h16M7 17v-5M12 17V5M17 17V9"/></symbol>
   <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></symbol>
 </svg>
@@ -996,8 +995,7 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
     <div id="pvFam" class="pvfam"></div>
     <span class="pvhint">마우스를 맨 위로 올리면 이 줄이 다시 나와요 · 마우스가 갇히면 Esc</span>
     <div class="spacer"></div>
-    <button id="pvKeysBtn" class="btn btn-sm hidden" title="조작법 보기 · 키 바꾸기 (F1)"><svg class="ic" aria-hidden="true"><use href="#i-keys"/></svg>조작법</button>
-    <button id="pvSetBtn" class="btn btn-sm hidden" title="소리 · 그래픽 설정"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg>설정</button>
+    <button id="pvSetBtn" class="btn btn-sm hidden"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg><span></span></button>
     <button id="pvPad" class="btn btn-sm touchonly" title="게임 위에 조이스틱 · 버튼 보이기"></button>
     <button id="pvFull" class="btn btn-sm" aria-label="전체 화면"><svg class="ic" aria-hidden="true"><use href="#i-expand"/></svg><span class="bl">전체 화면</span></button>
   </div>
@@ -1341,7 +1339,8 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
 //
 // 1) 그림: 조작법 한 줄(about.json 의 controls)을 읽어서 게임이 쓰는 키만 크게 그린다 (게임 소개 · 내려받은 파일의 시작 화면도 같은 그림)
 //    예: "WASD 이동 · 마우스로 보기 · Shift 달리기 · E 줍기/숨기"
-// 2) 창: 놀다가 F1. 공방이 게임 화면 맨 앞에 이 파일을 끼워 넣는다 (exporter.mjs 의 keysHead). window.GB_KEYINFO = { game, controls } 가 있으면 저절로 준비한다.
+// 2) 안내 띠: 놀기에서 처음 하는 게임이면 화면 아래에 키 몇 개만 한 줄로 보여 준다. 게임을 막지 않고, 게임 키를 몇 번 눌러 보면 사라진다.
+//    창: 놀다가 F1. 공방이 게임 화면 맨 앞에 이 파일을 끼워 넣는다 (exporter.mjs 의 keysHead). window.GB_KEYINFO = { game, controls } 가 있으면 저절로 준비한다.
 //    열려 있는 동안 게임을 멈춘다 (친구와 이어져 있으면 멈추지 않는다). 휴대폰에는 키보드가 없으니 "설정" 탭만 있다.
 //    "설정" 탭은 모양과 누르기만 여기 있고, 하는 일은 ui/setup.js 에 있다.
 // 3) 키 바꾸기: 게임은 처음 정한 키만 안다. 바꾼 키를 누르면 여기서 원래 키로 바꿔서 게임에 전한다. 그래서 게임은 할 일이 없다.
@@ -1689,6 +1688,7 @@ window.GBKeys = (function () {
         return;
       }
       if (typing(e.target)) return;
+      if (!e.repeat) tried(c, e);
       const as = change(c), combo = e.altKey || e.metaKey || (e.ctrlKey && !slots.has('ControlLeft'));
       if (as === c || combo) { sent[c] = c; return; } // 그대로인 키는 손대지 않는다
       stop(e);
@@ -1700,6 +1700,7 @@ window.GBKeys = (function () {
       if (panel) return panelMouse(e);
       if (coarse) return;
       if (!(e.button >= 0) || e.type === 'wheel') return;
+      if (e.type === 'pointerdown') tried(`Mouse${e.button}`, e);
       at.x = e.clientX; at.y = e.clientY;
       const c = `Mouse${e.button}`, to = document.activeElement;
       if (/down$/.test(e.type) && sent[c] === undefined) {
@@ -1762,16 +1763,16 @@ window.GBKeys = (function () {
     const setup = window.GBSetup;
     let panel = null, tab = 'keys', armed = '', armedAt = 0, sure = 0, relock = false, seen = '', poll = 0;
     const q = (s) => panel.root.querySelector(s);
-    // first: 놀기를 처음 시작할 때 저절로. 스스로 저장하는 게임(야자)은 아직 불러오는 중이라 멈추지 않는다
     // to: 'keys' 조작법 · 'setup' 설정
-    function open({ first = false, to = 'keys' } = {}) {
+    function open({ to = 'keys' } = {}) {
       const hasKeys = !coarse && rows().length > 0;
-      if (panel || window.__gbPlaying || (first && !hasKeys)) return false;
+      if (panel || window.__gbPlaying) return false;
       tab = hasKeys ? to : 'setup';
+      if (tab === 'keys') hideHint();
       releaseAll();
       relock = !!document.pointerLockElement;
       if (relock) document.exitPointerLock();
-      frozen = !online() && !(first && own());
+      frozen = !online();
       setup.hold(frozen);
       const host = document.createElement('gb-keys'), root = host.attachShadow({ mode: 'open' });
       root.innerHTML = `<style>${CSS}${PANEL}</style><dialog aria-label="조작법 · 설정"${coarse ? ' class="touch"' : ''}><header><h2>${esc(game)}${hasKeys ? '' : ' 설정'}</h2>${hasKeys ? '<div class="tabs" role="tablist"><button type="button" role="tab" data-b="keys">조작법</button><button type="button" role="tab" data-b="setup">설정</button></div>' : ''}<button type="button" data-b="reset"></button></header><div class="keys"><p class="say" aria-live="polite"></p><div class="pic"></div><p class="groups"></p></div><div class="set"></div>`
@@ -1932,15 +1933,69 @@ window.GBKeys = (function () {
       }
     }
     window.GB = { ...window.GB, key: (code) => nameOf((!own() && map[code]) || code), openSetup: () => open({ to: 'setup' }), ...(coarse ? {} : { openKeys: () => open() }) }; // 손가락 화면에는 조작법 탭이 없다
-    // 공방의 ▶ 놀기에서는 이 컴퓨터에서 처음 하는 게임이면(조작법이 바뀌었을 때도) 저절로 한 번 연다. 놀기 칸에만 data-keys 가 있다 (ui/index.html)
-    addEventListener('DOMContentLoaded', () => {
-      try {
-        if (window.frameElement?.dataset.keys !== 'first') return;
-        const seen = JSON.parse(localStorage.getItem('gongbang.keysSeen') || '{}') || {};
-        if (seen[game] === controls || !open({ first: true })) return;
-        localStorage.setItem('gongbang.keysSeen', JSON.stringify({ ...seen, [game]: controls }));
-      } catch (e) { /* 놀기가 아닌 곳 */ }
-    });
+
+    // ── 안내 띠 ──
+    // 공방의 ▶ 놀기에서, 이 컴퓨터에서 처음 보는 조작법이면 화면 아래에 앞의 몇 개만 한 줄로. 놀기 칸에만 data-keys 가 있다 (ui/index.html)
+    // 켠 시간이 아니라 해 본 것으로 끝낸다 (시작 메뉴에 오래 있어도 정작 놀 때 남아 있게): 띠에 적힌 것을 다 한 번씩 해 보면, 아니면 처음 하나를 해 보고 20초 뒤
+    const SEEN = 'gongbang.keysSeen', FEW = 4, LEAST = 4000, MOST = 20000;
+    const known = () => { try { return JSON.parse(localStorage.getItem(SEEN) || '{}') || {}; } catch (e) { return {}; } };
+    const isMouse = (code) => code.startsWith('Mouse');
+    const shown = () => { const all = rows(); return all.length > FEW + 1 ? all.slice(0, FEW) : all; };
+    const free = (row) => row.keys.every(({ code }) => code === 'MouseMove' || code === 'Wheel'); // 눌렀는지 알 수 없는 것
+    let hint = null;
+    function caps({ label, keys }) {
+      let codes = keys.map((k) => k.code);
+      const out = [];
+      for (const [set, name] of [[['KeyW', 'KeyA', 'KeyS', 'KeyD'], 'WASD'], [ARROW, '방향키']]) {
+        if (!set.every((c) => codes.includes(c))) continue;
+        if (!out.length) out.push(name); // 둘 다 되면 하나만
+        codes = codes.filter((c) => !set.includes(c));
+      }
+      return [...out, ...codes.map((c) => (c === 'Mouse0' && /클릭|누르/.test(label) ? '마우스' : nameOf(c)))];
+    }
+    function drawHint() {
+      const all = rows(), now = JSON.stringify(all), few = shown();
+      if (now !== hint.seen) hint.root.innerHTML = `<style>${HINT}</style><div>${few.map((r) => `<span class="${r.group}">${caps(r).map((c) => `<b>${esc(c)}</b>`).join('')}${esc(short(r.label))}</span>`).join('')}<span><b>F1</b>${few.length === all.length ? '조작법' : '조작법 모두'}</span></div>`;
+      hint.seen = now;
+      place(hint.root.querySelector('div').getBoundingClientRect());
+    }
+    function place({ left, top, right, bottom, width, height }) {
+      // 게임 메뉴의 버튼을 가리면 잠깐 숨는다
+      hint.away = [0.1, 0.5, 0.9].some((y) => [0, 1, 2, 3, 4, 5, 6, 7, 8].some((x) => document.elementFromPoint(left + (width * x) / 8, top + height * y)?.closest('button,a,input,select,textarea,[role=button]')));
+      hint.host.className = hint.away ? 'away' : '';
+      if (hint.away) return;
+      // 게임이 아래에 띄워 둔 것(물건 칸 · 체력 …)을 가리면 그 위로 올라간다 (화면 아래쪽 1/3 안에서만. canvas 에 그린 것은 알 수 없다)
+      const tops = [...document.body.querySelectorAll('*')].map((el) => [el, el.getBoundingClientRect()])
+        .filter(([el, b]) => b.width && b.height && b.height < 140 && b.top > innerHeight * 0.66 && b.top < bottom && b.bottom > top && b.left < right && b.right > left && el.textContent.trim() && el.checkVisibility({ opacityProperty: true, visibilityProperty: true })).map(([, b]) => b.top);
+      if (tops.length) hint.host.style.bottom = `${innerHeight - Math.min(...tops) + 12}px`;
+    }
+    function showHint() {
+      if (coarse || hint || panel || window.__gbPlaying || !rows().length || Object.values(known()).includes(controls)) return;
+      const host = document.createElement('gb-hint');
+      hint = { host, root: host.attachShadow({ mode: 'open' }), seen: '', away: false, from: 0, did: new Set(), poll: every(drawHint, 400) }; // 야자는 조금 뒤에 자기 키를 알려 준다
+      document.documentElement.appendChild(host);
+      drawHint();
+      if (shown().every(free)) wait(hideHint, MOST);
+    }
+    function hideHint() {
+      if (!hint) return;
+      const { host, poll: p } = hint;
+      hint = null;
+      clearInterval(p);
+      host.className = 'bye';
+      wait(() => host.remove(), 500);
+      try { localStorage.setItem(SEEN, JSON.stringify({ ...known(), [game]: controls })); } catch (e) { /* 저장이 막힌 곳 */ }
+    }
+    function tried(code, e) {
+      if (!hint || hint.away) return;
+      const few = shown(), row = few.find((r) => r.keys.some((k) => k.code === code));
+      if (!row) return;
+      if (isMouse(code) && !rows().every((r) => r.keys.every((k) => isMouse(k.code))) && !document.pointerLockElement && e.target.tagName !== 'CANVAS') return; // 메뉴를 누른 것
+      if (!hint.did.size) { hint.from = performance.now(); wait(hideHint, MOST); }
+      hint.did.add(row.label);
+      if (few.every((r) => hint.did.has(r.label) || free(r))) wait(hideHint, Math.max(0, LEAST - (performance.now() - hint.from)));
+    }
+    addEventListener('DOMContentLoaded', () => { try { if (window.frameElement?.dataset.keys === 'first') showHint(); } catch (e) { /* 놀기가 아닌 곳 */ } });
     Object.assign(api, { open, close, openSetup: () => open({ to: 'setup' }), toggle: (to) => (panel ? close() : open({ to })), can: () => !coarse && rows().length > 0 });
     addEventListener('load', () => wait(rows, 1500)); // 스스로 저장하는 게임의 키를 적어 둔다 (게임 소개에서도 보이게)
   }
@@ -1959,6 +2014,9 @@ window.GBKeys = (function () {
     + '@media (max-width:700px){.set,.eyes div{grid-template-columns:minmax(0,1fr)}}/* 휴대폰: 왼쪽 위는 공방의 ⋯ 버튼 자리 */.touch header{grid-template-columns:1fr auto auto;gap:8px;padding-left:46px;min-height:40px}.touch header button{font-size:15px;padding:9px 12px;white-space:nowrap}@media (max-width:640px){dialog{width:96vw;padding:14px}footer{padding-top:10px}h2{font-size:22px}.set{padding:12px 0 0;gap:10px}.set section{gap:0;padding:10px 14px}.sw{min-height:60px}.row{grid-template-columns:78px 1fr 52px;gap:10px;font-size:17px}.seg button{font-size:17px}}'
     + '@media (max-height:500px){.touch{max-height:100vh;padding:8px 20px}.touch header{min-height:36px}.touch h2{font-size:20px}.touch header button{padding:6px 12px}.touch .set{padding:4px 0 0;gap:8px 12px}.touch .set section{gap:0;padding:8px 14px}.touch h3{margin:0;font-size:15px}.touch .row{grid-template-columns:78px 1fr 52px;gap:12px;min-height:38px;font-size:17px}.touch input{height:38px}.touch .sw{padding:2px 0}.touch .sw em{font-size:14px}.touch .seg button{font-size:17px;padding:9px 6px}.touch .gfx p{margin-top:8px;font-size:15px}.touch footer{padding-top:8px}.touch .go{font-size:18px;padding:8px 26px 8px 20px}.touch small{display:none}}'
     + '.go{display:flex;align-items:center;gap:8px;font-size:21px;padding:12px 30px 12px 24px;background:#2bd598;color:#06281b;box-shadow:0 4px 0 #179c6c}.go svg{width:22px;height:22px}';
+
+  const HINT = ':host{all:initial;position:fixed;inset:auto 0 clamp(8px,1.4vh,16px);z-index:2147483645;display:flex;justify-content:center;pointer-events:none;transition:opacity .4s}:host(.away),:host(.bye){opacity:0}div{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 22px;max-width:94vw;padding:10px 20px;border:1px solid rgba(170,182,255,.28);border-radius:18px;background:rgba(16,19,48,.88);color:#f3f5ff;font:700 18px "Pretendard Variable",Pretendard,"Malgun Gothic",system-ui,sans-serif}'
+    + 'span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}b{margin-right:2px;padding:3px 10px;border-radius:8px;background:var(--c,#424a86);color:var(--t,#fff);font-weight:800}b+b{margin-left:-3px}.move,.body,.act{--t:#0d1030}.move{--c:#74bbff}.body{--c:#3ee6a8}.act{--c:#ffc24d}';
 
   const api = { parse, html, css: CSS, mine, rowsOf, nameOf };
   if (window.GB_KEYINFO) attach(window.GB_KEYINFO);
@@ -2768,11 +2826,10 @@ window.GBKeys = (function () {
   }
 
   // ── ⌨️ 조작법 · ⚙️ 설정 창 (ui/keys.js · ui/setup.js) ──
-  // 창은 게임 칸 안에서 열린다: 게임을 처음 할 때 저절로, 그다음은 F1. 여기서는 맨 위 줄의 조작법 · 설정 버튼과, 게임 밖을 눌러 둔 채 누른 F1 만 이어 준다.
+  // 창은 게임 칸 안에서 F1 로 열린다 (게임을 처음 할 때는 창 대신 작은 안내 띠가 나온다). 여기서는 맨 위 줄의 조작법 · 설정 버튼(창에 탭이 둘 다 있어서 버튼은 하나)과, 게임 밖을 눌러 둔 채 누른 F1 만 이어 준다.
   const keysIn = () => { try { const k = playFrame.contentWindow.GBKeys; return playing && k.toggle ? k : null; } catch (e) { return null; } };
-  function openKeys(to) { const k = keysIn(); if (k) { playFrame.focus(); k.toggle(to); } }
-  $('pvKeysBtn').onclick = () => { hideBar(); openKeys('keys'); };
-  $('pvSetBtn').onclick = () => { hideBar(); openKeys('setup'); };
+  function openKeys() { const k = keysIn(); if (k) { playFrame.focus(); k.toggle(); } }
+  $('pvSetBtn').onclick = () => { hideBar(); openKeys(); };
   addEventListener('keydown', (e) => { if (playing && e.key === 'F1') { e.preventDefault(); if (!e.repeat) openKeys(); } }, true);
 
   // ── 🕒 논 시간 (스팀처럼 게임마다 · 사람마다) ──
@@ -2813,8 +2870,10 @@ window.GBKeys = (function () {
       const w = playFrame.contentWindow;
       for (const t of ['keydown', 'pointerdown', 'pointermove', 'wheel']) listen.call(w, t, touched, { capture: true, passive: true });
     } catch (e) { /* 다른 주소의 화면 */ }
-    $('pvKeysBtn').classList.toggle('hidden', !keysIn()?.can()); // 손가락 화면에는 조작법 탭이 없다
-    $('pvSetBtn').classList.toggle('hidden', !keysIn()?.openSetup);
+    const k = keysIn(), keys = k?.can(); // 손가락 화면에는 조작법 탭이 없다
+    $('pvSetBtn').classList.toggle('hidden', !k?.openSetup);
+    $('pvSetBtn').lastElementChild.textContent = keys ? '조작법 · 설정' : '설정';
+    $('pvSetBtn').title = keys ? '조작법 보기 · 키 바꾸기 · 소리 · 그래픽 (F1)' : '소리 · 그래픽';
     if (playing) try { playFrame.contentWindow.__gbScenes.start(); } catch (e) { /* 예전에 받아 둔 게임 */ }
   });
   // 🖼️ 카드 사진: 노는 중에 찍힌 장면 중 잘 나온 것을 보낸다 (preview-helper.js 의 __gbScenes). 5초도 안 했으면 그만
@@ -2832,7 +2891,6 @@ window.GBKeys = (function () {
     if (playing?.name === name) return;
     const me = (playing = { name, at: Date.now() });
     played.last = played.touched = played.sent = Date.now();
-    $('pvKeysBtn').classList.add('hidden');
     $('pvSetBtn').classList.add('hidden');
     $('pvName').textContent = name;
     drawFamily(name, me);
