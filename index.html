@@ -899,6 +899,7 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
       <p class="sub" id="heroSub">게임을 골라 바로 놀거나, 클로드와 함께 새 게임을 만들어요.</p>
       <div class="hacts">
         <button id="tNew" class="btn btn-xl btn-make"><svg class="ic" aria-hidden="true"><use href="#i-sparkle"/></svg>새 게임 만들기</button>
+        <button id="freshBtn" class="btn btn-xl hidden" title="공방이 새로워졌어요. 누르면 새 화면으로 다시 열어요"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg>새 버전 열기</button>
       </div>
       <div id="connectBox" class="connectbox"></div><!-- 멀리 있는 아이: 아빠 공방에 안 붙어 있을 때 -->
       <div id="installBar" class="installbar hidden" aria-live="polite"></div><!-- 인터넷 주소로 연 아이 화면: 앱으로 설치 -->
@@ -1010,6 +1011,7 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
 <div id="zoom" class="zoom hidden"><img id="zoomImg" alt=""></div>
 <div id="askBox" class="ask hidden"></div>
 
+<script>window.GB_BUILD = '44670f0d8438';</script>
 <script>
 // 공방과 이야기하는 길.
 // - 이 PC(아빠 화면): 공방 서버에 바로 묻는다. 그리고 "아이 접속"을 열면 멀리 있는 아이의 요청을 대신 서버에 전해 준다 (중계).
@@ -1193,23 +1195,31 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
     ask: async () => false, // app.js가 "허락할까요?" 창으로 바꿔 끼운다
     trusted() { try { return JSON.parse(localStorage.getItem('gongbang.trusted') || '{}'); } catch (e) { return {}; } },
     forget() { localStorage.removeItem('gongbang.trusted'); },
-    async open(code) {
+    elsewhere: false, // 다른 공방 창이 같은 코드로 이미 켜 두었다
+    async open(code, tries = 0) {
       await loadPeerJS();
       host.close(true);
       host.code = code || Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => CODE_CHARS[b % CODE_CHARS.length]).join('');
       host.state = 'opening';
+      host.elsewhere = tries > 2;
       host.onChange();
-      host.ice = await turnPass();
+      if (!tries) host.ice = await turnPass();
       const peer = (host.peer = new window.Peer(PREFIX + host.code, host.ice ? { config: { iceServers: iceList(host.ice.ice) } } : undefined));
       clearInterval(host.turnTimer);
       host.turnTimer = setInterval(() => host.refreshTurn(), 30 * 60000);
       clearInterval(host.sweeper);
       host.sweeper = setInterval(sweep, HB().tick);
-      peer.on('open', () => { host.state = 'open'; localStorage.setItem('gongbang.hostCode', host.code); host.onChange(); });
+      peer.on('open', () => { host.state = 'open'; host.elsewhere = false; localStorage.setItem('gongbang.hostCode', host.code); host.onChange(); });
       peer.on('connection', (c) => guest(c));
       peer.on('disconnected', () => { try { if (!peer.destroyed) peer.reconnect(); } catch (e) { /* 다시 시도 */ } });
       peer.on('error', (e) => {
-        if (e.type === 'unavailable-id') { host.open(); return; } // 코드가 겹치면 새 코드로
+        if (e.type === 'unavailable-id') {
+          if (!code) { host.open(); return; } // 새로 뽑은 코드가 남과 겹쳤다 → 다시 뽑기
+          // 전에 쓰던 코드를 다른 공방 창(또는 방금 닫은 화면)이 아직 쥐고 있다: 놓을 때까지 같은 코드로 다시 해 본다.
+          // 새 코드를 뽑으면 저장해 둔 코드까지 바뀌어서, 아이가 알던 코드로 못 들어온다
+          setTimeout(() => { if (host.peer === peer) host.open(code, tries + 1).catch(() => {}); }, tries < 12 ? 5000 : 30000);
+          return;
+        }
         if (e.type === 'peer-unavailable') return;
         host.error = e.type || e.message;
         host.onChange();
@@ -1936,8 +1946,9 @@ window.GBKeys = (function () {
 
     // ── 안내 띠 ──
     // 공방의 ▶ 놀기에서, 이 컴퓨터에서 처음 보는 조작법이면 화면 아래에 앞의 몇 개만 한 줄로. 놀기 칸에만 data-keys 가 있다 (ui/index.html)
+    // (gongbang.keysSeen 은 예전에 저절로 뜨던 큰 창의 기록이라 안 본다: 그 창을 본 게임에도 띠는 한 번 나와야 한다)
     // 켠 시간이 아니라 해 본 것으로 끝낸다 (시작 메뉴에 오래 있어도 정작 놀 때 남아 있게): 띠에 적힌 것을 다 한 번씩 해 보면, 아니면 처음 하나를 해 보고 20초 뒤
-    const SEEN = 'gongbang.keysSeen', FEW = 4, LEAST = 4000, MOST = 20000;
+    const SEEN = 'gongbang.hintSeen', FEW = 4, LEAST = 4000, MOST = 20000;
     const known = () => { try { return JSON.parse(localStorage.getItem(SEEN) || '{}') || {}; } catch (e) { return {}; } };
     const isMouse = (code) => code.startsWith('Mouse');
     const shown = () => { const all = rows(); return all.length > FEW + 1 ? all.slice(0, FEW) : all; };
@@ -4262,7 +4273,7 @@ window.GBKeys = (function () {
   function drawHost() {
     const btn = $('hostBtn');
     const n = [...host.guests.values()].filter((g) => g.ok).length;
-    btn.innerHTML = ic('globe') + `<span class="bl">${esc(host.state === 'open' ? `${host.code} · ${n}명` : host.state === 'opening' ? '여는 중…' : '아이 접속')}</span>`;
+    btn.innerHTML = ic('globe') + `<span class="bl">${esc(host.state === 'open' ? `${host.code} · ${n}명` : host.state === 'opening' ? (host.elsewhere ? '다른 창에서 켜짐' : '여는 중…') : '아이 접속')}</span>`;
     btn.classList.toggle('on', host.state === 'open');
     if (!$('modal').classList.contains('hidden') && $('hostPanel')) showHost();
   }
@@ -4277,7 +4288,7 @@ window.GBKeys = (function () {
         <p class="hint">아이가 컴퓨터나 휴대폰에서 아래 <b>공방 앱 주소</b>를 크롬이나 엣지로 열고 이름과 코드를 넣으면, 여기서 허락할 수 있어요. 한 번 허락한 기기는 다음부터 바로 들어와요.<br>
         <b>이 공방 화면(탭)을 닫으면 아이 연결도 끊겨요.</b> 컴퓨터가 잠들지 않게 해 주세요.</p>
         <div class="field"><label class="h">지금 들어온 사람</label><div class="hint">${guests.length ? guests.map((g) => `• ${esc(g.name)}${g.project ? ` — ${esc(g.project)}` : ''}`).join('<br>') : '아직 없어요'}</div></div>`
-      : host.state === 'opening' ? '<p>켜는 중…</p>'
+      : host.state === 'opening' ? (host.elsewhere ? '<p>공방을 연 <b>다른 창이나 탭</b>에서 이미 켜져 있어요. 그 창을 닫으면 잠시 뒤 여기서 같은 코드로 이어서 켜져요.</p>' : '<p>켜는 중…</p>')
         : `<p>멀리 있는 아이가 아빠 컴퓨터의 공방에 들어와서 같이 만들 수 있게 해요. YAJA처럼 <b>방 코드</b>로 연결되고, 아빠가 허락한 사람만 들어와요.</p>
         <p class="hint">아이는 아빠 메뉴(⚙️)를 쓸 수 없어요. 사용료는 아빠 계정에서 나가고 하루 예산이 그대로 적용돼요.</p>`;
     showModal(`<div id="hostPanel"><h3>🌐 아이 접속</h3>${host.error ? `<p class="hint">⚠️ ${esc(host.error)}</p>` : ''}${body}
@@ -4559,6 +4570,58 @@ window.GBKeys = (function () {
     else ($('cName').value ? $('cCode') : $('cName')).focus();
     setInterval(() => keepSoon(0), 3 * 60 * 1000); // 들어와 있는 동안 3분마다 새 버전이 있나 본다
   } else start();
+
+// 📁 ui/app/10-새버전.js — ✨ 열어 둔 화면을 새 버전으로 바꾸기
+  // 열어 둔 화면은 연결만 다시 이을 뿐, 코드는 처음 연 때 그대로다. 그래서 자기 주소를 다시 읽어 버전(window.GB_BUILD, server.mjs 의 withRev)이 바뀌었나 본다.
+  // · 처음 화면에서 쉬고 있으면 저절로 새로 연다. 놀기 · 만들기 · 아빠 메뉴에서는 건드리지 않고, 처음 화면으로 돌아왔을 때 한다
+  // · 새로 열면 잃는 것이 있으면(들어와 있는 아이의 연결, 쓰다 만 글 …) 저절로 하지 않고 새 게임 만들기 옆에 단추만 보여 준다
+  const FRESH = 'gongbang.fresh'; // 저절로 새로 연 때: { from: 그때 버전, at: 시각 }
+  const lastFresh = (() => { try { return JSON.parse(sessionStorage.getItem(FRESH)) || {}; } catch (e) { return {}; } })();
+  const CAN_FRESH = !!window.GB_BUILD && location.protocol.startsWith('http'); // 접속 파일(file://)은 새로 열어도 같은 파일
+  let newer = false, lookedAt = 0;
+  const atHome = () => document.body.dataset.view === 'home' && !playing;
+  const inRoom = () => (host ? [...host.guests.values()] : []); // 허락을 기다리는 아이도
+  const unsent = () => !!(input.value.trim() || state.attach.length || drafts.size || rec);
+  const typingCode = () => !!$('cGo') && ($('cGo').disabled || $('cName').value.trim() !== (localStorage.getItem('gongbang.name') || '') || $('cCode').value.trim() !== (localStorage.getItem('gongbang.code') || ''));
+  async function lookNew() {
+    if (!CAN_FRESH || !atHome()) return drawNew();
+    if (!newer && Date.now() - lookedAt > 15000) {
+      lookedAt = Date.now();
+      try {
+        const r = await fetch(location.href.split('#')[0], { cache: 'no-cache' }); // 안 바뀌었으면 짧은 답(304)만 온다
+        const m = r.ok && /GB_BUILD = '(\w+)'/.exec(await r.text());
+        newer = !!m && m[1] !== window.GB_BUILD;
+      } catch (e) { /* 공방이 꺼졌거나 인터넷이 없다: 다음에 */ }
+    }
+    // 새로 열었는데도 그대로이거나 방금(5분) 새로 열었으면 저절로는 그만 (끝없이 새로 여는 일이 없게)
+    const often = lastFresh.from === window.GB_BUILD || Date.now() - (lastFresh.at || 0) < 5 * 60000;
+    const busy = inRoom().length || unsent() || typingCode() || !$('modal').classList.contains('hidden');
+    if (newer && atHome() && !busy && !often) return openNew();
+    drawNew();
+  }
+  function drawNew() { $('freshBtn').classList.toggle('hidden', !(newer && atHome())); }
+  async function openNew() {
+    sessionStorage.setItem(FRESH, JSON.stringify({ from: window.GB_BUILD, at: Date.now() }));
+    await Promise.race([played.sending, sleep(1500)]); // 놀이 시간을 보내던 중이면 마저 (두 번 세지 않게)
+    if (host && host.peer) { host.close(true); await sleep(300); } // 방 코드를 먼저 놓아야 같은 코드로 다시 연다
+    location.reload();
+  }
+  $('freshBtn').onclick = () => {
+    const names = inRoom().map((g) => g.name).filter(Boolean).join(', ');
+    const lose = [inRoom().length ? `들어와 있는 ${names || '아이'} 님은 잠깐 끊겼다가 저절로 다시 이어져요.` : '', unsent() ? '쓰다 만 글은 사라져요.' : ''].filter(Boolean);
+    if (!lose.length || confirm(`${lose.join('\n')}\n새 버전을 열까요?`)) openNew();
+  };
+  if (CAN_FRESH) {
+    addEventListener('hashchange', lookNew);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) lookNew(); });
+    setInterval(() => { if (!document.hidden) lookNew(); }, REMOTE ? 5 * 60000 : 60000);
+    setTimeout(lookNew, 3000); // 브라우저가 담아 둔 예전 화면으로 열렸을 수도 있다
+    if (lastFresh.from && lastFresh.from !== window.GB_BUILD && Date.now() - lastFresh.at < 60000 && atHome()) {
+      const sub = $('heroSub'), was = sub.textContent, now = '✨ 공방이 새 버전으로 바뀌었어요!';
+      sub.textContent = now;
+      setTimeout(() => { if (sub.textContent === now) sub.textContent = was; }, 6000);
+    }
+  }
 })();
 
 </script>
