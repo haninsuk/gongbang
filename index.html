@@ -361,9 +361,7 @@ body.offline .hacts, body.offline #keepLine { display: none !important; }
 .installbar .ibig { flex: none; font-size: var(--fs-xl); }
 .installbar .itxt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; line-height: 1.45; }
 .installbar .itxt > span { color: #d3d8f0; font-size: var(--fs-sm); }
-.installbar .ilater { flex: none; background: none; border: 0; color: var(--dim); font-size: 18px; padding: 6px 8px; cursor: pointer; border-radius: 10px; }
-.installbar .ilater:hover { background: var(--glass2); color: var(--text); }
-@media (max-width: 760px) { .installbar { flex-wrap: wrap; padding: 14px; } .installbar .itxt { flex: 1 1 calc(100% - 90px); } .installbar #installGo { flex: 1 1 auto; justify-content: center; } }
+@media (max-width: 760px) { .installbar { flex-wrap: wrap; padding: 14px; } .installbar .itxt { flex: 1 1 calc(100% - 60px); } .installbar #installGo { flex: 1 1 auto; justify-content: center; } }
 .connectbox .cstate { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: var(--fs-md); line-height: 1.5; }
 .connectbox .cplug { flex: none; font-size: var(--fs-xl); }
 .connectbox.busy .cplug { animation: wave 1.2s ease-in-out infinite; }
@@ -3168,16 +3166,13 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
       bar.classList.remove('hidden');
       return;
     }
-    const later = Number(localStorage.getItem('gongbang.installLater') || 0) > Date.now();
-    const can = APP && !standalone() && !later && !!(window.GB_INSTALL || IOS);
+    const can = APP && !standalone() && !!(window.GB_INSTALL || IOS);
     bar.classList.toggle('hidden', !can);
     if (!can) return;
     bar.innerHTML = `<span class="ibig">${TOUCH ? '📲' : '🖥️'}</span>
       <span class="itxt"><b>공방을 앱으로 설치해요</b><span>${TOUCH ? '홈 화면에 🎮 아이콘이 생겨요. 한 번 누르면 화면 가득 열려요.' : '바탕화면 · 시작 메뉴에 🎮 아이콘이 생겨요. 주소창 없는 창으로 바로 열려요.'}</span></span>
-      <button class="btn btn-lg btn-make" id="installGo">${ic('download')}앱 설치</button>
-      <button class="ilater" id="installLater" title="일주일 동안 안 보기" aria-label="일주일 동안 안 보기">✕</button>`;
+      <button class="btn btn-lg btn-make" id="installGo">${ic('download')}앱 설치</button>`;
     $('installGo').onclick = installNow;
-    $('installLater').onclick = () => { localStorage.setItem('gongbang.installLater', String(Date.now() + 7 * 864e5)); drawInstall(); };
   }
   async function installNow() {
     const ev = window.GB_INSTALL;
