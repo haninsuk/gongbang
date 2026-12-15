@@ -1300,6 +1300,11 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
   })();
 
   // ── 작은 도구들 ──
+  // 게임 칸(미리보기 · 놀기)을 공방이 새로 열거나 비우기 직전에 부른다: 게임이 걸어 둔 "나갈까요?" 창(beforeunload)을 이번만 건너뛴다.
+  // 안 그러면 클로드가 고칠 때마다 "앱을 종료하시겠습니까?" 가 뜨고, 대답할 때까지 공방 화면이 멈춘다 (받는 쪽은 preview-helper.js)
+  function quietLeave(frame) {
+    try { frame.contentWindow.__gbLeaving = true; } catch (e) { /* 다른 주소의 화면 */ }
+  }
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   function md(s) {
     // 아주 작은 마크다운: 문단, - 목록, **굵게**, `코드`
@@ -1858,6 +1863,7 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
     if (!REMOTE) {
       const r = await net.get(`/api/ready?project=${enc(name)}`).catch(() => ({ id: 'now' }));
       if (playing !== me) return;
+      quietLeave(playFrame);
       playFrame.src = `/ready/${enc(name)}/${enc(r.id || 'now')}/index.html`;
       return;
     }
@@ -1872,6 +1878,7 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
         $('pvName').textContent = `${name}${r.g.v ? ` · v${r.g.v}` : ''} (받아 둔 게임)`;
       }
       if (playing !== me) return;
+      quietLeave(playFrame);
       playFrame.removeAttribute('src');
       playFrame.srcdoc = html;
     } catch (e) {
@@ -1899,6 +1906,7 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
     playing = null;
     $('pvFresh').classList.add('hidden');
     pvLoading('');
+    quietLeave(playFrame);
     playFrame.removeAttribute('srcdoc');
     playFrame.src = 'about:blank';
     clearTimeout(barTimer);
@@ -2737,12 +2745,14 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
     reloading = (async () => {
       if (!REMOTE) {
         const w = waitLoad(10000);
+        quietLeave(preview);
         preview.src = `${playUrl()}?t=${Date.now()}`;
         return w;
       }
       try {
         const html = await remoteHtml(state.project, loading);
         const w = waitLoad(20000);
+        quietLeave(preview);
         preview.removeAttribute('src');
         preview.srcdoc = html;
         return w;
@@ -2761,6 +2771,7 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
   }
   function blankPreview() {
     clearTimeout(state.reloadTimer);
+    quietLeave(preview);
     preview.removeAttribute('srcdoc');
     preview.src = 'about:blank';
   }
