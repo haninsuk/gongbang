@@ -474,6 +474,11 @@ body:not([data-view=make]) .makeonly { display: none; }
 
 .hwrap { position: relative; z-index: 1; max-width: 1220px; margin: 0 auto; animation: rise .5s var(--ease) both; }
 .hero { text-align: center; padding: 34px 0 28px; }
+/* 처음 화면: 게임이 적으면 세로로도 가운데, 많아서 넘치면 위에서부터 (margin auto 는 넘칠 때 0 이 된다) */
+.view.home { display: flex; flex-direction: column; }
+.view.home .hwrap { width: 100%; margin: auto; }
+.view.home .ggrid:empty { min-height: 356px; } /* 게임 목록을 받아 오는 동안 인사가 가운데로 갔다가 튀어 오르지 않게 */
+@media (min-width: 761px) and (min-height: 501px) { .view.home .keepline { margin-bottom: -36px; } } /* 나중에 나오는 💾 줄 때문에 화면이 밀리지 않게 (아래 여백 안에 들어간다) */
 .hello { font-family: var(--fun); font-weight: 400; font-size: var(--fs-6xl); margin: 0; letter-spacing: -.5px; text-shadow: 0 4px 30px rgba(120, 100, 255, .45); }
 .hello .wave { display: inline-block; transform-origin: 70% 80%; animation: wave 2.4s ease-in-out infinite; }
 @keyframes wave { 0%, 60%, 100% { transform: rotate(0); } 10%, 30% { transform: rotate(16deg); } 20%, 40% { transform: rotate(-8deg); } }
