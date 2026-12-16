@@ -652,9 +652,10 @@ body:not([data-view=make]) .makeonly { display: none; }
 .worknote span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .worknote .btn { --h: 30px; flex: none; }
 .stage.botting .worknote { display: none; }
-/* 놀기 화면: 클로드가 다 고쳤어요 (고친 게임으로 다시 놀기) */
-.pvfresh { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 4; display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 18px;
-  border-radius: 999px; background: rgba(12, 14, 34, .92); border: 2px solid var(--mint); color: #fff; font-size: var(--fs-base); font-weight: 700; box-shadow: 0 10px 30px rgba(0, 0, 0, .5); animation: popIn .4s var(--ease) both; }
+/* 놀기 화면: 클로드가 다 고쳤어요 · 게임이 바뀌었어요 (다시 열기). 게임 맨 아래의 조작법 줄(keys.js)보다 위에 */
+@keyframes freshIn { from { opacity: 0; transform: translate(-50%, 14px); } }
+.pvfresh { position: absolute; left: 50%; bottom: 62px; transform: translateX(-50%); z-index: 4; display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 18px;
+  border-radius: 999px; background: rgba(12, 14, 34, .92); border: 2px solid var(--mint); color: #fff; font-size: var(--fs-base); font-weight: 700; box-shadow: 0 10px 30px rgba(0, 0, 0, .5); white-space: nowrap; animation: freshIn .4s var(--ease) both; }
 .playview { position: fixed; inset: 0; z-index: 9; background: #000; animation: fadeIn .3s ease both; }
 .playview iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: #000; }
 .pvedge { position: absolute; top: 0; left: 0; right: 0; height: 10px; z-index: 2; }
@@ -1115,7 +1116,7 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
 <div id="zoom" class="zoom hidden"><img id="zoomImg" alt=""></div>
 <div id="askBox" class="ask hidden"></div>
 
-<script>window.GB_BUILD = '6d90faf44f5e';</script>
+<script>window.GB_BUILD = '1e4937c04022';</script>
 <script>
 // 공방과 이야기하는 길.
 // - 이 PC(아빠 화면): 공방 서버에 바로 묻는다. 그리고 "아이 접속"을 열면 멀리 있는 아이의 요청을 대신 서버에 전해 준다 (중계).
@@ -1272,6 +1273,7 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
     ['GET', /^\/api\/projects$/],
     ['POST', /^\/api\/projects$/],
     ['GET', /^\/api\/bundle\?project=[^&]+(&ready=1)?$/],
+    ['GET', /^\/api\/ready\?project=[^&]+$/],
     ['GET', /^\/api\/asset\?project=[^&]+&path=[^&]+(&key=[0-9a-f]{40})?$/],
     ['GET', /^\/gb-files\/[^/]+\/(renders|uploads)\/[^/]+$/],
     ['GET', /^\/gb-files\/[^/]+\/thumb\.jpg(\?t=\d+)?$/],
@@ -3149,6 +3151,7 @@ window.GBKeys = (function () {
     played.last = played.touched = played.sent = Date.now();
     notePlay(name);
     $('pvSetBtn').classList.add('hidden');
+    $('pvFresh').classList.add('hidden'); // 앞에 하던 게임의 알림
     $('pvName').textContent = name;
     drawFamily(name, me);
     hideBar();
@@ -3160,6 +3163,7 @@ window.GBKeys = (function () {
     if (!REMOTE) {
       const r = await net.get(`/api/ready?project=${enc(name)}`).catch(() => ({ id: 'now' }));
       if (playing !== me) return;
+      me.v = r.v;
       quietLeave(playFrame);
       playFrame.src = `/ready/${enc(name)}/${enc(r.id || 'now')}/index.html`;
       return;
@@ -3167,11 +3171,13 @@ window.GBKeys = (function () {
     try {
       let html;
       if (net.isOpen()) {
+        net.get(`/api/ready?project=${enc(name)}`).then((r) => { me.v = r.v; }).catch(() => {});
         html = await remoteHtml(name, pvLoading, true);
         keepSoon(2000); // 방금 받은 파일로 금방 받아 둔다
       } else {
         const r = await savedHtml(name);
         html = r.html;
+        me.v = r.g.v;
         $('pvName').textContent = `${name}${r.g.v ? ` · v${r.g.v}` : ''} (받아 둔 게임)`;
       }
       if (playing !== me) return;
@@ -3182,6 +3188,25 @@ window.GBKeys = (function () {
       if (playing === me) pvLoading(`게임을 불러오지 못했어요: ${e.message}`);
     }
   }
+  // 노는 동안 공방의 게임이 바뀌면 (↩️ 되돌리기 · 다른 화면에서 고침 · 받아 둔 게임으로 놀다가 이어짐) 잠깐 알려 준다.
+  // 그대로 같이 하면 서로 버전이 달라서 이상해질 수 있으니까. 같은 바뀜은 한 번만 알린다
+  async function lookChanged() {
+    const me = playing;
+    if (!me || document.hidden || !net.isOpen()) return;
+    const r = await net.get(`/api/ready?project=${enc(me.name)}`).catch(() => null);
+    if (playing !== me || !r?.v || !$('pvFresh').classList.contains('hidden') && !me.told) return; // ✨ 클로드가 다 고쳤어요 가 이미 떠 있으면 그것으로
+    me.v ||= r.v;
+    if (r.v === me.v) { if (me.told) $('pvFresh').classList.add('hidden'); me.told = 0; return; }
+    if (me.told === r.v) return;
+    me.told = r.v;
+    $('pvFreshText').textContent = `🔄 게임이 바뀌었어요 (v${me.v} → v${r.v})`;
+    $('pvRestartText').textContent = '다시 열기';
+    $('pvFresh').classList.remove('hidden');
+    clearTimeout(me.hide);
+    me.hide = setTimeout(() => { if (playing === me && me.told === r.v) $('pvFresh').classList.add('hidden'); }, 20000);
+  }
+  setInterval(lookChanged, 15000);
+  document.addEventListener('visibilitychange', lookChanged);
   // 놀기 화면 위쪽: 본 게임과 실험들을 눌러 번갈아 해 보기 (비교)
   async function drawFamily(name, me) {
     const box = $('pvFam');
@@ -3432,6 +3457,8 @@ window.GBKeys = (function () {
     $('workNote').classList.toggle('hidden', !state.working);
     if (was && !state.working) { keepSoon(3000); projects = []; drawExpBtn(); }
     if (was && !state.working && s.fresh && playing?.name === state.project) {
+      clearTimeout(playing.hide);
+      playing.told = 0; // '게임이 바뀌었어요' 대신 이것으로
       $('pvFreshText').textContent = s.fresh.first ? '✨ 클로드가 게임을 다 만들었어요!' : '✨ 클로드가 다 고쳤어요!';
       $('pvRestartText').textContent = s.fresh.first ? '만든 게임으로 놀기' : '고친 게임으로 다시 놀기';
       $('pvFresh').classList.remove('hidden');
@@ -3981,6 +4008,8 @@ window.GBKeys = (function () {
     await fileStore.putGame({ name: p.name, v: b.v ?? p.version ?? null, ts: b.ts || p.updated, shell: b.shell, html: b.html, assets: b.assets, thumb, thumbT, intro: p.intro || '', controls: p.controls || '', origin: p.origin || null, savedAt: Date.now() });
     fileStore.tidy([]);
   }
+  // 게임에 버전을 알려 준다: 같이 하는 게임이 서로 버전을 비교할 수 있게 (아빠 컴퓨터에서는 server.mjs 의 versionHead)
+  const verTag = (game, v, ts) => (v ? `<script>window.GB_VERSION=${JSON.stringify({ game, v, ...(ts ? { made: new Date(ts).toISOString(), label: new Date(ts).toLocaleString('ko-KR', { month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' }) } : {}) }).replace(/</g, '\\u003c')};<\/script>` : '');
   // 받아 둔 게임 열기 (아빠 컴퓨터가 꺼져 있을 때)
   async function savedHtml(name) {
     const g = await fileStore.game(name);
@@ -3991,7 +4020,7 @@ window.GBKeys = (function () {
       if (!have.has(a.key)) throw new Error('받아 둔 파일 일부가 없어요. 다음에 아빠 공방에 들어가면 다시 받아요.');
       files[a.rel] = [a.mime, have.get(a.key)];
     }
-    return { g, html: g.html.replace('<!--GB_FILES-->', () => `<script>window.__GB_FILES=${JSON.stringify(files)};<\/script>`) };
+    return { g, html: g.html.replace('<!--GB_FILES-->', () => `${verTag(name, g.v, g.ts)}<script>window.__GB_FILES=${JSON.stringify(files)};<\/script>`) };
   }
   // 처음 화면 맨 아래 한 줄: 받아 두는 중 / 받아 둔 게임 수
   async function drawKeep() {
@@ -4047,7 +4076,7 @@ window.GBKeys = (function () {
     loading('');
     const files = {};
     for (const a of b.assets) if (have.has(a.key)) files[a.rel] = [a.mime, have.get(a.key)];
-    return b.html.replace('<!--GB_FILES-->', () => `<script>window.__GB_FILES=${JSON.stringify(files)};<\/script>`);
+    return b.html.replace('<!--GB_FILES-->', () => `${verTag(name, b.v, b.ts)}<script>window.__GB_FILES=${JSON.stringify(files)};<\/script>`);
   }
   function waitLoad(ms) {
     return new Promise((resolve) => {
