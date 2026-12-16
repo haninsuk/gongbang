@@ -1207,7 +1207,7 @@ body.offline #keepLine { display: none !important; }
         <button id="midGame" aria-pressed="true">게임</button><button id="midBox" aria-pressed="false" title="게임에 든 3D · 그림 · 소리를 하나씩 보고 고쳐요">재료 상자<span class="ping"></span></button>
       </div>
       <div class="spacer"></div>
-      <label class="toggle gameonly" title="클로드가 고칠 때마다 게임을 저절로 새로 불러와요"><input type="checkbox" id="autoReload" checked>저절로</label>
+      <label class="toggle gameonly" title="클로드가 다 고치면 게임을 저절로 새로 열어요"><input type="checkbox" id="autoReload" checked>저절로</label>
       <button id="pointBtn2" class="btn btn-sm gameonly" title="게임을 멈추고, 고치고 싶은 곳을 눌러요"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg><span class="bt">가리키기</span></button>
       <button id="reloadBtn" class="btn btn-sm gameonly" title="게임을 처음부터 새로 불러오기"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg><span class="bt">새로 고침</span></button>
       <button id="openBtn" class="btn btn-sm" title="이 칸을 화면 가득"><svg class="ic" aria-hidden="true"><use href="#i-expand"/></svg><span class="bt">크게</span></button>
@@ -1307,7 +1307,7 @@ body.offline #keepLine { display: none !important; }
 <div id="zoom" class="zoom hidden"><img id="zoomImg" alt=""></div>
 <div id="askBox" class="ask hidden"></div>
 
-<script>window.GB_BUILD = '1b35d3ebeb23';</script>
+<script>window.GB_BUILD = '42991d8247d6';</script>
 <script>
 // 공방과 이야기하는 길.
 // - 이 PC(아빠 화면): 공방 서버에 바로 묻는다. 그리고 "아이 접속"을 열면 멀리 있는 아이의 요청을 대신 서버에 전해 준다 (중계).
@@ -2869,6 +2869,7 @@ window.GBKeys = (function () {
     const p = list.find((x) => x.name === name);
     if (state.project !== name) return;
     if (p && document.body.dataset.view === 'make') $('ptitle').textContent = titleOf(p);
+    state.first = !!p && !p.version; // 클로드가 처음 만드는 중인 게임
     $('pver').textContent = p?.version ? `v${p.version} 저장됨` : '';
     b.classList.toggle('hidden', !p?.origin);
     if (!p?.origin) return;
@@ -3713,6 +3714,7 @@ window.GBKeys = (function () {
     feed.innerHTML = '';
     shutMid();
     state.items.clear(); // 앞 게임의 것이 남지 않게 (곧 hello 로 다시 채운다)
+    state.first = false;
     state.paused = true; // 만들기 화면을 열 때 새로 불러온다
     blankPreview();
     connect();
@@ -3881,11 +3883,12 @@ window.GBKeys = (function () {
 
   function setStatus(s) {
     const el = $('status');
-    const was = state.working;
+    const was = state.working, did = (x) => (x?.steps || []).filter((y) => y.state === 'done').length, grew = did(s) > did(state.st);
     state.working = s.state === 'working' || s.state === 'stopping';
     state.st = { ...s, at: Date.now() };
     drawDock();
     $('workNote').classList.toggle('hidden', !state.working);
+    if (behind && (s.state === 'idle' || (state.working && state.first && grew))) scheduleReload(state.working || behind === 'now'); // 모아 둔 것을 한 번에
     if (was && !state.working) { keepSoon(3000); projects = []; drawExpBtn(); }
     if (was && !state.working) {
       boxChanged();
@@ -4607,9 +4610,24 @@ window.GBKeys = (function () {
     });
   }
   let reloading = null, loadSeq = 0; // 비우면(blankPreview) 받던 것은 버린다: 멈춘 화면 뒤에서 게임이 켜지지 않게
+  // 클로드가 일하는 동안 고친 것은 모아 두고, 고칠 때마다 새로 열지는 않는다 (부탁 하나에 열 번 넘게 고친다). 새로 여는 때:
+  // 다 끝났을 때 · 클로드가 직접 해 볼 때(doCapture) · 새로 고침을 눌렀을 때. 처음 만드는 게임은 첫 모습이 생겼을 때와 한 단계가 끝날 때도
+  let behind = ''; // 화면이 파일보다 늦다: 'auto' 모아 둔 것 · 'now' 일하는 중이라도 바로 (되돌리기처럼 사람이 시킨 것)
+  const emptyGame = () => !!docOf(preview)?.querySelector('meta[name=gb-empty]'); // ui/empty.html
+  function catchUp() {
+    if (!behind || reloading || state.paused) return;
+    if (behind === 'auto' && state.working && !emptyGame()) return;
+    reloadPreview();
+  }
+  $('autoReload').addEventListener('change', (e) => { if (!e.target.checked && behind === 'auto') behind = ''; });
   function reloadPreview() {
     if (!state.project) return Promise.resolve();
-    if (reloading) return reloading; // 이미 다시 부르는 중이면 그걸 기다린다
+    if (reloading) { // 이미 다시 부르는 중이면 그걸 기다린다. 그 사이에 또 바뀌었으면 이어서 한 번 더
+      const n = loadSeq;
+      return behind ? reloading.then(() => (n === loadSeq ? reloadPreview() : undefined)) : reloading;
+    }
+    clearTimeout(state.reloadTimer);
+    behind = '';
     const stage = $('playCol').querySelector('.stage');
     stage.classList.add('flash');
     setTimeout(() => stage.classList.remove('flash'), 400);
@@ -4640,20 +4658,26 @@ window.GBKeys = (function () {
         loading('');
         gameError(`미리보기를 불러오지 못했어요: ${e.message}`);
       }
-    })().finally(() => { if (mine === loadSeq) reloading = null; });
+    })().finally(() => {
+      if (mine !== loadSeq) return;
+      reloading = null;
+      if (behind) scheduleReload(behind === 'now'); // 받는 동안 또 바뀌었다
+    });
     return reloading;
   }
-  function scheduleReload() {
+  function scheduleReload(now = false) {
     if (EYES) { eye.stale = true; return; }
     clearTimeout(state.reloadTimer);
     layout.ping('play'); // 휴대폰에서 다른 탭을 보고 있으면 "게임" 탭에 점
     if (state.paused) return; // 만들기 화면이나 🎮 게임으로 돌아올 때 어차피 새로 불러온다
     if (scene.on) { cast.stale = true; return; } // 장면을 보는 중: 다 보면 새로
-    if (look.it?.screen) { look.stale = true; return; } // 멈춘 화면에서 가리키는 중: 닫으면 새로
-    state.reloadTimer = setTimeout(reloadPreview, 700);
+    if (look.it?.screen) { look.stale = now ? 'now' : look.stale || true; return; } // 멈춘 화면에서 가리키는 중: 닫으면 새로
+    behind = now ? 'now' : behind || 'auto';
+    state.reloadTimer = setTimeout(catchUp, 700);
   }
   function blankPreview() {
     clearTimeout(state.reloadTimer);
+    behind = '';
     loadSeq++;
     reloading = null;
     cast.want = false;
@@ -4675,7 +4699,7 @@ window.GBKeys = (function () {
     state.paused = false;
     if (EYES) eye.stale = true; else reloadPreview();
   }
-  $('reloadBtn').onclick = () => { if (look.it?.screen) { look.stale = true; shutLook(); } else reloadPreview(); };
+  $('reloadBtn').onclick = () => { if (look.it?.screen) { look.stale = 'now'; shutLook(); } else reloadPreview(); };
   // 크게 보기: 미리보기를 화면 가득 (Esc로 돌아옴)
   $('workPlay').onclick = () => go(hashOf('play', state.project));
   $('openBtn').onclick = () => {
@@ -4874,7 +4898,7 @@ window.GBKeys = (function () {
       const r = await post('/api/restore', { project, id: c.id });
       if (r.error) return showModal(`<h3>되돌리지 못했어요</h3><p>${esc(r.error)}</p><div class="btns"><button class="btn" id="closeM">닫기</button></div>`, true);
       hideModal();
-      if (r.changed) scheduleReload(); // '저절로 새로 고침'을 꺼 놨어도 되돌린 모습은 바로 보여 준다
+      if (r.changed) scheduleReload(true); // '저절로 새로 고침'을 꺼 놨어도 되돌린 모습은 바로 보여 준다
     };
   }
   $('undoBtn').onclick = showUndo;
@@ -5372,7 +5396,7 @@ window.GBKeys = (function () {
     drawMid();
     if (screen) { // 멈춰 둔 게임을 그 자리에서 이어서 (그동안 게임이 바뀌었으면 새로)
       if (!cast.ice) freezeGame(false);
-      if (look.stale && !quiet) scheduleReload();
+      if (look.stale && !quiet) scheduleReload(look.stale === 'now');
       look.stale = false;
     } else if (!quiet && !box.on && document.body.dataset.view === 'make' && !layout.closed('play')) resumePreview();
     if (box.on) drawBox();
@@ -6399,7 +6423,7 @@ window.GBKeys = (function () {
   // 멈춰 둔 게임을 이어서. 그 사이에 바뀌었거나 장면을 틀어 봤으면 새로 부른다
   function wakeGame() {
     cast.ice = cast.want = false;
-    if (cast.dirty || cast.stale) return reloadPreview();
+    if (cast.dirty || cast.stale || behind) return reloadPreview();
     freezeGame(false);
   }
   // 게임이 떠 있게 한다 (다 뜨면 뒤에서 멈춰 둔다)
