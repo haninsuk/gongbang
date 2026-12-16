@@ -586,8 +586,8 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
 .gtile .ph { width: 100%; height: 100%; }
 :is(.cvgo, .gtile, .cp) .ph .ic { width: 34px; height: 34px; }
 .cp > .ph .ic { width: 20px; height: 20px; }
-.cvgo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--at, 50%) 50%; transition: transform .5s var(--ease); }
-a.cvgo:hover img, button.cvgo:hover img { transform: scale(1.03); }
+.cvgo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--at, 50%) 50%; transition: transform .9s var(--ease); }
+button.cvgo:is(:hover, :focus-visible, :active) img, .cover:has(.hbtns):hover .cvgo img { transform: scale(1.06); } /* 그림만 살짝 다가오고 제목은 그대로 */
 .cvgo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(15deg, rgba(8, 9, 12, .84) 4%, rgba(8, 9, 12, .24) 46%, transparent 64%); }
 .cover[data-at=top] .cvgo::after { background: linear-gradient(180deg, rgba(8, 9, 12, .62), rgba(8, 9, 12, .1) 46%, transparent 60%); }
 .cvt { position: absolute; z-index: 1; left: max(18px, 5.5cqw); right: 12px; bottom: max(16px, 6.5cqh); font-weight: 400; line-height: 1.06; word-break: keep-all; white-space: nowrap;
@@ -611,6 +611,12 @@ a.cvgo:hover img, button.cvgo:hover img { transform: scale(1.03); }
 .cover .btn:not(.btn-play) { --b: #fff; --b-hi: #f1f3f1; --ink: #161a18; --edge: #b9c0bb; --rim: transparent; }
 .cover:has(.cvacts):hover .cvtag { opacity: 0; }
 body.touch .cvacts { display: none; } /* 손가락: 표지를 누르면 놀기 · 고치기를 고르는 창이 나온다 */
+
+/* 처음 화면 배경: 맨 앞 게임 표지의 색이 번진다. 게임이 바뀔 때만 천천히 넘어가고, 나머지 때는 멈춰 있는 그림 한 장 (ui/app/02c-배경.js) */
+#glow { position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .4s; }
+body[data-view=home] #glow { opacity: 1; }
+#glow canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1.4s ease; }
+#glow canvas.on { opacity: 1; }
 
 /* ── 처음 화면: 크기가 다른 칸을 어긋나게 놓은 벤토 (자리는 02a-게임-목록.js 의 ROWS) ── */
 @media (min-width: 761px) { #homeView { scrollbar-gutter: stable; padding-right: calc(var(--side) - 12px); } } /* 스크롤 막대가 있어도 없어도 맨 위 줄과 오른쪽 끝이 맞게 */
@@ -1146,6 +1152,7 @@ body.offline #keepLine { display: none !important; }
 </header>
 
 <!-- 처음 화면: 크기가 다른 칸을 어긋나게 놓은 벤토 (그리기는 ui/app/02a-게임-목록.js). 게임이 많으면 아래에 '모든 게임' -->
+<div id="glow" aria-hidden="true"></div><!-- 처음 화면 배경: 맨 앞 게임 표지의 색 (ui/app/02c-배경.js) -->
 <section id="homeView" class="view hidden">
   <div class="hwrap">
     <div id="freshBtn" class="freshbar hidden" role="status"><span id="freshText">공방이 새로워졌어요</span><button class="btn btn-sm btn-play" id="freshGo">새 화면 열기</button></div>
@@ -1300,7 +1307,7 @@ body.offline #keepLine { display: none !important; }
 <div id="zoom" class="zoom hidden"><img id="zoomImg" alt=""></div>
 <div id="askBox" class="ask hidden"></div>
 
-<script>window.GB_BUILD = '793951e2e6ab';</script>
+<script>window.GB_BUILD = '1b35d3ebeb23';</script>
 <script>
 // 공방과 이야기하는 길.
 // - 이 PC(아빠 화면): 공방 서버에 바로 묻는다. 그리고 "아이 접속"을 열면 멀리 있는 아이의 요청을 대신 서버에 전해 준다 (중계).
@@ -3129,6 +3136,7 @@ window.GBKeys = (function () {
     box.querySelectorAll('.tnews button').forEach((b) => { b.onclick = () => leave(hashOf('game', b.dataset.n)); });
     if ($('newForm')) { $('newText').value = keep; $('newForm').onsubmit = (e) => { e.preventDefault(); startNew($('newText').value); }; }
     hydrate(box);
+    drawGlow(top[0]);
     $('homeView').classList.toggle('many', many);
     $('shelf').classList.toggle('hidden', !many);
     if (many) drawTiles(); else $('gFind').value = '';
@@ -3348,6 +3356,81 @@ window.GBKeys = (function () {
       f.click();
     };
   }
+// 📁 ui/app/02c-배경.js — 처음 화면 배경: 맨 앞 게임 표지의 색이 뒤로 은은하게 번진다 (자리는 index.html 의 #glow)
+  // 표지를 아주 작게 줄여 색만 뽑고 한 번만 그려 둔다. 흐리기 효과나 계속 도는 움직임이 없어서 그래픽카드가 쉰다.
+  // 회색 · 검은색은 비워 두고 색이 있는 곳만 남긴다: 그래서 야자처럼 어두운 표지도 밝은 화면을 탁하게 하지 않는다
+  const glow = { key: '', p: null };
+  const GLOW = { w: 48, h: 27, r: 3, W: 360, H: 203 }; // 색을 뽑는 크기 · 번지는 정도 · 그려 두는 크기
+  const GLOW_TONE = { light: { mix: 0.34, to: 255, max: 0.46 }, dark: { mix: 0.3, to: 130, max: 0.44 } }; // to 쪽으로 mix 만큼 섞은 색을, 가장 진한 곳이 max
+
+  function glowBlur(a, w, h, r) { // 옆으로 · 아래로 세 번씩 고르게
+    const one = (src, len, step, lines, jump) => {
+      const out = new Float32Array(src.length), at = (o, i) => src[o + Math.min(len - 1, Math.max(0, i)) * step];
+      for (let l = 0; l < lines; l++) {
+        const o = l * jump;
+        let sum = 0;
+        for (let i = -r; i <= r; i++) sum += at(o, i);
+        for (let i = 0; i < len; i++) { out[o + i * step] = sum / (2 * r + 1); sum += at(o, i + r + 1) - at(o, i - r); }
+      }
+      return out;
+    };
+    for (let k = 0; k < 3; k++) a = one(one(a, w, 1, h, w), h, w, w, 1);
+    return a;
+  }
+  function paintGlow(im, tone) {
+    const { w, h, r, W, H } = GLOW, n = w * h, cv = document.createElement('canvas');
+    let c = cv.getContext('2d', { willReadFrequently: true });
+    cv.width = w; cv.height = h;
+    c.imageSmoothingQuality = 'high';
+    c.drawImage(im, 0, 0, w, h);
+    const px = c.getImageData(0, 0, w, h).data, sat = new Float32Array(n);
+    for (let i = 0; i < n; i++) sat[i] = (Math.max(px[i * 4], px[i * 4 + 1], px[i * 4 + 2]) - Math.min(px[i * 4], px[i * 4 + 1], px[i * 4 + 2])) / 255;
+    const ref = Math.max(0.3, Float32Array.from(sat).sort()[Math.floor(n * 0.9)]); // 이 표지에서 색이 진한 편인 정도 (거의 검은 표지의 옅은 색을 크게 키우지 않게 0.3 부터)
+    const part = [0, 1, 2, 3].map(() => new Float32Array(n)); // 빨강 · 초록 · 파랑(진하기를 곱한 것) · 진하기
+    for (let i = 0; i < n; i++) {
+      const lo = Math.min(px[i * 4], px[i * 4 + 1], px[i * 4 + 2]), a = Math.min(1, sat[i] / ref);
+      for (let k = 0; k < 3; k++) part[k][i] = sat[i] ? a * (((px[i * 4 + k] - lo) / sat[i]) * (1 - tone.mix) + tone.to * tone.mix) : 0;
+      part[3][i] = a;
+    }
+    const soft = part.map((a) => glowBlur(a, w, h, r)), mean = soft[3].reduce((s, a) => s + a, 0) / n, gain = tone.max / Math.max(0.45, mean * 1.9, ...soft[3]); // 온통 한 가지 색인 표지는 옅게
+    cv.width = W; cv.height = H;
+    c = cv.getContext('2d');
+    const out = c.createImageData(W, H), o = out.data;
+    for (let y = 0; y < H; y++) {
+      const fy = (y / (H - 1)) * (h - 1), y0 = Math.min(h - 2, Math.floor(fy)), ty = fy - y0;
+      const t = Math.min(1, Math.max(0, (y / H - 0.3) / 0.62)), fade = 1 - t * t * (3 - 2 * t); // 아래로 갈수록 사라진다
+      for (let x = 0; x < W; x++) {
+        const fx = (x / (W - 1)) * (w - 1), x0 = Math.min(w - 2, Math.floor(fx)), tx = fx - x0, i = y0 * w + x0, j = (y * W + x) * 4;
+        const v = soft.map((s) => (s[i] * (1 - tx) + s[i + 1] * tx) * (1 - ty) + (s[i + w] * (1 - tx) + s[i + w + 1] * tx) * ty);
+        if (v[3] < 1e-4) continue;
+        for (let k = 0; k < 3; k++) o[j + k] = v[k] / v[3];
+        o[j + 3] = v[3] * gain * fade * 255 + Math.random() - 0.5; // 아주 작은 잡티: 색이 층층이 끊겨 보이지 않게
+      }
+    }
+    c.putImageData(out, 0, 0);
+    return cv;
+  }
+  // p: 맨 앞 게임 (없으면 배경을 비운다). 게임이나 사진, 화면 색이 바뀌었을 때만 새로 그리고, 앞의 색에서 스르르 넘어간다
+  async function drawGlow(p) {
+    const box = $('glow'), im = p && $('bento').querySelector('.hero .cvgo img'), theme = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+    const key = im ? `${p.name}|${p.thumb || p.b64?.length}|${theme}` : '';
+    glow.p = p;
+    if (key === glow.key) return;
+    glow.key = key;
+    let cv = null;
+    if (key) {
+      try {
+        if (!im.naturalWidth) await new Promise((ok, no) => { im.addEventListener('load', ok, { once: true }); im.addEventListener('error', no, { once: true }); });
+        if (glow.key !== key) return; // 기다리는 동안 다른 게임이 앞으로 왔다
+        cv = paintGlow(im, GLOW_TONE[theme]);
+      } catch (e) { if (glow.key === key) glow.key = ''; return; }
+    }
+    const old = [...box.children];
+    if (cv) { box.append(cv); void cv.offsetWidth; cv.classList.add('on'); }
+    old.forEach((x) => x.classList.remove('on'));
+    setTimeout(() => old.forEach((x) => x.remove()), 1500);
+  }
+  new MutationObserver(() => drawGlow(glow.p)).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 // 📁 ui/app/03-놀기.js — ▶ 놀기: 게임만 화면 가득 · ⌨️ 조작법 그림 · 🕒 논 시간
   // ── 놀기: 게임만 화면 가득 ──
   let playing = null;
