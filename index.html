@@ -267,6 +267,11 @@ body.dragging iframe { pointer-events: none; }
 .msg .bubble p { margin: 0 0 6px; }
 .msg .bubble p:last-child { margin: 0; }
 .msg .bubble code { background: rgba(0, 0, 0, .35); padding: 1px 5px; border-radius: 5px; font-size: var(--fs-md); }
+.msg .srcs { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); font-size: var(--fs-xs); color: var(--dim); }
+.msg .srcs b { margin-right: 2px; }
+.msg .srcs :is(a, span) { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line2); background: var(--glass); color: inherit; text-decoration: none; }
+.msg .srcs a:hover, .f.tool .found a:hover { color: #fff; text-decoration: underline; }
+.msg .srcs small, .f.tool .found small { opacity: .75; }
 .msg img.thumb { max-width: 160px; border-radius: 10px; margin-top: 6px; cursor: zoom-in; display: block; }
 @keyframes msgIn { from { opacity: 0; transform: translateY(8px); } }
 .note { text-align: center; font-size: var(--fs-md); color: var(--dim); margin: 10px 0; }
@@ -373,6 +378,11 @@ body.dragging iframe { pointer-events: none; }
 .f.tool .t { display: flex; gap: 8px; align-items: flex-start; font-weight: 700; }
 .f.tool .icon { flex: none; width: 18px; text-align: center; }
 .f.tool .d { color: var(--dim); font-size: var(--fs-sm); margin: 4px 0 0 26px; }
+.f.tool .found { margin: 4px 0 0 26px; color: var(--dim); font-size: var(--fs-sm); }
+.f.tool .found summary { cursor: pointer; }
+.f.tool .found ul { margin: 4px 0 0; padding-left: 16px; overflow-wrap: anywhere; }
+.f.tool .found li { margin: 3px 0; }
+.f.tool .found a { color: inherit; text-decoration: none; }
 .f.tool .live { font-family: var(--mono); font-size: var(--fs-xs); color: var(--mint); margin: 4px 0 0 26px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .f.tool.writing, .f.tool.running { border-color: rgba(255, 210, 63, .5); background: rgba(255, 210, 63, .08); }
 .f.tool.error { border-color: rgba(255, 107, 129, .5); }
@@ -1347,7 +1357,7 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
 <div id="zoom" class="zoom hidden"><img id="zoomImg" alt=""></div>
 <div id="askBox" class="ask hidden"></div>
 
-<script>window.GB_BUILD = '72373bb65cc1';</script>
+<script>window.GB_BUILD = '99cb37c45d3a';</script>
 <script>
 // 공방과 이야기하는 길.
 // - 이 PC(아빠 화면): 공방 서버에 바로 묻는다. 그리고 "아이 접속"을 열면 멀리 있는 아이의 요청을 대신 서버에 전해 준다 (중계).
@@ -3889,6 +3899,13 @@ window.GBKeys = (function () {
     el.textContent = day;
     chat.appendChild(el);
   }
+  // 🌐 인터넷에서 본 곳 [{ title, url }]: 이름과 사이트. 이 컴퓨터(아빠 화면)에서만 눌러서 열 수 있다 (아이 화면에서 모르는 사이트로 나가지 않게)
+  const placeList = (list) => (list || []).filter((p) => /^https?:\/\//i.test(p.url)).map((p) => {
+    let site = '';
+    try { site = new URL(p.url).hostname.replace(/^www\./, ''); } catch { /* 이상한 주소면 이름만 */ }
+    const text = `${esc(p.title || site)}${p.title && site ? ` <small>${esc(site)}</small>` : ''}`;
+    return REMOTE ? `<span title="${esc(p.url)}">${text}</span>` : `<a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer" title="${esc(p.url)}">${text}</a>`;
+  });
   const COL = { kid: 'chat', claude: 'chat', note: 'chat', error: 'chat', choices: 'chat', steps: 'chat', look: 'chat', progress: 'feed', tool: 'feed' };
   function render(data) {
     const where = COL[data.kind] === 'feed' ? feed : chat;
@@ -3917,7 +3934,7 @@ window.GBKeys = (function () {
         }
         case 'claude':
           el.className = 'msg claude';
-          el.innerHTML = `<div class="who">클로드${timeOf(d.ts)}</div><div class="bubble">${md(d.text)}</div>${d.dad ? `<details class="dadpre"><summary>아빠용</summary>${esc(d.dad)}</details>` : ''}`;
+          el.innerHTML = `<div class="who">클로드${timeOf(d.ts)}</div><div class="bubble">${md(d.text)}${d.sources?.length ? `<div class="srcs"><b>🌐 본 곳</b>${placeList(d.sources).join('')}</div>` : ''}</div>${d.dad ? `<details class="dadpre"><summary>아빠용</summary>${esc(d.dad)}</details>` : ''}`;
           break;
         case 'note':
           el.className = 'note';
@@ -3961,6 +3978,7 @@ window.GBKeys = (function () {
           const chars = d.state === 'writing' && d.chars ? `<div class="live">${d.chars.toLocaleString('ko-KR')} 글자 받는 중…</div>` : '';
           el.innerHTML = `<div class="t"><span class="icon">${icon}</span><span>${esc(d.title)}</span></div>`
             + (d.detail ? `<div class="d"${why ? ` title="${esc(why)}"` : ''}>${esc(why && !d.why ? '괜찮아요. 클로드가 까닭을 보고 다시 해 봐요.' : d.detail)}</div>` : '')
+            + (d.found?.length ? `<details class="found"${el.querySelector('.found')?.open ? ' open' : ''}><summary>글 ${d.found.length}개를 봤어요</summary><ul>${placeList(d.found).map((p) => `<li>${p}</li>`).join('')}</ul></details>` : '')
             + chars + (d.live ? `<div class="live">${esc(d.live)}</div>` : '')
             + (d.images?.length ? `<div class="imgs">${d.images.map((u) => `<img data-src="${esc(u)}" alt="">`).join('')}</div>` : '');
           break;
@@ -6549,6 +6567,10 @@ window.GBKeys = (function () {
       <div class="field"><label class="h" for="budget">하루 예산 (달러)</label>
         <input type="number" id="budget" min="0" max="100" step="0.5" value="${s.dailyBudget}">
         <div class="hint">진짜 클로드가 하루에 이만큼 쓰면 그날은 멈춰요. Console의 월 한도와는 따로 걸리는 안전장치예요.</div></div>
+      ${!('searchOff' in s) ? '' /* 공방을 아직 다시 켜지 않았다: 예전 서버는 검색을 모른다 */ : `<div class="field"><label class="h">🌐 인터넷 검색</label>
+        <div class="radio"><label><input type="radio" name="search" value="on" ${s.search !== false ? 'checked' : ''}> 켜기</label>
+        <label><input type="radio" name="search" value="off" ${s.search === false ? 'checked' : ''}> 끄기</label></div>
+        <div class="hint">${s.searchOff ? '⚠️ 클로드 계정에서 웹 검색이 막혀 있어요. Console → Settings → Capabilities 에서 켠 뒤, 여기서 껐다가 다시 켜 주세요.' : `클로드가 "조사해 줘" 같은 부탁에 글을 찾아봐요 (부탁 하나에 5번까지). 한 번에 $0.01 + 찾은 글을 읽는 값이 들어요.${s.searches ? ` 오늘 ${s.searches}번 했어요.` : ''}`}</div></div>`}
       <div class="field"><label class="h">블렌더</label><div class="hint">${s.blenderFound ? '✅ ' : '⚠️ 못 찾음: '}${esc(s.blenderPath)}</div></div>`);
     if (!s) return;
     $('effort').value = s.effort;
@@ -6561,12 +6583,12 @@ window.GBKeys = (function () {
       saved('✅ 저장했어요');
     };
     const save = async () => {
-      const r = await post('/api/settings', { mode: document.querySelector('input[name=mode]:checked').value, model: document.querySelector('input[name=model]:checked')?.value, effort: $('effort').value, dailyBudget: Number($('budget').value) });
+      const r = await post('/api/settings', { mode: document.querySelector('input[name=mode]:checked').value, model: document.querySelector('input[name=model]:checked')?.value, effort: $('effort').value, search: document.querySelector('input[name=search]:checked')?.value !== 'off', dailyBudget: Number($('budget').value) });
       saved(r.error ? `⚠️ ${r.error}` : '✅ 저장했어요');
       if (state.project) connect();
     };
     $('effort').onchange = $('budget').onchange = save;
-    document.querySelectorAll('input[name=mode], input[name=model]').forEach((el) => { el.onchange = save; });
+    document.querySelectorAll('input[name=mode], input[name=model], input[name=search]').forEach((el) => { el.onchange = save; });
   }
 
   // 🕒 놀이 시간: 게임마다 누가 얼마나 놀았나
