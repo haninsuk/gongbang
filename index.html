@@ -697,6 +697,9 @@ body:not([data-view=make]) .makeonly { display: none; }
 .worknote span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .worknote .btn { --h: 30px; flex: none; }
 .stage.botting .worknote { display: none; }
+/* 👀 클로드가 혼자 보는 안 보이는 화면: 게임만 화면 가득 */
+body.eyes .stage { position: fixed; inset: 0; z-index: 2147483000; margin: 0; border: 0; border-radius: 0; box-shadow: none; }
+body.eyes > :not(main), body.eyes main > :not(#playCol), body.eyes .stage > :not(iframe) { display: none !important; }
 #pickSay { min-height: 1.5em; margin: 10px 0 0; }
 /* ── 🎨 재료 상자 (가운데 칸의 게임 위에 덮인다) ── */
 .boxLayer { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; background: #1a1f45; container-type: inline-size; }
@@ -848,6 +851,15 @@ body:not([data-view=make]) .makeonly { display: none; }
 .lpin input { flex: 1; min-width: 0; height: 40px; padding: 0 12px; border-radius: 11px; border: 2px solid var(--line2); background: rgba(0, 0, 0, .3); color: var(--text); font: inherit; font-size: var(--fs-md); outline: none; }
 .lpin input:focus { border-color: var(--yellow); }
 .lpin button { flex: none; width: 32px; height: 32px; border-radius: 9px; background: var(--glass2); color: var(--dim); }
+.choices.review { border-style: solid; }
+.choices.review button:not(.go) { display: flex; align-items: center; gap: 10px; }
+.choices.review button[aria-pressed=true] { border-color: var(--violet); background: rgba(166, 139, 255, .16); }
+.choices.review .ck { flex: none; width: 22px; height: 22px; border-radius: 7px; border: 2px solid var(--line2); display: grid; place-items: center; }
+.choices.review [aria-pressed=true] .ck { background: var(--violet); border-color: var(--violet); color: #1b1530; }
+.choices.review .ck .ic { width: 15px; height: 15px; }
+.choices.review small { display: block; margin-top: 2px; font-weight: 400; color: var(--dim); }
+.choices .go.go { display: flex; justify-content: center; margin: 12px 0 4px; border: 0; background: var(--bg); font-weight: 400; }
+.choices .go.go:hover:not(:disabled) { background: var(--bg-hi); }
 .choices.lookcard { border-style: solid; }
 .choices.lookcard small { display: block; margin-top: 7px; color: var(--dim); }
 /* 놀기 화면: 클로드가 다 고쳤어요 · 게임이 바뀌었어요 (다시 열기). 게임 맨 아래의 조작법 줄(keys.js)보다 위에 */
@@ -1357,7 +1369,7 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
 <div id="zoom" class="zoom hidden"><img id="zoomImg" alt=""></div>
 <div id="askBox" class="ask hidden"></div>
 
-<script>window.GB_BUILD = '99cb37c45d3a';</script>
+<script>window.GB_BUILD = '9631d4bd3d92';</script>
 <script>
 // 공방과 이야기하는 길.
 // - 이 PC(아빠 화면): 공방 서버에 바로 묻는다. 그리고 "아이 접속"을 열면 멀리 있는 아이의 요청을 대신 서버에 전해 준다 (중계).
@@ -1380,7 +1392,7 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
     post: (p, b) => fetch(p, jsonPost(p, b)).then((r) => r.json()),
     blob: (p) => fetch(p).then((r) => { if (!r.ok) throw new Error(`${r.status}`); return r.blob(); }),
     events(project, onEv, onErr) {
-      const es = new EventSource(`/api/events?project=${encodeURIComponent(project)}`);
+      const es = new EventSource(`/api/events?project=${encodeURIComponent(project)}${new URLSearchParams(location.search).has('eyes') ? '&eyes=1' : ''}`);
       es.onmessage = (m) => onEv(JSON.parse(m.data));
       es.onerror = () => onErr && onErr();
       return () => es.close();
@@ -2430,6 +2442,9 @@ window.GBKeys = (function () {
   const phone = matchMedia('(max-width: 760px), (max-height: 500px)');
   const APP = !!window.GB_APP; // 인터넷 주소에서 설치한 휴대폰 앱으로 열었나
   document.body.classList.toggle('touch', TOUCH);
+  // 👀 클로드가 혼자 보는 안 보이는 화면 (eyes.mjs): 게임만 화면 가득, 부를 때만 불러오고 움직인다
+  const EYES = !REMOTE && new URLSearchParams(location.search).has('eyes');
+  document.body.classList.toggle('eyes', EYES);
   const DEV = TOUCH ? '이 휴대폰' : '이 컴퓨터';
   const OPEN = APP ? '공방 앱을 열면' : '공방 접속 파일을 열면';
   // 이 화면을 쓰는 사람 이름: 멀리 있는 아이는 들어올 때 쓴 별명, 아빠 컴퓨터는 아빠 메뉴에서 정한 이름 (처음엔 "아빠")
@@ -3854,31 +3869,32 @@ window.GBKeys = (function () {
   function drawModel(u) {
     const el = $('modelSel');
     if (!u.base || !u.models) return; // 예전 공방 서버
-    const now = JSON.stringify([u.base, u.pick, state.project]);
+    const now = JSON.stringify([u.base, u.pick, u.auto, state.project]);
     if (el.dataset.now === now) return; // 고르는 중에 목록이 다시 그려져 닫히지 않게
     el.dataset.now = now;
-    el.innerHTML = `<option value="">기본대로 (${esc(u.base)})</option>` + u.models.map((m) => `<option value="${m.key}" title="${esc(m.hint)}">${esc(m.name)}</option>`).join('');
+    el.innerHTML = `<option value="">${u.auto ? '🪄 알아서' : `기본대로 (${esc(u.base)})`}</option>` + u.models.map((m) => `<option value="${m.key}" title="${esc(m.hint)}">${esc(m.name)}</option>`).join('');
     el.value = u.pick || '';
     el.classList.toggle('own', !!u.pick);
-    el.title = u.pick ? `이 게임만 ${u.model}로 만들어요` : `기본 모델(${u.base})로 만들어요. 바꾸면 이 게임만 달라져요`;
+    el.title = u.pick ? `이 게임만 ${u.model}로 만들어요` : u.auto ? '공방이 부탁마다 알아서 골라요. 그냥 두면 돼요' : `기본 모델(${u.base})로 만들어요. 바꾸면 이 게임만 달라져요`;
   }
   async function setModel(model) {
     const r = await post('/api/model', { project: state.project, model, from: myName() });
     if (!r.error) setUsage(r); else $('modelSel').value = state.usage?.pick || '';
     return r;
   }
+  const modelSay = (r) => `✅ 다음 부탁부터 ${r.auto && !r.pick ? '알아서 골라요' : r.model}`;
   // 휴대폰: ⋯ → 만드는 모델
   function pickModel() {
-    const u = state.usage, list = [{ key: '', name: `기본대로 (${u.base})`, hint: '아빠 메뉴에서 정한 모델이에요.' }, ...u.models];
+    const u = state.usage, list = [u.auto ? { key: '', name: '🪄 알아서', tag: '추천', hint: '공방이 부탁마다 알맞게 골라요.' } : { key: '', name: `기본대로 (${u.base})`, hint: '아빠 메뉴에서 정한 모델이에요.' }, ...u.models];
     showModal(`<h3>🤖 어떤 모델로 만들까요?</h3><p class="hint">이 게임만 바뀌어요. 다음 부탁부터 그 모델이 만들어요.</p>
       <div class="mpick">${list.map((m) => `<label><input type="radio" name="gmodel" value="${m.key}"${m.key === (u.pick || '') ? ' checked' : ''}><span><b>${esc(m.name)}${m.tag ? `<i>${esc(m.tag)}</i>` : ''}</b><small>${esc(m.hint)}</small></span></label>`).join('')}</div>
       <p class="hint" id="pickSay"></p><div class="btns"><button class="btn" id="closeM">닫기</button></div>`, true);
-    $('modalBody').querySelectorAll('[name=gmodel]').forEach((x) => (x.onchange = async () => { const r = await setModel(x.value); if ($('pickSay')) $('pickSay').textContent = r.error ? `⚠️ ${r.error}` : `✅ 다음 부탁부터 ${r.model}`; }));
+    $('modalBody').querySelectorAll('[name=gmodel]').forEach((x) => (x.onchange = async () => { const r = await setModel(x.value); if ($('pickSay')) $('pickSay').textContent = r.error ? `⚠️ ${r.error}` : modelSay(r); }));
   }
   $('modelSel').onchange = async () => {
     const r = await setModel($('modelSel').value);
     // 잠깐 '오늘 쓴 돈' 자리에 알려 준다
-    $('meterText').textContent = r.error ? `⚠️ ${r.error}` : `✅ 다음 부탁부터 ${r.model}`;
+    $('meterText').textContent = r.error ? `⚠️ ${r.error}` : modelSay(r);
     clearTimeout(modelSaid);
     modelSaid = setTimeout(() => { if (state.usage) setUsage(state.usage); }, 4000);
   };
@@ -3917,6 +3933,26 @@ window.GBKeys = (function () {
     stick(where, () => where.appendChild(el));
   }
 
+  // 🔍 다 만든 게임을 처음부터 해 본 검사관이 찾은 아쉬운 점: 아이가 골라서 고쳐 달라고 한다 (큰 것은 미리 골라 둔다)
+  function reviewCard(it) {
+    const d = it.data, el = it.el, { issues, picked = [] } = d.review;
+    it.pick ||= new Set(issues.map((x, i) => (x.weight === 'big' ? i : -1)).filter((i) => i >= 0));
+    for (const i of picked) it.pick.delete(i);
+    const left = issues.length > picked.length;
+    el.className = 'choices review';
+    el.innerHTML = `<div class="q">🔍 검사관이 해 봤어요. ${left ? '고칠 것을 골라요' : '모두 부탁했어요'}</div>`
+      + issues.map((x, i) => (picked.includes(i) ? `<button disabled><span class="ck">${ic('check')}</span><span>${esc(x.title)}<small>고쳐 달라고 했어요</small></span></button>`
+        : `<button data-i="${i}" aria-pressed="${it.pick.has(i)}"><span class="ck">${it.pick.has(i) ? ic('check') : ''}</span><span>${esc(x.title)}</span></button>`)).join('')
+      + (left ? `<button class="btn btn-play go"${it.pick.size ? '' : ' disabled'}>🔧 고른 것 고쳐 줘${it.pick.size ? ` (${it.pick.size}개)` : ''}</button>` : '');
+    el.querySelectorAll('[data-i]').forEach((b) => (b.onclick = () => { const i = Number(b.dataset.i); if (!it.pick.delete(i)) it.pick.add(i); update(it); }));
+    const go = el.querySelector('.go');
+    if (go) go.onclick = async () => {
+      const pick = [...it.pick].sort((a, b) => a - b);
+      go.disabled = true;
+      if (!await sendText(`🔍 이거 고쳐 줘\n${pick.map((i) => `· ${issues[i].title}`).join('\n')}`, { look: { review: true, id: d.id, pick } })) go.disabled = false;
+    };
+  }
+
   function update(it) {
     const d = it.data, el = it.el;
     const where = COL[d.kind] === 'feed' ? feed : chat;
@@ -3937,6 +3973,7 @@ window.GBKeys = (function () {
           el.innerHTML = `<div class="who">클로드${timeOf(d.ts)}</div><div class="bubble">${md(d.text)}${d.sources?.length ? `<div class="srcs"><b>🌐 본 곳</b>${placeList(d.sources).join('')}</div>` : ''}</div>${d.dad ? `<details class="dadpre"><summary>아빠용</summary>${esc(d.dad)}</details>` : ''}`;
           break;
         case 'note':
+          if (d.review?.issues?.length) { reviewCard(it); break; }
           el.className = 'note';
           el.textContent = d.text;
           break;
@@ -4499,6 +4536,7 @@ window.GBKeys = (function () {
     return reloading;
   }
   function scheduleReload() {
+    if (EYES) { eye.stale = true; return; }
     clearTimeout(state.reloadTimer);
     layout.ping('play'); // 휴대폰에서 다른 탭을 보고 있으면 "게임" 탭에 점
     if (state.paused) return; // 만들기 화면이나 🎮 게임으로 돌아올 때 어차피 새로 불러온다
@@ -4527,7 +4565,7 @@ window.GBKeys = (function () {
     cast.want = false;
     if (!state.paused) return;
     state.paused = false;
-    reloadPreview();
+    if (EYES) eye.stale = true; else reloadPreview();
   }
   $('reloadBtn').onclick = () => { if (look.it?.screen) { look.stale = true; shutLook(); } else reloadPreview(); };
   // 크게 보기: 미리보기를 화면 가득 (Esc로 돌아옴)
@@ -4620,7 +4658,16 @@ window.GBKeys = (function () {
       try { frame.contentWindow.postMessage({ type: 'gb-capture', id, mark }, '*'); } catch (e) { clearTimeout(t); resolve({ error: String(e), errors: [] }); }
     });
   }
+  // 👀 안 보이는 화면: 보이는 그대로 찍어 달라고 eyes.mjs 에 부탁한다 (preview-helper.js 의 realShot 이 부른다)
+  const eye = { stale: true, shots: new Map(), n: 0 };
+  if (EYES) {
+    window.GB_SHOT = () => new Promise((r) => { const id = String(++eye.n); eye.shots.set(id, r); window.gbShotAsk(id); });
+    window.GB_SHOT_DONE = (id, url) => { eye.shots.get(id)?.(url); eye.shots.delete(id); };
+  }
+  // 아이가 이 게임을 만들기 화면에서 보고 있나. 다른 게임을 하거나 창을 가려 두었으면 클로드는 혼자 본다 (뒤에서 게임이 켜지지 않게)
+  const watching = () => EYES || (!document.hidden && document.body.dataset.view === 'make' && !(phone.matches && document.body.dataset.tab !== 'play'));
   async function doCapture(ev) {
+    if (ev.pass && !watching()) return post('/api/capture-result', { id: ev.id, away: true });
     clearTimeout(state.reloadTimer);
     if (ev.look) return post('/api/capture-result', { id: ev.id, ...(await lookSheets(ev.look)) });
     if (lookAsks() && !look.it.data.open && !box.on && !lookBusy()) shutLook(); // 지나간 것 대신 게임이 보이게 (대화에서 다시 열 수 있다)
@@ -4629,11 +4676,12 @@ window.GBKeys = (function () {
     const iced = cast.ice; // 재료 상자 뒤에 멈춰 둔 게임: 잠깐 깨웠다가 다시 멈춘다
     cast.ice = cast.want = false;
     if (look.it?.screen || iced) freezeGame(false);
-    const rest = () => { if (state.paused) blankPreview(); else if (iced && (box.on || look.it) && !cast.ice) { if (cast.live) iceGame(); else cast.want = true; } };
+    const rest = () => { if (EYES) freezeGame(true); else if (state.paused) blankPreview(); else if (iced && (box.on || look.it) && !cast.ice) { if (cast.live) iceGame(); else cast.want = true; } };
     // 아이가 다른 화면(목록·놀기)에 있어도 클로드가 볼 수 있게 잠깐 불러와서 찍고 다시 멈춘다
     const folded = layout.closed('play');
     if (folded) layout.peek(true); // 접어 둔 미리보기도 사진을 찍는 동안만 잠깐 편다
-    if (ev.reload || state.paused) await reloadPreview();
+    if (EYES) freezeGame(false);
+    if (ev.reload || state.paused || (EYES && eye.stale)) { eye.stale = false; await reloadPreview(); }
     if (ev.models) {
       const glbs = [];
       for (const name of ev.models) {
@@ -5350,6 +5398,7 @@ window.GBKeys = (function () {
   const openAsk = () => { const it = lastLook(); return it?.data.open ? it : null; };
   // 아직 안 고른 것이 있으면 가운데에 연다 (만들기 화면에 있고 가운데 칸이 펴져 있을 때). 가운데에 게임 대신 다른 것이 떠 있게 되면 true
   function lookHere() {
+    if (EYES) return false;
     const it = openAsk();
     if (!it || document.body.dataset.view !== 'make' || layout.closed('play')) return false;
     if (look.it?.data.id !== it.data.id && (lookBusy() || (box.on && !look.it))) { // 적는 중이거나 상자를 둘러보는 중이면 뺏지 않고 ✨ 로만 알린다
@@ -5375,6 +5424,7 @@ window.GBKeys = (function () {
   }
   // 다시 이어졌을 때(hello): 보던 것을 새 목록의 것으로 바꿔 끼운다
   function lookBack() {
+    if (EYES) return;
     if (lookAsks()) {
       const it = state.items.get(look.it.data.id);
       if (it) { look.it = it; drawLookAsk(); } else shutLook();
@@ -6570,7 +6620,7 @@ window.GBKeys = (function () {
       ${!('searchOff' in s) ? '' /* 공방을 아직 다시 켜지 않았다: 예전 서버는 검색을 모른다 */ : `<div class="field"><label class="h">🌐 인터넷 검색</label>
         <div class="radio"><label><input type="radio" name="search" value="on" ${s.search !== false ? 'checked' : ''}> 켜기</label>
         <label><input type="radio" name="search" value="off" ${s.search === false ? 'checked' : ''}> 끄기</label></div>
-        <div class="hint">${s.searchOff ? '⚠️ 클로드 계정에서 웹 검색이 막혀 있어요. Console → Settings → Capabilities 에서 켠 뒤, 여기서 껐다가 다시 켜 주세요.' : `클로드가 "조사해 줘" 같은 부탁에 글을 찾아봐요 (부탁 하나에 5번까지). 한 번에 $0.01 + 찾은 글을 읽는 값이 들어요.${s.searches ? ` 오늘 ${s.searches}번 했어요.` : ''}`}</div></div>`}
+        <div class="hint">${s.searchOff ? '⚠️ 클로드 계정에서 웹 검색이 막혀 있어요. Console → Settings → Capabilities 에서 켠 뒤, 여기서 껐다가 다시 켜 주세요.' : `클로드가 "조사해 줘" 같은 부탁에 글을 찾아봐요. 한 번에 $0.01 + 찾은 글을 읽는 값이 들어요.${s.searches ? ` 오늘 ${s.searches}번 했어요.` : ''}`}</div></div>`}
       <div class="field"><label class="h">블렌더</label><div class="hint">${s.blenderFound ? '✅ ' : '⚠️ 못 찾음: '}${esc(s.blenderPath)}</div></div>`);
     if (!s) return;
     $('effort').value = s.effort;
@@ -6701,7 +6751,7 @@ window.GBKeys = (function () {
       return `<tr class="${x.mode === 'fake' ? 'fake' : ''}">
         <td class="nw">${esc(when)}</td><td class="nm">${esc(x.project)}</td>
         <td class="rq" title="${esc((x.who || []).join(', '))}: ${esc(x.text)}">${esc(x.text || '')}${x.kidDuring ? ` <small>+${x.kidDuring}</small>` : ''}${x.parts?.length ? `<small class="pt">🧩 ${esc(x.parts.map((p) => p + (x.partsEdited?.includes(p) ? '(고침)' : x.partsGot?.includes(p) ? '(새로)' : '')).join(' · '))}</small>` : ''}</td>
-        <td class="nw">${esc(modelName(x.model))}<small>${esc(EFFORT[x.effort] || x.effort || '')}</small></td>
+        <td class="nw">${esc(modelName(x.model))}<small>${esc({ big: '✨ 공들여', up: '💪 한 단계 위' }[x.way] || EFFORT[x.effort] || x.effort || '')}</small></td>
         <td class="num" title="${esc(tools)}">${x.calls}${x.retries ? `<small>재시도 ${x.retries}</small>` : ''}</td>
         <td class="num" title="입력 ${tok.input} · 출력 ${tok.output} · 캐시 읽기 ${tok.cacheRead} · 캐시 쓰기 ${tok.cacheWrite} · 가장 긴 입력 ${x.ctxMax}">${x.mode === 'fake' ? '–' : money(x.cost)}</td>
         <td class="num" title="클로드 ${dur(x.modelMs)} · 도구 ${dur(x.toolMs)}${x.cpu != null ? ` · 컴퓨터 CPU ${x.cpu}%` : ''}">${dur(x.ms)}</td>
