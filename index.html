@@ -243,8 +243,9 @@ body.dragging iframe { pointer-events: none; }
   #chatCol .status { padding: 5px 9px; gap: 6px; }
   #chatCol .status.fake::after { content: "연습"; margin-left: 2px; padding: 2px 7px; }
 }
-@container (max-width: 560px) { .playbar h2 { display: none; } .playbar { padding-left: 12px; } }
-@container (max-width: 420px) { .playbar .toggle { display: none; } }
+@container (max-width: 640px) { .playbar .toggle { display: none; } }
+@container (max-width: 540px) { .playbar .bt { display: none; } .playbar .btn { padding: 0; width: 38px; } }
+@container (max-width: 400px) { .playbar .seg button { padding: 0 9px; } .playbar .seg i { display: none; } }
 .scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 14px 14px; }
 
 /* 대화 */
@@ -335,14 +336,18 @@ body.dragging iframe { pointer-events: none; }
 
 /* 미리보기 */
 .playbar { display: flex; align-items: center; gap: 6px; padding-right: 10px; }
-.playbar h2 { padding-right: 0; }
+.playbar { padding-left: 12px; }
+.seg.mid { flex: none; padding: 3px; }
+.seg.mid button { position: relative; min-height: 34px; padding: 0 13px; }
+.seg.mid i { font-style: normal; margin-right: 6px; }
+.seg.mid .ping { display: none; position: absolute; top: 2px; right: 3px; width: 10px; height: 10px; border-radius: 50%; background: var(--mint); }
+.seg.mid .new .ping { display: block; animation: ping 1.6s ease-in-out infinite; }
+#playCol.boxed .gameonly { display: none; }
 .toggle { white-space: nowrap; flex: none; font-size: var(--fs-md); color: #d3d8f0; display: flex; align-items: center; gap: 5px; cursor: pointer; }
 .toggle input { accent-color: var(--mint); }
 .stage { position: relative; flex: 1; min-height: 0; margin: 0 12px 12px; border-radius: 16px; overflow: hidden; background: #000; border: 2px solid var(--line2); }
 .stage iframe { width: 100%; height: 100%; border: 0; display: block; background: #fff; }
 .stage.flash { border-color: var(--yellow); box-shadow: 0 0 0 4px rgba(255, 210, 63, .3); transition: border-color .1s; }
-.pointLayer { position: absolute; inset: 0; cursor: crosshair; background: rgba(255, 107, 129, .08); }
-.pointHint { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); background: var(--coral); color: #2a0610; font-weight: 800; padding: 6px 14px; border-radius: 10px; }
 
 /* 하는 일 */
 .f { margin: 8px 0; border-radius: 14px; font-size: var(--fs-md); line-height: 1.45; animation: msgIn .3s var(--ease) both; }
@@ -665,11 +670,73 @@ body:not([data-view=make]) .makeonly { display: none; }
 .worknote .btn { --h: 30px; flex: none; }
 .stage.botting .worknote { display: none; }
 #pickSay { min-height: 1.5em; margin: 10px 0 0; }
-/* ── 🧊 3D 확인 화면 (미리보기 칸 위에 덮인다) ── */
+/* ── 🎨 재료 상자 (가운데 칸의 게임 위에 덮인다) ── */
+.boxLayer { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; background: #1a1f45; container-type: inline-size; }
+.bxchips { display: flex; gap: 6px; padding: 12px 14px 4px; overflow-x: auto; scrollbar-width: none; }
+.bxchips:empty { display: none; }
+.bxchips button { flex: none; min-height: 36px; padding: 0 14px; border-radius: 99px; background: var(--glass2); color: var(--text); font-size: var(--fs-sm); font-weight: 700; }
+.bxchips button:hover { background: var(--glass3); }
+.bxchips button[aria-pressed=true] { background: #fff; color: #1a1f45; }
+.bxchips i { font-style: normal; margin-left: 6px; opacity: .6; }
+.bxlist { flex: 1; min-height: 0; overflow-y: auto; padding: 10px 14px 18px; }
+.bxlist h4 { margin: 18px 2px 8px; font-size: var(--fs-md); color: var(--dim); }
+.bxsay { padding: 30px 10px; text-align: center; color: var(--dim); }
+.bxgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px; }
+.bxgrid:empty { display: none; }
+.bxt { position: relative; min-width: 0; }
+.bxo { display: block; width: 100%; padding: 0; border-radius: 14px; overflow: hidden; background: rgba(0, 0, 0, .28); border: 2px solid var(--line); color: var(--text); text-align: left; transition: border-color .15s, transform .15s; }
+.bxo:hover { border-color: var(--line2); transform: translateY(-2px); }
+.bxim { display: grid; place-items: center; aspect-ratio: 4 / 3; background: #3a4268; overflow: hidden; }
+.bxim img { width: 100%; height: 100%; min-height: 0; object-fit: cover; }
+.bxt.pic .bxim img { object-fit: contain; padding: 6px; }
+.bxim canvas { width: 100%; }
+.bxem { font-size: 34px; }
+.bxo b { display: block; padding: 8px 10px 9px; font-size: var(--fs-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bxt.sound .bxim { aspect-ratio: 16 / 9; }
+.bxp { position: absolute; left: 7px; top: 7px; width: 38px; height: 38px; border-radius: 50%; background: var(--yellow); color: #241b00; font-size: 15px; font-weight: 800; box-shadow: 0 3px 10px rgba(0, 0, 0, .4); }
+.bxp.on { background: var(--mint); }
+.bxn { position: absolute; right: 8px; top: 8px; padding: 2px 8px; border-radius: 99px; background: rgba(12, 14, 34, .75); font-style: normal; font-size: var(--fs-xs); font-weight: 700; pointer-events: none; }
+.bxt.hot .bxo { border-color: var(--yellow); }
+.bxt.hot .bxn { background: var(--yellow); color: #241b00; }
+.bxt.make .bxo { border-style: dashed; background: none; }
+.bxt.make .bxim { background: none; }
+.bxt.bad .bxim { opacity: .4; }
+.bxempty { display: grid; justify-items: center; gap: 8px; max-width: 460px; margin: 6vh auto 0; text-align: center; }
+.bxempty > span { font-size: 46px; }
+.bxempty b { font-family: var(--fun); font-weight: 400; font-size: var(--fs-xl); }
+.bxempty p { margin: 0; color: var(--dim); line-height: 1.6; }
+.bxempty .btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 10px; }
+.mkkind { margin: 4px 0 12px; width: max-content; max-width: 100%; }
+#mkText { width: 100%; background: rgba(0, 0, 0, .3); color: var(--text); border: 2px solid var(--line2); border-radius: 12px; padding: 10px 12px; font: inherit; font-size: var(--fs-base); outline: none; resize: vertical; }
+#mkText:focus { border-color: var(--yellow); }
+.midToast { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 5; max-width: calc(100% - 24px); width: max-content; padding: 9px 16px; border-radius: 12px; background: var(--coral); color: #2a0610; font-weight: 800; font-size: var(--fs-md); text-align: center; pointer-events: none; }
+.lookHid { position: fixed; left: -2000px; top: 0; width: 400px; height: 300px; visibility: hidden; pointer-events: none; }
+.lookHid > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* ── 재료 하나를 보고 고치는 페이지 (3D · 그림 · 소리 · 멈춘 게임 화면) ── */
 .lookLayer { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; background: #1a1f45; }
 .lookTop { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; padding: 8px 10px 8px 14px; }
 .lookTop b { font-family: var(--fun); font-weight: 400; font-size: var(--fs-lg); white-space: nowrap; }
-.lookTop .btn { margin-left: auto; }
+.lookTop b { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.lookTop b input { width: 190px; max-width: 50vw; height: 34px; padding: 0 10px; border-radius: 9px; border: 2px solid var(--yellow); background: rgba(0, 0, 0, .3); color: var(--text); font: inherit; outline: none; }
+.lookTop .looktabs { margin-left: auto; overflow-x: auto; scrollbar-width: none; }
+.lookBack { min-height: 34px; padding: 0 12px; border-radius: 10px; background: var(--glass2); color: var(--text); font-size: var(--fs-sm); font-weight: 700; white-space: nowrap; }
+.lookBack:hover { background: var(--glass3); }
+[data-what=screen] .lookBack { background: var(--mint); color: #04301f; }
+.lookName { width: 32px; height: 32px; border-radius: 9px; background: none; font-size: 15px; }
+.lookName:hover { background: var(--glass2); }
+.lookLayer:not([data-what=model]) :is(#lookTurn, #lookClips), .lookLayer:not([data-what=pic]) #picBar, .lookLayer:not([data-what=sound]) #sndBar { display: none; }
+#sndBar { align-items: center; }
+#sndBar .big { min-width: 56px; height: 44px; font-size: 20px; background: var(--yellow); color: #241b00; }
+#sndTime { padding: 0 10px 0 6px; font-size: var(--fs-sm); font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.picStage, .sndStage { position: absolute; inset: 0; width: 100%; height: 100%; }
+.picStage { overflow: hidden; touch-action: none; cursor: crosshair; background: #3a4268; }
+.picStage[data-back="1"] { background: repeating-conic-gradient(#c9cede 0 25%, #f4f6ff 0 50%) 0 0 / 24px 24px; }
+.picStage[data-back="2"] { background: #05060c; }
+[data-what=screen] .picStage { background: #0a0d24; }
+.picIn { position: absolute; left: 0; top: 0; }
+.picIn img { display: block; width: 100%; height: 100%; user-select: none; }
+.lkpin { position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px; box-sizing: border-box; border-radius: 50%; background: #ff2b4a; border: 3px solid #fff; color: #fff; font: bold 16px/24px sans-serif; text-align: center; pointer-events: none; box-shadow: 0 2px 8px rgba(0, 0, 0, .5); }
+.sndStage { cursor: crosshair; }
 .looktabs { display: flex; gap: 4px; padding: 3px; border-radius: 12px; background: rgba(0, 0, 0, .3); }
 .looktabs button { padding: 0 12px; min-height: 32px; border-radius: 9px; background: none; color: #d3d8f0; font-size: var(--fs-sm); font-weight: 700; white-space: nowrap; }
 .looktabs button.on { background: var(--yellow); color: #241b00; }
@@ -695,7 +762,8 @@ body:not([data-view=make]) .makeonly { display: none; }
 .lpin input:focus { border-color: var(--yellow); }
 .lpin button { flex: none; width: 32px; height: 32px; border-radius: 9px; background: var(--glass2); color: var(--dim); }
 .lbtns { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px 12px; }
-.lbtns .lhint { flex: 1 1 130px; color: var(--dim); font-size: var(--fs-sm); }
+#lookWhole { flex: 1 1 190px; min-width: 0; height: 42px; padding: 0 12px; border-radius: 11px; border: 2px solid var(--line2); background: rgba(0, 0, 0, .3); color: var(--text); font: inherit; font-size: var(--fs-md); outline: none; }
+#lookWhole:focus { border-color: var(--yellow); }
 .choices.lookcard { border-style: solid; }
 .choices.lookcard small { display: block; margin-top: 7px; color: var(--dim); }
 /* 놀기 화면: 클로드가 다 고쳤어요 · 게임이 바뀌었어요 (다시 열기). 게임 맨 아래의 조작법 줄(keys.js)보다 위에 */
@@ -1074,7 +1142,7 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
       <textarea id="input" rows="3" placeholder="만들고 싶은 게임을 말해 줘!"></textarea>
       <div class="row">
         <button id="micBtn" class="btn btn-icon mic" title="말로 하기" aria-label="말로 하기"><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg></button>
-        <button id="pointBtn" class="btn btn-icon" title="게임 화면에서 가리키기" aria-label="게임 화면에서 가리키기"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg></button>
+        <button id="pointBtn" class="btn btn-icon" title="게임을 멈추고 고치고 싶은 곳 누르기" aria-label="게임을 멈추고 고치고 싶은 곳 누르기"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg></button>
         <button id="fileBtn" class="btn btn-icon" title="파일 올리기 (그림 · 소리 · 3D 모델)" aria-label="파일 올리기"><svg class="ic" aria-hidden="true"><use href="#i-clip"/></svg></button>
         <input type="file" id="fileIn" class="hidden" multiple accept="image/png,image/jpeg,image/gif,image/webp,audio/*,.mp3,.ogg,.wav,.m4a,.glb">
         <div class="spacer"></div>
@@ -1089,11 +1157,14 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
   <section id="playCol" class="col">
     <button class="strip" data-col="play" title="펼치기"><span class="chip c2">🎮</span><span class="vt">게임 미리보기</span><span class="ping"></span></button>
     <div class="playbar">
-      <h2><span class="chip c2">🎮</span>게임 미리보기</h2>
+      <div class="seg mid" aria-label="가운데 칸에서 볼 것">
+        <button id="midGame" aria-pressed="true"><i>🎮</i>게임</button><button id="midBox" aria-pressed="false" title="게임에 든 3D · 그림 · 소리를 하나씩 보고 고쳐요"><i>🎨</i>재료 상자<span class="ping"></span></button>
+      </div>
       <div class="spacer"></div>
-      <label class="toggle"><input type="checkbox" id="autoReload" checked> 저절로 새로 고침</label>
-      <button id="reloadBtn" class="btn btn-sm"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg>새로 고침</button>
-      <button id="openBtn" class="btn btn-sm"><svg class="ic" aria-hidden="true"><use href="#i-expand"/></svg>크게 보기</button>
+      <label class="toggle gameonly" title="클로드가 고칠 때마다 게임을 저절로 새로 불러와요"><input type="checkbox" id="autoReload" checked> 저절로</label>
+      <button id="pointBtn2" class="btn btn-sm gameonly" title="게임을 멈추고, 고치고 싶은 곳을 눌러요"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg><span class="bt">가리키기</span></button>
+      <button id="reloadBtn" class="btn btn-sm gameonly" title="게임을 처음부터 새로 불러오기"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg><span class="bt">새로 고침</span></button>
+      <button id="openBtn" class="btn btn-sm" title="이 칸을 화면 가득"><svg class="ic" aria-hidden="true"><use href="#i-expand"/></svg><span class="bt">크게</span></button>
       <button class="fold" data-col="play" title="접기">–</button>
     </div>
     <div class="stage">
@@ -1105,19 +1176,24 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
         <div id="botSay" class="botSay"></div>
       </div>
       <div id="workNote" class="worknote hidden" title="클로드가 고치는 동안 이 화면은 자꾸 새로 고쳐져요. 놀고 싶으면 ▶ 놀기 (마지막으로 다 고친 버전)"><span>🛠️ 클로드가 고치는 중이에요</span><button id="workPlay" class="btn btn-sm btn-play"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>놀기</button></div>
-      <!-- 🧊 3D 확인 화면: 게임에 넣기 전에 모습을 돌려 보고 고친다 (ui/app/07a-모습.js) -->
+      <!-- 🎨 재료 상자: 게임에 든 3D · 그림 · 소리 목록 (ui/app/07c-재료-상자.js) -->
+      <div id="boxLayer" class="boxLayer hidden"><div id="boxChips" class="bxchips"></div><div id="boxList" class="bxlist"></div></div>
+      <!-- 재료 하나를 보고 고치는 페이지 (ui/app/07a-모습.js). 멈춘 게임 화면에서 가리킬 때도 이 페이지 -->
       <div id="lookLayer" class="lookLayer hidden">
-        <div class="lookTop"><b id="lookTitle"></b><div id="lookTabs" class="looktabs"></div><button id="lookClose" class="btn btn-sm" title="이 화면을 닫고 게임 미리보기로">게임 보기</button></div>
+        <div class="lookTop"><button id="lookBack" class="lookBack">‹ 재료 상자</button><b id="lookTitle"></b><button id="lookName" class="lookName hidden" title="이름 고치기" aria-label="이름 고치기">✏️</button><div id="lookTabs" class="looktabs"></div></div>
         <div id="lookStage" class="lookStage">
           <div id="lookClips" class="lookbar top"></div>
           <div id="lookTurn" class="lookbar">
             <button data-t="left" title="왼쪽으로 돌리기" aria-label="왼쪽으로 돌리기">↶</button><button data-t="right" title="오른쪽으로 돌리기" aria-label="오른쪽으로 돌리기">↷</button><button data-t="top">위</button><button data-t="under">밑</button><button data-t="home">처음</button><button id="lookSpin" title="저절로 빙글빙글">🔄</button><button id="lookDark" title="어두운 곳에서 손전등으로 비춘 모습">🔦</button>
           </div>
+          <div id="picBar" class="lookbar"><button data-z="0.75" title="작게" aria-label="작게">－</button><button data-z="1.35" title="크게" aria-label="크게">＋</button><button id="picHome">처음</button><button id="picBack" title="바탕 바꾸기 (비치는 그림 볼 때)" aria-label="바탕 바꾸기">🏁</button></div>
+          <div id="sndBar" class="lookbar"><button id="sndPlay" class="big" title="듣기 · 멈추기" aria-label="듣기 · 멈추기">▶</button><button id="sndLoop" title="계속 되풀이해서 듣기" aria-label="되풀이">🔁</button><span id="sndTime"></span></div>
           <div id="lookLoad" class="looksay hidden"></div>
         </div>
         <div id="lookAsk" class="lookAsk"></div>
       </div>
-      <div id="pointLayer" class="pointLayer hidden"><div class="pointHint">📍 가리키고 싶은 곳을 눌러요 (취소: Esc)</div></div>
+      <div id="midToast" class="midToast hidden" role="status"></div>
+      <div id="lookHid" class="lookHid" aria-hidden="true"></div>
     </div>
   </section>
 
@@ -1175,7 +1251,7 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
 <div id="zoom" class="zoom hidden"><img id="zoomImg" alt=""></div>
 <div id="askBox" class="ask hidden"></div>
 
-<script>window.GB_BUILD = '8c4ea1a93657';</script>
+<script>window.GB_BUILD = '82d635375c41';</script>
 <script>
 // 공방과 이야기하는 길.
 // - 이 PC(아빠 화면): 공방 서버에 바로 묻는다. 그리고 "아이 접속"을 열면 멀리 있는 아이의 요청을 대신 서버에 전해 준다 (중계).
@@ -1334,15 +1410,16 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
     ['GET', /^\/api\/bundle\?project=[^&]+(&ready=1)?$/],
     ['GET', /^\/api\/ready\?project=[^&]+$/],
     ['GET', /^\/api\/asset\?project=[^&]+&path=[^&]+(&key=[0-9a-f]{40})?$/],
-    ['GET', /^\/gb-files\/[^/]+\/(renders|uploads|looks)\/[^/]+$/],
+    ['GET', /^\/gb-files\/[^/]+\/(renders|uploads|looks|thumbs)\/[^/]+$/],
     ['GET', /^\/gb-files\/[^/]+\/thumb\.jpg(\?t=\d+)?$/],
     ['GET', /^\/gb-files\/[^/]+\/cp\/[0-9a-f]{40}\.jpg$/],
     ['GET', /^\/api\/checkpoints\?project=[^&]+$/],
     ['GET', /^\/api\/card\?project=[^&]+$/],
+    ['GET', /^\/api\/materials\?project=[^&]+$/],
     ['GET', /^\/api\/adopt-check\?project=[^&]+$/],
     ['GET', /^\/exports\/[^/]+\/[^/]+\.html$/],
     ['GET', /^\/api\/versions\?project=[^&]+$/],
-    ['POST', /^\/api\/(message|stop|capture-result|export|about|thumb|card|restore|delete|experiment|adopt|playtime|model)$/], // model: 이 게임을 만들 모델 (모든 게임의 기본은 아빠 메뉴에서만)
+    ['POST', /^\/api\/(message|stop|capture-result|export|about|thumb|card|restore|delete|experiment|adopt|playtime|model|material-name|material-thumb)$/], // model: 이 게임을 만들 모델 (모든 게임의 기본은 아빠 메뉴에서만)
   ];
   function loadPeerJS() {
     if (window.Peer) return Promise.resolve();
@@ -1924,6 +2001,13 @@ window.GBKeys = (function () {
       for (const run of lateTimers.values()) wait(run, 0);
       lateTimers.clear();
     }
+    // 공방의 📍 (멈춘 화면에서 가리키기)도 같은 방법으로 멈춘다 (preview-helper.js 가 부른다). 친구와 이어져 있으면 안 멈춘다
+    window.__gbFreeze = (on) => {
+      if (panel) return false;
+      if (on) { releaseAll(); frozen = !online(); } else if (frozen) thaw();
+      window.GBSetup.hold(frozen);
+      return frozen;
+    };
     const links = [];
     for (const name of ['RTCPeerConnection', 'WebSocket']) {
       if (window[name]) window[name] = new Proxy(window[name], { construct(T, a, N) { const x = Reflect.construct(T, a, N); links.push(x); return x; } });
@@ -2392,8 +2476,16 @@ window.GBKeys = (function () {
   const enc = encodeURIComponent;
   // 맨 아래를 보고 있을 때만 새 글을 따라 내려간다 (위로 올려 읽는 중이면 그대로 둔다)
   const pinned = new Map([[chat, true], [feed, true]]);
-  for (const el of [chat, feed]) el.addEventListener('scroll', () => pinned.set(el, el.scrollHeight - el.scrollTop - el.clientHeight < 80));
-  const follow = (el) => { if (pinned.get(el)) el.scrollTop = el.scrollHeight; };
+  const tops = new Map(); // 마지막으로 본 자리. 사진이 늦게 떠서 길어진 것은 "올려 읽는 중"이 아니다: 정말 위로 올라갔을 때만 멈춘다
+  for (const el of [chat, feed]) {
+    el.addEventListener('scroll', () => {
+      const up = el.scrollTop < (tops.get(el) || 0) - 2;
+      tops.set(el, el.scrollTop);
+      if (el.scrollHeight - el.scrollTop - el.clientHeight < 80) pinned.set(el, true); else if (up) pinned.set(el, false);
+    });
+  }
+  const follow = (el) => { if (pinned.get(el)) { el.scrollTop = el.scrollHeight; tops.set(el, el.scrollTop); } };
+  for (const el of [chat, feed]) new ResizeObserver(() => follow(el)).observe(el); // 칸 크기가 바뀌어도 (알림이 커짐 · 화면 돌리기) 마지막 말이 보이게
   function stick(el, fn) { fn(); follow(el); }
   const playUrl = () => `/play/${enc(state.project)}/index.html`;
 
@@ -2473,7 +2565,7 @@ window.GBKeys = (function () {
     $('dadView').classList.toggle('hidden', view !== 'dad');
     $('ptitle').textContent = title || '';
     if (view !== 'make') document.title = title ? `${title} — 게임 공방` : '우리 집 게임 공방';
-    if (view !== 'make') shutLook(true);
+    if (view !== 'make') shutMid();
     if (view === 'make' && !layout.closed('play')) { if (!lookHere()) resumePreview(); } else pausePreview();
     fx.update();
   }
@@ -3344,7 +3436,7 @@ window.GBKeys = (function () {
     document.title = `${name} 만들기 — 게임 공방`;
     chat.innerHTML = '';
     feed.innerHTML = '';
-    shutLook(true);
+    shutMid();
     state.items.clear(); // 앞 게임의 것이 남지 않게 (곧 hello 로 다시 채운다)
     state.paused = true; // 만들기 화면을 열 때 새로 불러온다
     blankPreview();
@@ -3410,7 +3502,7 @@ window.GBKeys = (function () {
       save();
       apply();
       if (!closed) cols[k].querySelector('.strip').classList.remove('new');
-      if (k === 'play' && document.body.dataset.view === 'make') { if (closed) { shutLook(true); pausePreview(); } else if (!lookHere()) resumePreview(); }
+      if (k === 'play' && document.body.dataset.view === 'make') { if (closed) { shutMid(); pausePreview(); } else if (!lookHere()) resumePreview(); }
     }
     document.querySelectorAll('.fold').forEach((b) => { b.onclick = () => set(b.dataset.col, true); });
     document.querySelectorAll('.strip').forEach((b) => { b.onclick = () => set(b.dataset.col, false); });
@@ -3479,8 +3571,7 @@ window.GBKeys = (function () {
         setStatus(ev.status);
         setUsage(ev.usage);
         lookBack();
-        chat.scrollTop = chat.scrollHeight;
-        feed.scrollTop = feed.scrollHeight;
+        for (const el of [chat, feed]) { pinned.set(el, true); follow(el); }
         break;
       case 'item':
         $('hi')?.remove(); $('hi2')?.remove(); render(ev.item);
@@ -3492,7 +3583,7 @@ window.GBKeys = (function () {
       case 'remove': { const it = state.items.get(ev.id); if (it) { it.el.remove(); state.items.delete(ev.id); } break; }
       case 'status': setStatus(ev); break;
       case 'usage': setUsage(ev); break;
-      case 'file_changed': if ($('autoReload').checked) scheduleReload(); break;
+      case 'file_changed': boxChanged(); if ($('autoReload').checked) scheduleReload(); break;
       case 'capture_request': doCapture(ev); break;
       case 'deleted': {
         const name = state.project;
@@ -3520,7 +3611,10 @@ window.GBKeys = (function () {
     drawDock();
     $('workNote').classList.toggle('hidden', !state.working);
     if (was && !state.working) { keepSoon(3000); projects = []; drawExpBtn(); }
-    if (was && !state.working && look.it && !look.it.data.open) shutLook(); // 다 했으면 지나간 모습 대신 게임을 보여 준다
+    if (was && !state.working) {
+      boxChanged();
+      if (lookAsks() && !look.it.data.open && !box.on && !lookBusy()) shutLook(); // 다 했으면 지나간 것 대신 게임을 보여 준다
+    }
     if (was && !state.working && s.fresh && playing?.name === state.project) {
       clearTimeout(playing.hide);
       playing.told = 0; // '게임이 바뀌었어요' 대신 이것으로
@@ -3563,7 +3657,8 @@ window.GBKeys = (function () {
       clearInterval(dockTimer);
       dockTimer = null;
       box.className = 'dock ready';
-      box.innerHTML = `<span class="rk">🧊</span><span class="rt"><b>이 모습 어때요?</b><small>${esc(ask.data.title)}</small></span>${look.it && !phone.matches ? '' : '<button class="btn btn-play" id="lookGo">돌려 보기</button>'}`;
+      const W = lookOf(ask.data);
+      box.innerHTML = `<span class="rk">${W.ic}</span><span class="rt"><b>이 ${W.n} 어때요?</b><small>${esc(ask.data.title)}</small></span>${look.it?.data.id === ask.data.id && !phone.matches ? '' : `<button class="btn btn-play" id="lookGo">${W.go}</button>`}`;
       if ($('lookGo')) $('lookGo').onclick = () => showLook(ask);
       return;
     }
@@ -3731,7 +3826,7 @@ window.GBKeys = (function () {
         }
         case 'look':
           el.className = 'choices lookcard';
-          el.innerHTML = `<div class="q">🧊 ${esc(d.title)} 모습이 나왔어요</div><button>${d.open ? '돌려 보고 고르기' : '다시 보기'}</button>${d.open ? '' : `<small>${d.answer === 'ok' ? '👍 이 모습으로 정했어요' : d.answer === 'fix' ? '🔧 고쳐 달라고 했어요' : '지나간 모습이에요'}</small>`}`;
+          el.innerHTML = `<div class="q">${lookOf(d).ic} ${esc(lookNamed(d))}${jo(lookOf(d).n, '이', '가')} 나왔어요</div><button>${d.open ? `${lookOf(d).go.replace(/기$/, '고')} 고르기` : '다시 보기'}</button>${d.open ? '' : `<small>${d.answer === 'ok' ? `👍 이 ${lookOf(d).n}${jo(lookOf(d).n, '으', '')}로 정했어요` : d.answer === 'fix' ? '🔧 고쳐 달라고 했어요' : `지나간 ${lookOf(d).n}${jo(lookOf(d).n, '이에', '예')}요`}</small>`}`;
           el.querySelector('button').onclick = () => showLook(it);
           break;
         case 'progress':
@@ -4233,7 +4328,8 @@ window.GBKeys = (function () {
   function scheduleReload() {
     clearTimeout(state.reloadTimer);
     layout.ping('play'); // 휴대폰에서 다른 탭을 보고 있으면 "게임" 탭에 점
-    if (state.paused) return; // 만들기 화면으로 돌아올 때 어차피 새로 불러온다
+    if (state.paused) return; // 만들기 화면이나 🎮 게임으로 돌아올 때 어차피 새로 불러온다
+    if (look.it?.screen) { look.stale = true; return; } // 멈춘 화면에서 가리키는 중: 닫으면 새로
     state.reloadTimer = setTimeout(reloadPreview, 700);
   }
   function blankPreview() {
@@ -4255,13 +4351,13 @@ window.GBKeys = (function () {
     state.paused = false;
     reloadPreview();
   }
-  $('reloadBtn').onclick = () => reloadPreview();
+  $('reloadBtn').onclick = () => { if (look.it?.screen) { look.stale = true; shutLook(); } else reloadPreview(); };
   // 크게 보기: 미리보기를 화면 가득 (Esc로 돌아옴)
   $('workPlay').onclick = () => go(hashOf('play', state.project));
   $('openBtn').onclick = () => {
     const stage = $('playCol').querySelector('.stage');
     if (document.fullscreenElement === stage) document.exitFullscreen();
-    else stage.requestFullscreen().then(() => preview.focus()).catch(() => {});
+    else stage.requestFullscreen().then(() => { if (lookBox.classList.contains('hidden') && $('boxLayer').classList.contains('hidden')) preview.focus(); }).catch(() => {});
   };
 
   const waiting = new Map();
@@ -4346,7 +4442,9 @@ window.GBKeys = (function () {
   async function doCapture(ev) {
     clearTimeout(state.reloadTimer);
     if (ev.look) return post('/api/capture-result', { id: ev.id, ...(await lookSheets(ev.look)) });
-    if (look.it && (ev.steps || !look.it.data.open)) shutLook(); // 게임을 해 보는 모습이 보이게 (모습은 대화에서 다시 열 수 있다)
+    if (lookAsks() && !look.it.data.open && !box.on && !lookBusy()) shutLook(); // 지나간 것 대신 게임이 보이게 (대화에서 다시 열 수 있다)
+    if (ev.steps && !lookBusy()) hideMid(true); // 해 보는 모습이 보이게 재료 상자는 잠깐 비켜 준다 (적는 중이면 그대로)
+    if (look.it?.screen) freezeGame(false);
     // 아이가 다른 화면(목록·놀기)에 있어도 클로드가 볼 수 있게 잠깐 불러와서 찍고 다시 멈춘다
     const folded = layout.closed('play');
     if (folded) layout.peek(true); // 접어 둔 미리보기도 사진을 찍는 동안만 잠깐 편다
@@ -4369,6 +4467,7 @@ window.GBKeys = (function () {
       $('botSay').textContent = '🎮 곧 직접 해 볼게요';
       await sleep(ev.waitMs || 0);
       const r = await botPlay(ev.steps);
+      hideMid(false);
       if (state.paused) blankPreview();
       if (folded) layout.peek(false);
       await post('/api/capture-result', { id: ev.id, played: true, shots: r.shots || [], log: r.log || [], done: r.done || 0, errors: r.errors || [], info: r.info || null, error: r.error || null });
@@ -4380,32 +4479,6 @@ window.GBKeys = (function () {
     if (folded) layout.peek(false);
     await post('/api/capture-result', { id: ev.id, dataUrl: r.dataUrl, score: r.score, errors: r.errors, info: r.info, error: r.error });
   }
-
-  // 가리키기
-  const layer = $('pointLayer');
-  $('pointBtn').onclick = () => {
-    if (look.it) { layout.tab('play'); return lookSay('이상한 곳을 바로 누르면 돼요'); }
-    if (layout.closed('play')) { layout.open('play'); return; } // 가리키려면 먼저 미리보기를 편다
-    layout.tab('play');
-    layer.classList.toggle('hidden');
-  };
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') layer.classList.add('hidden'); });
-  layer.onclick = async (e) => {
-    const r = layer.getBoundingClientRect();
-    const mark = { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height };
-    layer.classList.add('hidden');
-    layout.tab('chat');
-    if (attachFull()) return warn(`한 번에 ${ATTACH_MAX}개까지 보낼 수 있어요`);
-    const shot = await captureFrame(mark);
-    if (shot.dataUrl) {
-      state.attach.push({ dataUrl: shot.dataUrl, mark });
-      drawAttach();
-      if (!input.value.trim()) input.value = '여기 이거 ';
-      input.focus();
-      input.setSelectionRange(input.value.length, input.value.length);
-      fitInput();
-    }
-  };
 
   // ── ↩️ 되돌리기 ──
   // 클로드에게 말할 때마다 그 전 모습이 저절로 남는다. 고르면 그때로 돌아가고, 지금 모습도 남겨 둔다.
@@ -4463,8 +4536,8 @@ window.GBKeys = (function () {
   }
   $('undoBtn').onclick = showUndo;
 
-// 📁 ui/app/07a-모습.js — 🧊 3D 확인 화면: 게임에 넣기 전에 모습을 돌려 보고 · 이상한 곳을 눌러 적고 · 좋으면 넣기
-  // 클로드의 show_model 이 대화에 '모습'(kind: look)을 남기면 가운데 칸에 이 화면이 뜬다.
+// 📁 ui/app/07a-모습.js — 🧊 3D 를 돌려 보는 화면 · 재료 하나를 보고 고치는 페이지 (3D · 그림 · 소리 · 멈춘 게임 화면이 모두 같은 틀)
+  // 클로드의 show_material 이 대화에 '모습'(kind: look)을 남기면 가운데 칸에 이 페이지가 뜬다. 🎨 재료 상자(07c)에서 고른 것도 여기서 열린다.
   // 3D 를 그리는 쪽은 lookPage 하나: 따로 둔 iframe 안에서 혼자 돈다 (게임 · 공방 화면과 섞이지 않게). 모델 파일은 통로로 받아 건네준다.
   function lookPage(THREE, { OrbitControls, GLTFLoader, MeshoptDecoder, RoomEnvironment }) {
     const say = (m, move) => parent.postMessage(m, '*', move || []);
@@ -4519,6 +4592,7 @@ window.GBKeys = (function () {
       item.size = box.getSize(new THREE.Vector3());
       item.r = Math.max(0.01, item.size.length() / 2);
       root.position.set(-c.x, -box.min.y, -c.z); // 가운데에 세우고 발을 바닥에
+      item.face = facing(item);
       got.set(i, item);
     }
     const first = (it) => it.clips.find((c) => /idle|가만/i.test(c.name)) || it.clips[0];
@@ -4529,7 +4603,7 @@ window.GBKeys = (function () {
       if (!now) return;
       const d = away(now);
       ctl.target.copy(mid(now));
-      cam.position.copy(ctl.target).add(new THREE.Vector3(Math.sin(0.55) * 0.95, 0.28, Math.cos(0.55) * 0.95).normalize().multiplyScalar(d));
+      cam.position.copy(ctl.target).add(new THREE.Vector3(Math.sin(0.55) * 0.95 * now.face, 0.28, Math.cos(0.55) * 0.95 * now.face).normalize().multiplyScalar(d));
       reach();
       fitted = now.r;
       dirty = 3;
@@ -4680,6 +4754,60 @@ window.GBKeys = (function () {
       if (wasDark) light(true);
       return page.toDataURL('image/jpeg', 0.85);
     }
+    // 이 모습만 놓고 찍는다 (보고 있던 것은 그대로 둔다)
+    function alone(it, fn) {
+      const keep = now, near = cam.near, far = cam.far;
+      if (keep) scene.remove(keep.root);
+      scene.add(it.root);
+      it.root.updateMatrixWorld(true);
+      floor.visible = false;
+      cam.near = it.r * 0.02; cam.far = it.r * 60;
+      try { return fn(); } finally {
+        cam.near = near; cam.far = far;
+        floor.visible = true;
+        scene.remove(it.root);
+        if (keep) scene.add(keep.root);
+      }
+    }
+    // 앞이 +z 인 모델도 있고 -z 인 모델도 있다. 왼팔 · 오른팔 뼈의 자리로 알고 (왼쪽이 +x 면 +z 를 본다), 뼈가 없으면 눈 · 얼굴이 있는 쪽.
+    // 그것도 모르면 두 쪽을 찍어 자잘한 것이 많은 쪽을 앞으로 본다
+    const SIDES = [[/Left/, 'Right'], [/left/, 'right'], [/L$/, 'R'], [/_l$/, '_r'], [/([_-])L([_-])/, '$1R$2'], [/^L([_-])/, 'R$1']];
+    function bodyFront(it) {
+      const at = new Map(), eyes = [], v = new THREE.Vector3(), c = new THREE.Box3().setFromObject(it.g, true).getCenter(new THREE.Vector3());
+      it.g.traverse((o) => {
+        o.getWorldPosition(v);
+        if (o.isBone) at.set(o.name, v.x);
+        else if (o.isMesh && /eye|mouth|nose|(?<!sur)face|teeth|눈|얼굴/i.test(o.name)) eyes.push(new THREE.Box3().setFromObject(o).getCenter(v).z - c.z);
+      });
+      let left = 0;
+      for (const [name, x] of at) for (const [re, to] of SIDES) if (re.test(name) && at.has(name.replace(re, to))) { left += x - at.get(name.replace(re, to)); break; }
+      if (Math.abs(left) > it.r * 0.05) return Math.sign(left);
+      const z = eyes.reduce((a, b) => a + b, 0) / (eyes.length || 1);
+      return Math.abs(z) > it.r * 0.04 ? Math.sign(z) : 0;
+    }
+    const side = (it, z, k) => mid(it).add(new THREE.Vector3(0.5 * z, 0.22, 0.85 * z).normalize().multiplyScalar(it.r / Math.sin((cam.fov * Math.PI) / 360) * k));
+    function facing(it) {
+      const known = bodyFront(it);
+      if (known) return known;
+      const g = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+      g.canvas.width = g.canvas.height = 96;
+      const busy = (z) => {
+        g.drawImage(snap(192, 192, side(it, z, 0.86), mid(it)).out, 0, 0, 96, 96);
+        const p = g.getImageData(0, 0, 96, 96).data, at = (x, y) => { const k = (y * 96 + x) * 4; return p[k] + p[k + 1] + p[k + 2]; };
+        let sum = 0;
+        for (let y = 1; y < 96; y++) for (let x = 1; x < 96; x++) sum += Math.min(150, Math.abs(at(x, y) - at(x - 1, y)) + Math.abs(at(x, y) - at(x, y - 1)));
+        return sum;
+      };
+      return alone(it, () => (busy(-1) > busy(1) * 1.06 ? -1 : 1));
+    }
+    // 재료 상자의 작은 그림
+    async function thumb(buf) {
+      await load('t', buf);
+      const it = got.get('t'), { out } = alone(it, () => snap(360, 270, side(it, it.face, 0.86), mid(it)));
+      it.root.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); for (const m of [].concat(o.material)) { for (const k in m) if (m[k] && m[k].isTexture) m[k].dispose(); m.dispose(); } } });
+      got.delete('t');
+      return out.toDataURL('image/jpeg', 0.82);
+    }
     // 번호마다 누를 때 보던 각도로 한 장씩 (그 번호는 크게)
     function pinShots() {
       return pins.map((p) => {
@@ -4750,6 +4878,7 @@ window.GBKeys = (function () {
       spin: () => { ctl.autoRotate = !ctl.autoRotate; return ctl.autoRotate; },
       unpin: (d) => { pins.splice(d.k, 1).forEach((p) => p.el.remove()); number(); },
       sheet: (d) => sheet(d.i),
+      thumb: (d) => thumb(d.buf),
       pinShots: () => pinShots(),
     };
     addEventListener('message', async (ev) => {
@@ -4774,89 +4903,129 @@ window.GBKeys = (function () {
     } catch (e) { bad(e); }
     <\/script>`;
 
-  // ── 공방 화면 쪽 ──
+  // 3D 를 그리는 iframe 하나: { ready, do(할 일, 더, 넘길 것), close }. hear 는 누른 자리 · 보여 준 모습 같은 소식을 받는다
+  function viewer3d(where, hear) {
+    const f = document.createElement('iframe'), wait = new Map();
+    let seq = 0, ok, no;
+    const ready = new Promise((a, b) => { ok = a; no = b; });
+    ready.catch(() => {});
+    const late = setTimeout(() => no(new Error('3D 화면이 열리지 않아요')), 40000);
+    const on = (ev) => {
+      const d = ev.data;
+      if (ev.source !== f.contentWindow || !d) return;
+      if (d.type === 'look-done') wait.get(d.id)?.(d);
+      else if (d.type === 'look-ready') ok();
+      else if (d.type === 'look-bad') no(new Error(/fetch|import|load/i.test(d.error) ? '3D 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요' : /webgl/i.test(d.error) ? '3D 그림을 그리지 못했어요 (그래픽 카드)' : d.error));
+      else hear?.(d);
+    };
+    window.addEventListener('message', on);
+    f.title = '3D 모습';
+    f.setAttribute('sandbox', 'allow-scripts');
+    f.srcdoc = lookHtml();
+    where.prepend(f);
+    return {
+      ready,
+      do: (what, more = {}, move = [], ms = 40000) => new Promise((resolve, reject) => {
+        if (!f.contentWindow) return reject(new Error('3D 화면이 닫혔어요'));
+        const id = ++seq, t = setTimeout(() => { wait.delete(id); reject(new Error('3D 화면이 답하지 않아요')); }, ms);
+        wait.set(id, (d) => { clearTimeout(t); wait.delete(id); if (d.error) reject(new Error(d.error)); else resolve(d.out); });
+        f.contentWindow.postMessage({ type: 'look-do', id, do: what, ...more }, '*', move);
+      }),
+      close() { clearTimeout(late); window.removeEventListener('message', on); f.remove(); no(new Error('닫았어요')); for (const w of [...wait.values()]) w({ error: '닫았어요' }); },
+    };
+  }
+
+  // ── 공방 화면 쪽: 무엇을 열어도 이 페이지 하나 ──
+  // 누르면 번호 → 적기 → 🔧 이렇게 고쳐 줘 → (새것이 나오면) 👍 좋아
+  // 여는 것(it)은 네 가지: 클로드가 보여 준 것(대화의 'look' 항목) · 재료 상자에서 고른 것(it.mat) · 멈춘 게임 화면(it.screen)
+  // 그리는 쪽(look.v)은 종류마다 다르지만 시키는 말이 같다: load · show · unpin · pinShots · sheet  (3D 는 위의 viewer3d, 그림 · 소리는 07b)
+  const LOOK = {
+    model: { ic: '🧊', n: '모습', go: '돌려 보기', how: '끌면 돌아가요', pin: '고치고 싶은 곳을 눌러요' },
+    pic: { ic: '🖼️', n: '그림', go: '크게 보기', how: '끌면 움직여요', pin: '고치고 싶은 곳을 눌러요' },
+    sound: { ic: '🔊', n: '소리', go: '들어 보기', how: '▶ 로 들어요', pin: '고치고 싶은 때를 물결에서 눌러요' },
+    screen: { ic: '📍', n: '화면', go: '보기', how: '게임은 잠깐 멈췄어요', pin: '고치고 싶은 곳을 눌러요' },
+  };
+  const lookOf = (d) => LOOK[d?.what || 'model'];
+  const lookNamed = (d) => (d.title.endsWith(lookOf(d).n) ? d.title : `${d.title} ${lookOf(d).n}`); // "문 소리 소리"가 되지 않게
   const lookBox = $('lookLayer');
-  // it: 보고 있는 모습 · m: 몇 번째 것 · pins: 누른 자리 [{ info, text }] · frame 은 화면이 떠 있는 동안만
-  const look = { it: null, m: 0, pins: [], frame: null, ready: null, wait: new Map(), seq: 0, sending: false, dark: false };
+  // it: 보고 있는 것 · m: 몇 번째 것 · pins: 누른 자리 [{ info, text }] · whole: 전체에 할 말 · v: 그리는 쪽
+  const look = { it: null, m: 0, pins: [], whole: '', v: null, ready: null, sending: false, sent: false, dark: false, loaded: false, secs: 0, stale: false };
   const CLIP_NAMES = [[/idle|stand/i, '가만히'], [/walk/i, '걷기'], [/run/i, '달리기'], [/jump/i, '점프'], [/scare|pounce/i, '덮치기'], [/attack|hit|punch/i, '공격'], [/kill|catch|grab/i, '잡기'], [/^pop|open/i, '튀어나오기'], [/close/i, '닫기'], [/sleep/i, '잠자기'], [/sit/i, '앉기'], [/fly/i, '날기'], [/wave|hello/i, '인사'], [/look/i, '두리번'], [/alert/i, '알아채기'], [/death|die|dead/i, '쓰러지기'], [/dance|win/i, '신나기']];
   const clipName = (n) => (CLIP_NAMES.find(([re]) => re.test(n)) || [0, n.replace(/^.*\|/, '').slice(0, 12) || '움직임'])[1];
-  const lookOn = () => !lookBox.classList.contains('hidden');
-  function lookDo(what, more = {}, move = [], ms = 40000) {
-    return new Promise((resolve, reject) => {
-      if (!look.frame) return reject(new Error('3D 화면이 닫혔어요'));
-      const id = ++look.seq, t = setTimeout(() => { look.wait.delete(id); reject(new Error('3D 화면이 답하지 않아요')); }, ms);
-      look.wait.set(id, (d) => { clearTimeout(t); look.wait.delete(id); if (d.error) reject(new Error(d.error)); else resolve(d.out); });
-      look.frame.contentWindow.postMessage({ type: 'look-do', id, do: what, ...more }, '*', move);
-    });
-  }
+  const lookOn = () => !!look.it || box.on;
+  const lookAsks = () => !!look.it && !look.it.mat && !look.it.screen; // 클로드가 보여 준 것을 보는 중
+  const lookBusy = () => !!look.it && (look.pins.length > 0 || !!look.whole.trim()); // 적는 중: 다른 것으로 바꾸지 않는다
+  const lookDo = (...a) => (look.v ? look.v.do(...a) : Promise.reject(new Error('화면이 닫혔어요')));
   const lookTry = (what, more) => lookDo(what, more).catch(() => null); // 단추처럼 실패해도 그만인 것
-  window.addEventListener('message', (ev) => {
-    const d = ev.data;
-    if (!look.frame || ev.source !== look.frame.contentWindow || !d) return;
-    if (d.type === 'look-done') look.wait.get(d.id)?.(d);
-    if (d.type === 'look-ready') look.started?.();
-    if (d.type === 'look-bad') look.failed?.(new Error(/fetch|import|load/i.test(d.error) ? '3D 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요' : d.error));
+  const stageFor = (what, where, hear) => (what === 'model' ? viewer3d(where, hear) : what === 'sound' ? soundStage(where, hear) : picStage(where, hear));
+  function lookHear(d) {
     if (d.type === 'look-touch') $('lookSpin').classList.remove('on');
-    if (d.type === 'look-shown') drawClips(d);
+    if (d.type === 'look-shown') { look.secs = d.secs || 0; drawClips(d); }
     if (d.type === 'look-full') lookSay('번호는 다섯 개까지예요. 먼저 보내고 또 고쳐요');
+    if (d.type === 'look-time') drawSoundBar(d);
     if (d.type === 'look-pin') {
       look.pins.push({ info: d.info, text: '' });
+      look.sent = false;
       $('lookPause')?.classList.remove('on');
       drawLookAsk();
-      $('lookAsk').querySelector(`input[data-k="${look.pins.length - 1}"]`)?.focus();
+      if (!TOUCH) $('lookAsk').querySelector(`input[data-k="${look.pins.length - 1}"]`)?.focus(); // 휴대폰은 자판이 올라와 화면을 가린다: 적을 때 누르게
     }
-  });
+  }
   function lookSay(text) {
     $('lookLoad').textContent = text || '';
     $('lookLoad').classList.toggle('hidden', !text);
     if (text && look.it && look.loaded) setTimeout(() => { if ($('lookLoad').textContent === text) lookSay(''); }, 2600);
   }
-  // 모습 화면을 연다 (같은 모습이 이미 열려 있으면 그대로). 다 불러오면 끝난다
+  // 페이지를 연다 (같은 것이 이미 열려 있으면 그대로). 다 불러오면 끝난다
   function openLook(it) {
     if (look.it?.data.id === it.data.id && look.ready) return look.ready;
     shutLook(true);
-    const d = it.data;
-    Object.assign(look, { it, m: 0, pins: [], dark: false, sending: false, loaded: false });
-    pausePreview(); // 게임은 잠깐 쉰다 (닫으면 다시 불러온다)
-    lookBox.classList.remove('hidden');
-    $('lookTitle').textContent = `🧊 ${d.title}`;
+    const d = it.data, what = d.what || 'model';
+    Object.assign(look, { it, m: 0, pins: [], whole: '', dark: false, sending: false, sent: false, loaded: false, secs: 0 });
+    if (!it.screen) pausePreview(); // 게임은 잠깐 쉰다 (닫으면 다시 불러온다)
+    lookBox.dataset.what = what;
+    $('lookTitle').textContent = it.mat ? d.title : `${lookOf(d).ic} ${d.title}`;
+    $('lookName').classList.toggle('hidden', !it.mat);
     $('lookTabs').innerHTML = d.models.length > 1 ? d.models.map((m, i) => `<button data-i="${i}"${i ? '' : ' class="on"'}>${esc(m.label)}</button>`).join('') : '';
     $('lookTabs').querySelectorAll('button').forEach((b) => (b.onclick = () => pickLook(Number(b.dataset.i))));
     $('lookTabs').classList.toggle('hidden', d.models.length < 2);
     $('lookClips').innerHTML = '';
     $('lookDark').classList.remove('on');
     $('lookSpin').classList.add('on');
+    drawMid();
+    drawDock();
     drawLookAsk();
-    lookSay('3D 화면 여는 중…');
-    const f = document.createElement('iframe');
-    f.title = '3D 모습';
-    f.setAttribute('sandbox', 'allow-scripts');
-    look.frame = f;
-    const started = new Promise((res, rej) => { look.started = res; look.failed = rej; setTimeout(() => rej(new Error('3D 화면이 열리지 않아요')), 40000); });
-    f.srcdoc = lookHtml();
-    $('lookStage').prepend(f);
+    lookSay(what === 'model' ? '3D 화면 여는 중…' : '여는 중…');
+    const v = look.v = stageFor(what, $('lookStage'), lookHear);
     look.ready = (async () => {
-      await started;
-      const mine = () => look.frame === f;
-      for (let i = 0; i < d.models.length && mine(); i++) { // 첫 모습이 먼저 보이고, 나머지는 보는 동안 받는다
-        if (!i) lookSay(`모습 받는 중… (${(d.models[0].bytes / 1e6).toFixed(1)}MB)`);
-        const buf = await net.blob(d.models[i].url).then((b) => b.arrayBuffer(), () => { throw new Error('이 모습은 오래돼서 치웠어요'); });
+      await v.ready;
+      const mine = () => look.v === v;
+      for (let i = 0; i < d.models.length && mine(); i++) { // 첫 것이 먼저 보이고, 나머지는 보는 동안 받는다
+        if (!i && d.models[0].bytes > 3e5) lookSay(`받는 중… (${(d.models[0].bytes / 1e6).toFixed(1)}MB)`);
+        const blob = await lookBlob(d.models[i]);
+        const buf = what === 'model' ? await blob.arrayBuffer() : blob;
         if (!mine()) return;
-        await lookDo('load', { i, buf, show: i === look.m }, [buf]);
+        await v.do('load', { i, buf, show: i === look.m }, what === 'model' ? [buf] : []);
         if (!i) { look.loaded = true; lookSay(''); }
       }
     })();
-    look.ready.catch((e) => { if (look.frame === f) { look.loaded = false; lookSay(`⚠️ ${e.message}`); } });
+    look.ready.catch((e) => { if (look.v === v) { look.loaded = false; lookSay(`⚠️ ${e.message}`); } });
     return look.ready;
   }
-  // quiet: 게임 미리보기를 다시 부르지 않는다 (다른 모습으로 바꿀 때 · 화면을 떠날 때)
+  const lookBlob = (m) => (m.blob ? Promise.resolve(m.blob) : m.file ? matBlob(m.file) : net.blob(m.url)).catch(() => { throw new Error(m.file ? '이 재료를 받지 못했어요' : '오래돼서 치웠어요'); });
+  // quiet: 게임 미리보기를 다시 부르지 않는다 (다른 것으로 바꿀 때 · 화면을 떠날 때). 재료 상자를 보던 중이면 목록으로
   function shutLook(quiet = false) {
     if (!look.it) return;
-    look.frame?.remove();
-    for (const f of look.wait.values()) f({ error: '닫았어요' });
-    Object.assign(look, { it: null, frame: null, ready: null, pins: [], loaded: false });
-    lookBox.classList.add('hidden');
-    if (!quiet && document.body.dataset.view === 'make' && !layout.closed('play')) resumePreview();
+    const screen = look.it.screen;
+    look.v?.close();
+    Object.assign(look, { it: null, v: null, ready: null, pins: [], whole: '', loaded: false });
+    drawMid();
+    if (screen) { // 멈춰 둔 게임을 그 자리에서 이어서 (그동안 게임이 바뀌었으면 새로)
+      freezeGame(false);
+      if (look.stale && !quiet) scheduleReload();
+      look.stale = false;
+    } else if (!quiet && !box.on && document.body.dataset.view === 'make' && !layout.closed('play')) resumePreview();
+    if (box.on) drawBox();
     drawDock();
   }
   async function pickLook(i) {
@@ -4868,7 +5037,7 @@ window.GBKeys = (function () {
     await lookTry('show', { i });
   }
   function drawClips(d) {
-    const names = d.clips.slice(0, 8);
+    const names = (d.clips || []).slice(0, 8);
     $('lookClips').innerHTML = names.length ? `<button class="on" id="lookPause" title="움직임 멈추기 · 다시 움직이기">⏯</button>${names.length > 1 ? names.map((n) => `<button data-n="${esc(n)}"${n === d.clip ? ' class="on"' : ''}>${esc(clipName(n))}</button>`).join('') : ''}` : '';
     if (!names.length) return;
     $('lookPause').onclick = async () => $('lookPause').classList.toggle('on', !!(await lookTry('pause')));
@@ -4881,99 +5050,135 @@ window.GBKeys = (function () {
   document.querySelectorAll('#lookTurn [data-t]').forEach((b) => (b.onclick = () => { $('lookSpin').classList.remove('on'); lookTry('turn', { how: b.dataset.t }); }));
   $('lookSpin').onclick = async () => $('lookSpin').classList.toggle('on', !!(await lookTry('spin')));
   $('lookDark').onclick = () => { look.dark = !look.dark; $('lookDark').classList.toggle('on', look.dark); lookTry('light', { dark: look.dark }); };
-  $('lookClose').onclick = () => shutLook();
+  $('lookBack').onclick = () => (look.it?.screen ? shutLook() : openBox());
 
-  // 아래 칸: 물어보는 말 · 번호마다 적는 칸 · 👍 좋아 / 🔧 고쳐 줘
+  // 아래 칸: 물어보는 말 · 번호마다 적는 칸 · 전체에 할 말 · 👍 좋아 / 🔧 고쳐 줘
   function drawLookAsk() {
-    const box = $('lookAsk'), d = look.it?.data;
-    if (!d) { box.innerHTML = ''; return; }
-    const many = d.models.length > 1, name = d.models[look.m].label;
-    if (!d.open && !look.pins.length) { // 지나간 모습도 이상한 곳을 누르면 또 고쳐 달라고 할 수 있다
-      box.innerHTML = `<div class="lq">${d.answer === 'ok' ? '👍 이 모습으로 정했어요' : d.answer === 'fix' ? '🔧 고쳐 달라고 했어요. 새 모습이 나오면 여기에 떠요' : '지나간 모습이에요'}${d.answer === 'fix' ? '' : '<small>더 고치고 싶은 곳이 있으면 그곳을 눌러요</small>'}</div>`;
-      return;
-    }
-    const typed = document.activeElement?.closest?.('#lookAsk') ? document.activeElement.dataset.k : null;
-    box.innerHTML = look.pins.length
-      ? `<div class="lpins">${look.pins.map((p, k) => `<div class="lpin"><b>${k + 1}</b><input data-k="${k}" maxlength="200" value="${esc(p.text)}" placeholder="여기를 어떻게 고칠까?" enterkeyhint="done"><button data-x="${k}" aria-label="${k + 1}번 지우기">✕</button></div>`).join('')}</div>
-        <div class="lbtns"><span class="lhint">더 고칠 곳이 있으면 또 눌러요</span><button class="btn btn-make" id="lookFix">🔧 이렇게 고쳐 줘</button></div>`
-      : `<div class="lq">${esc(d.question || '이 모습 어때요?')}<small>끌면 돌아가요 · 이상한 곳이 있으면 그곳을 눌러요</small></div>
-        <div class="lbtns"><button class="btn btn-play" id="lookOk">👍 ${many ? `‘${esc(name)}’${jo(name, '이', '가')} 좋아!` : '좋아! 게임에 넣어 줘'}</button></div>`;
-    box.querySelectorAll('input').forEach((x) => {
-      x.oninput = () => { look.pins[Number(x.dataset.k)].text = x.value; };
-      x.onkeydown = (e) => { if (e.key === 'Enter' && !e.isComposing) x.blur(); };
+    const el = $('lookAsk'), d = look.it?.data;
+    if (!d) { el.innerHTML = ''; return; }
+    const W = lookOf(d), many = d.models.length > 1, name = d.models[look.m].label, mine = !lookAsks();
+    const answered = { ok: `👍 이 ${W.n}${jo(W.n, '으', '')}로 정했어요`, fix: `🔧 고쳐 달라고 했어요. 새 ${W.n}${jo(W.n, '이', '가')} 나오면 여기에 떠요` };
+    const say = look.sent ? ['🔧 보냈어요!', '클로드가 다 고치면 새것을 여기에서 보여 줘요']
+      : d.open ? [d.question || `이 ${W.n} 어때요?`, `${W.how} · 이상하면 ${W.pin}`]
+        : mine ? ['', `${W.how} · ${W.pin}`]
+          : [answered[d.answer] || `지나간 ${W.n}${jo(W.n, '이에', '예')}요`, d.answer === 'fix' ? '' : `더 고치려면 ${W.pin}`];
+    const at = document.activeElement?.closest?.('#lookAsk') ? document.activeElement.id || document.activeElement.dataset.k : null;
+    el.innerHTML = (look.pins.length
+      ? `<div class="lpins">${look.pins.map((p, k) => `<div class="lpin"><b>${k + 1}</b>${d.what === 'sound' ? `<button data-p="${k}" title="여기부터 듣기" aria-label="${k + 1}번부터 듣기">▶</button>` : ''}<input data-k="${k}" maxlength="200" value="${esc(p.text)}" placeholder="${d.what === 'sound' ? `${p.info.t.toFixed(1)}초: ` : ''}여기를 어떻게 고칠까?" enterkeyhint="done"><button data-x="${k}" aria-label="${k + 1}번 지우기">✕</button></div>`).join('')}</div>`
+      : `<div class="lq">${esc(say[0])}${say[1] ? `<small>${esc(say[1])}</small>` : ''}</div>`)
+      + `<div class="lbtns"><input id="lookWhole" maxlength="400" value="${esc(look.whole)}" placeholder="${look.pins.length ? '전체에 할 말이 더 있으면 적어요' : '전체를 바꾸고 싶으면 여기에 적어요'}" enterkeyhint="done"><button class="btn btn-make" id="lookFix">🔧 이렇게 고쳐 줘</button>${d.open ? `<button class="btn btn-play" id="lookOk">👍 ${many ? `‘${esc(name)}’${jo(name, '이', '가')} 좋아!` : '좋아! 게임에 넣어 줘'}</button>` : ''}</div>`;
+    const btns = () => { // 적은 것이 있으면 🔧, 없으면 👍
+      const typed = look.pins.length > 0 || !!look.whole.trim();
+      $('lookFix').classList.toggle('hidden', !typed);
+      $('lookOk')?.classList.toggle('hidden', typed);
+    };
+    btns();
+    el.querySelectorAll('input').forEach((x) => {
+      x.oninput = () => { if (x.id) { look.whole = x.value; btns(); } else look.pins[Number(x.dataset.k)].text = x.value; };
+      x.onkeydown = (e) => { if (e.key === 'Enter' && !e.isComposing) { x.blur(); if (x.id && x.value.trim() && !TOUCH) answerLook('fix'); } };
     });
-    box.querySelectorAll('[data-x]').forEach((b) => (b.onclick = () => { const k = Number(b.dataset.x); look.pins.splice(k, 1); lookTry('unpin', { k }); drawLookAsk(); }));
-    if (typed != null) box.querySelector(`input[data-k="${typed}"]`)?.focus();
+    el.querySelectorAll('[data-x]').forEach((b) => (b.onclick = () => { const k = Number(b.dataset.x); look.pins.splice(k, 1); lookTry('unpin', { k }); drawLookAsk(); }));
+    el.querySelectorAll('[data-p]').forEach((b) => (b.onclick = () => lookTry('play', { from: Math.max(0, look.pins[Number(b.dataset.p)].info.t - 0.15) })));
+    if (at != null) (at === 'lookWhole' ? $('lookWhole') : el.querySelector(`input[data-k="${at}"]`))?.focus();
     if ($('lookOk')) $('lookOk').onclick = () => answerLook('ok');
-    if ($('lookFix')) $('lookFix').onclick = () => answerLook('fix');
+    $('lookFix').onclick = () => answerLook('fix');
   }
   function dropPins() {
     look.pins.forEach(() => lookTry('unpin', { k: 0 }));
     look.pins = [];
+    look.whole = '';
   }
   async function answerLook(act) {
     if (look.sending || !look.it) return;
-    const it = look.it, d = it.data, name = d.models[look.m].label, many = d.models.length > 1;
-    const pins = look.pins.map((p) => ({ ...p, text: p.text.trim() }));
+    const it = look.it, d = it.data, W = lookOf(d), name = d.models[look.m].label, many = d.models.length > 1;
+    const pins = look.pins.map((p) => ({ ...p, text: p.text.trim() })), whole = look.whole.trim();
     look.sending = true;
     const btn = $(act === 'ok' ? 'lookOk' : 'lookFix');
     btn.disabled = true;
     let images = [];
-    if (act === 'fix') images = ((await lookTry('pinShots')) || []).map((dataUrl) => ({ dataUrl }));
-    const text = act === 'ok' ? `👍 ${d.title}: ${many ? `‘${name}’ 모습이` : '이 모습이'} 좋아! 게임에 넣어 줘`
-      : `🔧 ${d.title} 모습을 고쳐 줘${many ? ` (‘${name}’)` : ''}\n${pins.map((p, k) => `${k + 1}. ${p.text || '여기가 이상해'}`).join('\n')}`;
-    const r = await post('/api/message', { project: state.project, text, images, files: [], from: myName(), look: { id: d.id, act, m: look.m, pins: pins.map((p) => p.info) } });
+    if (act === 'fix') {
+      // 누른 자리마다 사진 (그림 · 화면은 한 장에 모두). 번호 없이 적은 것은 클로드가 아직 못 본 것일 때만 전체 사진 한 장
+      images = pins.length ? (await lookTry('pinShots')) || [] : it.mat && d.what !== 'sound' ? [await lookTry('sheet', { i: look.m })] : it.screen ? (await lookTry('pinShots')) || [] : [];
+      images = images.filter(Boolean).map((dataUrl) => ({ dataUrl }));
+    }
+    const what = it.screen ? '게임 화면에서 여기를' : `${lookNamed(d)}${it.mat && many ? ` ${name}번` : ''}`;
+    const lines = [...pins.map((p, k) => `${k + 1}. ${p.text || '여기가 이상해'}`), ...(whole ? [whole] : [])].join('\n');
+    const text = act === 'ok' ? `👍 ${d.title}: ${many ? `‘${name}’ ${W.n}` : `이 ${W.n}`}${jo(W.n, '이', '가')} 좋아! 게임에 넣어 줘`
+      : `🔧 ${what}${it.screen ? '' : jo(it.mat && many ? `${name}번` : W.n, '을', '를')} 고쳐 줘${!it.mat && many ? ` (‘${name}’)` : ''}\n${lines}`;
+    const info = pins.map((p) => p.info);
+    const r = await post('/api/message', { project: state.project, text, images, files: [], from: myName(),
+      look: it.screen ? { screen: true, pins: info } : it.mat ? { part: d.models[look.m].file.path, pins: info, secs: look.secs } : { id: d.id, act, m: look.m, pins: info, secs: look.secs } });
     look.sending = false;
     if (look.it?.data.id !== d.id) return;
     if (r.error) { btn.disabled = false; return lookSay(`⚠️ 못 보냈어요: ${r.error}`); }
     layout.tab('chat');
-    if (act === 'ok') return shutLook();
+    if (act === 'ok') return goGame();
     dropPins();
+    if (it.screen) return shutLook();
+    look.sent = !!it.mat;
     drawLookAsk();
   }
-  // 대화에 새 모습이 왔다 · 예전 것이 닫혔다
+  // 대화에 새것이 왔다 · 예전 것이 닫혔다
   const lastLook = () => [...state.items.values()].filter((x) => x.data.kind === 'look').at(-1) || null;
   const openAsk = () => { const it = lastLook(); return it?.data.open ? it : null; };
-  // 아직 안 고른 모습이 있으면 가운데에 연다 (만들기 화면에 있고 가운데 칸이 펴져 있을 때). 열려 있으면 true
+  // 아직 안 고른 것이 있으면 가운데에 연다 (만들기 화면에 있고 가운데 칸이 펴져 있을 때). 가운데에 게임 대신 다른 것이 떠 있게 되면 true
   function lookHere() {
     const it = openAsk();
     if (!it || document.body.dataset.view !== 'make' || layout.closed('play')) return false;
+    if (look.it?.data.id !== it.data.id && (lookBusy() || (box.on && !look.it))) { // 적는 중이거나 상자를 둘러보는 중이면 뺏지 않고 ✨ 로만 알린다
+      if (box.on && !look.it) drawBox();
+      $('midBox').classList.add('new');
+      return true;
+    }
     openLook(it).catch(() => {});
     return true;
   }
   // 대화의 카드 · 아래 알림에서 눌렀을 때
   function showLook(it) {
     layout.open('play');
+    layout.tab('play');
     openLook(it).catch(() => {});
   }
   function lookPatched(it) {
     if (look.it?.data.id === it.data.id && !look.sending) {
-      if (it.data.answer === 'ok') shutLook(); // 다른 화면에서 좋아를 눌렀다
+      if (it.data.answer === 'ok') goGame(); // 다른 화면에서 좋아를 눌렀다
       else { if (!it.data.open) dropPins(); drawLookAsk(); }
-    }
+    } else if (box.on && !look.it) drawBox();
     if (!state.working) drawDock();
   }
-  // 다시 이어졌을 때(hello): 보던 모습을 새 목록의 것으로 바꿔 끼운다
+  // 다시 이어졌을 때(hello): 보던 것을 새 목록의 것으로 바꿔 끼운다
   function lookBack() {
-    const it = look.it && state.items.get(look.it.data.id);
-    if (it) { look.it = it; drawLookAsk(); } else shutLook();
+    if (lookAsks()) {
+      const it = state.items.get(look.it.data.id);
+      if (it) { look.it = it; drawLookAsk(); } else shutLook();
+    }
+    if (box.on) loadBox();
     lookHere();
     drawDock();
   }
-  // 클로드가 볼 네 방향 사진
-  async function lookSheets(id) {
+  // 클로드가 볼 사진: 화면에 띄우면서 찍는다. 아이가 다른 것을 보거나 적는 중이면 안 보이는 곳에서 찍는다
+  async function lookSheets(id, hid) {
     const it = state.items.get(id);
-    if (!it) return { error: '모습이 아직 안 왔어요', sheets: [] };
-    const was = look.it?.data.id === id;
+    if (!it) return { error: '아직 안 왔어요', sheets: [] };
+    const n = Math.min(3, it.data.models.length), sheets = [];
+    let away = null;
     try {
-      await openLook(it);
-      const sheets = [];
-      for (let i = 0; i < Math.min(3, it.data.models.length); i++) sheets.push(await lookDo('sheet', { i }));
+      let v;
+      if (!hid && look.it?.data?.id === id) { await look.ready; v = look.v; }
+      else {
+        v = away = stageFor(it.data.what || 'model', $('lookHid'));
+        await v.ready;
+        for (let i = 0; i < n; i++) {
+          const b = await lookBlob(it.data.models[i]), buf = (it.data.what || 'model') === 'model' ? await b.arrayBuffer() : b;
+          await v.do('load', { i, buf }, buf === b ? [] : [buf]);
+        }
+      }
+      for (let i = 0; i < n; i++) sheets.push(await v.do('sheet', { i }));
       return { sheets };
     } catch (e) {
-      return { error: e.message, sheets: [] };
+      return hid || away ? { error: e.message, sheets: [] } : lookSheets(id, true); // 찍는 사이에 화면을 닫았다: 안 보이는 곳에서 다시
     } finally {
-      if (!was && look.it && (document.body.dataset.view !== 'make' || layout.closed('play'))) shutLook(true); // 다른 화면에 있으면 찍기만 하고 닫는다
+      away?.close();
     }
   }
   // 게임이 조립한 모습 꺼내기 (GB_TEST.model)
@@ -4985,7 +5190,581 @@ window.GBKeys = (function () {
       try { preview.contentWindow.postMessage({ type: 'gb-model', id, name }, '*'); } catch (e) { clearTimeout(t); waiting.delete(id); resolve({ error: String(e) }); }
     });
   }
+// 📁 ui/app/07b-그림-소리.js — 🖼️ 그림 크게 보기 · 🔊 소리 듣기 (재료 페이지 07a 의 가운데 칸). 3D 와 시키는 말이 같다: load · show · unpin · pinShots · sheet
+  // 번호 동그라미 (사진에 그릴 때)
+  function drawPin(g, n, x, y, r) {
+    g.lineWidth = r * 0.18;
+    g.strokeStyle = '#ff2b4a';
+    g.beginPath(); g.arc(x, y, r * 1.5, 0, 7); g.stroke();
+    g.fillStyle = '#ff2b4a';
+    g.beginPath(); g.arc(x + r * 1.5, y - r * 1.5, r * 0.85, 0, 7); g.fill();
+    g.fillStyle = '#fff';
+    g.font = `bold ${Math.round(r * 1.1)}px sans-serif`;
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(n, x + r * 1.5, y - r * 1.5 + 1);
+  }
+  const doer = (ask, shut) => ({
+    ready: Promise.resolve(),
+    do: async (what, more = {}) => { if (!ask[what]) throw new Error(`${what}?`); const r = await ask[what](more); return r === undefined ? null : r; },
+    close: shut,
+  });
 
+  // ── 🖼️ 그림 · 📍 멈춘 게임 화면 ── 끌어서 옮기고, 바퀴 · 두 손가락 · ＋－ 로 키우고, 누르면 번호 (자리는 그림의 0~1)
+  function picStage(where, hear) {
+    const el = document.createElement('div');
+    el.className = 'picStage';
+    el.innerHTML = '<div class="picIn"></div>';
+    where.prepend(el);
+    const inn = el.firstChild, got = new Map(), urls = [], pts = new Map(), whole = !!look.it?.screen;
+    let now = null, k = 1, x = 0, y = 0, pins = [], down = null, pinch = 0, moved = false;
+    const fitK = () => Math.min((el.clientWidth - 12) / now.w, (el.clientHeight - 12) / now.h);
+    const lift = whole ? 0 : 26; // 아래 단추 줄에 가리지 않게 조금 위로
+    function place() {
+      if (!now) return;
+      inn.style.width = `${now.w * k}px`;
+      inn.style.height = `${now.h * k}px`;
+      inn.style.transform = `translate(${el.clientWidth / 2 + x - (now.w * k) / 2}px, ${el.clientHeight / 2 - lift + y - (now.h * k) / 2}px)`;
+      for (const p of pins) { p.el.style.left = `${p.info.x * 100}%`; p.el.style.top = `${p.info.y * 100}%`; }
+    }
+    function home() {
+      if (!now || !el.clientWidth) return;
+      k = Math.max(0.001, whole ? fitK() : Math.min(fitK() * 0.86, 24));
+      x = y = 0;
+      place();
+    }
+    function zoom(by, cx = el.clientWidth / 2, cy = el.clientHeight / 2 - lift) {
+      if (!now) return;
+      const k2 = Math.max(fitK() * 0.4, Math.min(fitK() * 12, k * by)), f = k2 / k, ox = cx - el.clientWidth / 2, oy = cy - el.clientHeight / 2 + lift;
+      x = ox - (ox - x) * f;
+      y = oy - (oy - y) * f;
+      k = k2;
+      place();
+    }
+    function show(i) {
+      const it = got.get(i);
+      if (!it) return;
+      now = it;
+      inn.replaceChildren(it.img);
+      pins = [];
+      it.img.style.imageRendering = it.dots ? 'pixelated' : ''; // 점으로 찍은 그림은 또렷하게
+      home();
+      hear?.({ type: 'look-shown', i, clips: [] });
+    }
+    el.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const r = el.getBoundingClientRect();
+      zoom(Math.exp(-e.deltaY * 0.0014), e.clientX - r.left, e.clientY - r.top);
+    }, { passive: false });
+    const span = () => { const [a, b] = [...pts.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+    el.addEventListener('pointerdown', (e) => {
+      try { el.setPointerCapture(e.pointerId); } catch (err) { /* 이미 뗀 손가락 */ }
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pts.size === 1) { down = { x: e.clientX, y: e.clientY, t: Date.now() }; moved = false; } else if (pts.size === 2) { moved = true; pinch = span(); }
+    });
+    el.addEventListener('pointermove', (e) => {
+      const p = pts.get(e.pointerId);
+      if (!p || !now) return;
+      const dx = e.clientX - p.x, dy = e.clientY - p.y;
+      if (pts.size === 1 && !moved && Math.hypot(e.clientX - down.x, e.clientY - down.y) <= 7) return;
+      moved = true;
+      p.x = e.clientX;
+      p.y = e.clientY;
+      if (pts.size === 1) { x += dx; y += dy; place(); }
+      if (pts.size === 2) {
+        const r = el.getBoundingClientRect(), [a, b] = [...pts.values()], d = span();
+        zoom(d / (pinch || d), (a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top);
+        pinch = d;
+      }
+    });
+    const up = (e) => {
+      const last = pts.size === 1;
+      if (!pts.delete(e.pointerId) || e.type !== 'pointerup' || !last || moved || !now || !hear || Date.now() - down.t > 700) return;
+      const r = inn.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+      if (px < 0 || px > 1 || py < 0 || py > 1) return;
+      if (pins.length >= 5) return hear({ type: 'look-full' });
+      const pin = { info: { x: Math.round(px * 1000) / 1000, y: Math.round(py * 1000) / 1000 }, el: document.createElement('div') };
+      pin.el.className = 'lkpin';
+      inn.appendChild(pin.el);
+      pins.push(pin);
+      number();
+      hear({ type: 'look-pin', info: pin.info });
+    };
+    el.addEventListener('pointerup', up);
+    el.addEventListener('pointercancel', up);
+    function number() { pins.forEach((p, i) => (p.el.textContent = i + 1)); place(); }
+    function shot(it, marks) {
+      const big = Math.max(it.w, it.h), s = big > 1024 ? 1024 / big : big < 400 ? Math.max(1, Math.floor(400 / big)) : 1; // 아주 작은 그림은 키워서
+      const c = document.createElement('canvas'), g = c.getContext('2d');
+      c.width = Math.max(1, Math.round(it.w * s));
+      c.height = Math.max(1, Math.round(it.h * s));
+      g.fillStyle = '#8a8f9c'; // 비치는 곳은 회색
+      g.fillRect(0, 0, c.width, c.height);
+      g.imageSmoothingEnabled = !it.dots;
+      g.drawImage(it.img, 0, 0, c.width, c.height);
+      marks.forEach((p, i) => drawPin(g, i + 1, p.info.x * c.width, p.info.y * c.height, Math.max(9, Math.max(c.width, c.height) * 0.02)));
+      return c.toDataURL('image/jpeg', 0.86);
+    }
+    const ro = new ResizeObserver(() => { if (now && Math.abs(x) + Math.abs(y) < 1 && !pts.size) home(); else place(); });
+    ro.observe(el);
+    return doer({
+      load: async (d) => {
+        const img = new Image(), u = URL.createObjectURL(d.buf);
+        urls.push(u);
+        img.draggable = false;
+        img.alt = '';
+        await new Promise((ok, no) => { img.onload = ok; img.onerror = () => no(new Error('이 그림을 열지 못했어요')); img.src = u; });
+        got.set(d.i, { img, w: img.naturalWidth || 512, h: img.naturalHeight || 512, dots: Math.max(img.naturalWidth, img.naturalHeight) <= 160 && !/svg/.test(d.buf.type) }); // 크기를 안 적은 SVG 는 512
+        if (d.show) show(d.i);
+      },
+      show: (d) => show(d.i),
+      zoom: (d) => zoom(d.by),
+      home,
+      back: () => { el.dataset.back = (Number(el.dataset.back || 0) + 1) % 3; },
+      unpin: (d) => { pins.splice(d.k, 1).forEach((p) => p.el.remove()); number(); },
+      sheet: (d) => shot(got.get(d.i), []),
+      pinShots: () => (now ? [shot(now, pins)] : []),
+    }, () => { ro.disconnect(); el.remove(); urls.forEach((u) => URL.revokeObjectURL(u)); });
+  }
+
+  // ── 🔊 소리 ── 물결을 보며 듣고, 누르면 그때에 번호
+  const snd = { ctx: null, src: null, stop: null, got: new Map() };
+  const sndCtx = () => (snd.ctx ||= new AudioContext());
+  // 파일 하나를 풀어 둔다 (지문이 같으면 다시 풀지 않는다)
+  async function decodeSound(blob, key) {
+    if (key && snd.got.has(key)) return snd.got.get(key);
+    const buf = await sndCtx().decodeAudioData(await blob.arrayBuffer()).catch(() => { throw new Error('이 소리를 열지 못했어요'); });
+    if (key) {
+      snd.got.set(key, buf);
+      if (snd.got.size > 80) snd.got.delete(snd.got.keys().next().value);
+    }
+    return buf;
+  }
+  function stopSound() {
+    const tell = snd.stop, src = snd.src;
+    snd.stop = snd.src = null;
+    try { src?.stop(); } catch (e) { /* 이미 끝남 */ }
+    tell?.();
+  }
+  // 하나를 틀면 먼저 나던 것은 멈춘다. 돌려주는 것은 "지금 몇 초째"
+  function playSound(buf, { from = 0, loop = false, end } = {}) {
+    stopSound();
+    const c = sndCtx(), s = c.createBufferSource();
+    c.resume();
+    s.buffer = buf;
+    s.loop = loop;
+    s.connect(c.destination);
+    s.onended = () => { if (snd.src === s) stopSound(); };
+    from = Math.min(from, Math.max(0, buf.duration - 0.02));
+    s.start(0, from);
+    snd.src = s;
+    snd.stop = end || null;
+    const t0 = c.currentTime - from;
+    return () => (loop ? (c.currentTime - t0) % buf.duration : Math.min(buf.duration, c.currentTime - t0));
+  }
+  function peaksOf(buf, n) {
+    const d = buf.getChannelData(0), out = new Float32Array(n), step = d.length / n;
+    let top = 0;
+    for (let i = 0; i < n; i++) {
+      const a = Math.floor(i * step), b = Math.min(d.length, Math.ceil((i + 1) * step)), skip = Math.max(1, Math.floor((b - a) / 400));
+      let m = 0;
+      for (let j = a; j < b; j += skip) m = Math.max(m, Math.abs(d[j]));
+      out[i] = m;
+      top = Math.max(top, m);
+    }
+    return { out, top };
+  }
+  // 물결 막대 (at: 여기까지 들었다 0~1)
+  function drawWave(g, buf, { x = 0, y = 0, w, h, bar = 6, at = -1, peaks }) {
+    const n = Math.max(8, Math.floor(w / bar)), { out, top } = peaks || peaksOf(buf, n);
+    for (let i = 0; i < out.length; i++) {
+      const H = Math.max(bar * 0.5, (out[i] / Math.max(top, 0.2)) * h);
+      g.fillStyle = i / out.length < at ? '#ffd23f' : '#8ea2ff';
+      g.beginPath();
+      g.roundRect(x + (i * w) / out.length, y + (h - H) / 2, (w / out.length) * 0.64, H, bar * 0.3);
+      g.fill();
+    }
+  }
+  function soundStage(where, hear) {
+    const el = document.createElement('canvas');
+    el.className = 'sndStage';
+    where.prepend(el);
+    const g = el.getContext('2d'), got = new Map(), PAD = 22;
+    let now = null, pins = [], loop = false, pos = null, held = 0, raf = 0, peaks = null; // held: ⏸ 로 멈춘 자리
+    const tell = () => hear?.({ type: 'look-time', t: pos ? pos() : held, secs: now?.duration || 0, on: !!pos, loop });
+    function draw() {
+      const dpr = Math.min(2, devicePixelRatio || 1), W = el.clientWidth, H = el.clientHeight;
+      if (!W || !H) return;
+      if (el.width !== Math.round(W * dpr) || el.height !== Math.round(H * dpr)) { el.width = Math.round(W * dpr); el.height = Math.round(H * dpr); peaks = null; }
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.clearRect(0, 0, W, H);
+      if (!now) return;
+      const w = W - PAD * 2, h = Math.max(40, Math.min(H - 150, 260)), y = Math.max(40, (H - 50 - h) / 2), bar = W < 500 ? 7 : 10;
+      peaks ||= peaksOf(now, Math.max(8, Math.floor(w / bar)));
+      drawWave(g, now, { x: PAD, y, w, h, bar, peaks, at: pos || held ? (pos ? pos() : held) / now.duration : -1 });
+      g.font = '700 13px sans-serif';
+      g.textAlign = 'center';
+      g.textBaseline = 'top';
+      g.fillStyle = 'rgba(255,255,255,.65)';
+      const step = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 60].find((s) => now.duration / s <= W / 70) || 60;
+      for (let s = 0; s <= now.duration + 1e-6; s += step) g.fillText(`${+s.toFixed(1)}초`, PAD + (s / now.duration) * w, y + h + 12);
+      pins.forEach((p, i) => {
+        const x = PAD + (p.info.t / now.duration) * w;
+        g.fillStyle = '#ff2b4a';
+        g.fillRect(x - 1.5, y - 8, 3, h + 16);
+        g.beginPath(); g.arc(x, y - 18, 14, 0, 7); g.fill();
+        g.lineWidth = 3;
+        g.strokeStyle = '#fff';
+        g.stroke();
+        g.fillStyle = '#fff';
+        g.font = 'bold 15px sans-serif';
+        g.textBaseline = 'middle';
+        g.fillText(i + 1, x, y - 17);
+      });
+    }
+    function tick() { draw(); tell(); raf = pos ? requestAnimationFrame(tick) : 0; }
+    function stop() { if (pos) stopSound(); }
+    function play(from = 0) {
+      if (!now) return;
+      held = 0;
+      const mine = playSound(now, { from, loop, end: () => { if (pos === mine) { pos = null; draw(); tell(); } } });
+      pos = mine;
+      cancelAnimationFrame(raf);
+      tick();
+    }
+    function show(i) {
+      const b = got.get(i);
+      if (!b) return;
+      stop();
+      held = 0;
+      now = b;
+      pins = [];
+      peaks = null;
+      draw();
+      hear?.({ type: 'look-shown', i, clips: [], secs: b.duration });
+      tell();
+    }
+    el.addEventListener('click', (e) => {
+      if (!now || !hear) return;
+      const r = el.getBoundingClientRect(), t = ((e.clientX - r.left - PAD) / (r.width - PAD * 2)) * now.duration;
+      if (pins.length >= 5) return hear({ type: 'look-full' });
+      const info = { t: Math.round(Math.max(0, Math.min(now.duration, t)) * 100) / 100 };
+      pins.push({ info });
+      draw();
+      hear({ type: 'look-pin', info });
+    });
+    const ro = new ResizeObserver(draw);
+    ro.observe(el);
+    return doer({
+      load: async (d) => { got.set(d.i, await decodeSound(d.buf)); if (d.show) show(d.i); },
+      show: (d) => show(d.i),
+      toggle: () => { if (!pos) return play(held); const at = pos(); stop(); held = at; draw(); tell(); },
+      play: (d) => play(d.from || 0),
+      loop: () => { loop = !loop; if (pos) play(pos()); else tell(); return loop; },
+      unpin: (d) => { pins.splice(d.k, 1); draw(); },
+      sheet: (d) => { // 클로드에게: 들을 수 없으니 물결과 길이로
+        const b = got.get(d.i), c = document.createElement('canvas'), s = c.getContext('2d');
+        c.width = 900;
+        c.height = 300;
+        s.fillStyle = '#1a1f45';
+        s.fillRect(0, 0, 900, 300);
+        drawWave(s, b, { x: 20, y: 46, w: 860, h: 200, bar: 5 });
+        s.fillStyle = '#fff';
+        s.font = 'bold 20px sans-serif';
+        s.fillText(`길이 ${b.duration.toFixed(2)}초 · 가장 큰 곳 ${Math.round(Math.min(1, peaksOf(b, 600).top) * 100)}%`, 20, 30);
+        s.font = '15px sans-serif';
+        for (let i = 0; i <= 5; i++) {
+          s.textAlign = i === 5 ? 'right' : i ? 'center' : 'left';
+          s.fillText(`${((b.duration * i) / 5).toFixed(2)}초`, 20 + 172 * i, 278);
+        }
+        return c.toDataURL('image/jpeg', 0.85);
+      },
+      pinShots: () => [], // 몇 초인지는 글로 간다
+    }, () => { stop(); cancelAnimationFrame(raf); ro.disconnect(); el.remove(); });
+  }
+
+  // ── 아래 단추 줄 ──
+  function drawSoundBar(d) {
+    $('sndPlay').textContent = d.on ? '⏸' : '▶';
+    $('sndLoop').classList.toggle('on', d.loop);
+    $('sndTime').textContent = `${d.t.toFixed(1)} / ${d.secs.toFixed(1)}초`;
+  }
+  $('sndPlay').onclick = () => lookTry('toggle');
+  $('sndLoop').onclick = () => lookTry('loop');
+  document.querySelectorAll('#picBar [data-z]').forEach((b) => (b.onclick = () => lookTry('zoom', { by: Number(b.dataset.z) })));
+  $('picHome').onclick = () => lookTry('home');
+  $('picBack').onclick = () => lookTry('back');
+// 📁 ui/app/07c-재료-상자.js — 🎨 재료 상자: 게임에 든 3D · 그림 · 소리를 모아 보고, 골라서 고치고, 새로 만들어 달라고 하기. 가운데 칸의 🎮 게임 ↔ 🎨 재료 상자
+  // 목록은 서버가 게임 폴더를 보고 저절로 만든다 (materials.mjs). 게임마다 따로 할 일은 없다.
+  const box = { on: false, hide: false, items: null, kind: 'all', project: null, seq: 0, timer: 0, thumbs: null, seen: null };
+  const BOX_KINDS = [['char', '캐릭터'], ['thing', '물건'], ['pic', '그림'], ['sound', '소리']];
+  const isModel = (m) => m.kind === 'char' || m.kind === 'thing';
+  const unB64 = (b64, type = '') => { const s = atob(b64), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return new Blob([u], { type }); };
+  // 재료 파일 하나. 멀리서는 게임을 받을 때 저장해 둔 것을 먼저 쓴다
+  async function matBlob(f) {
+    const url = `/api/asset?project=${enc(state.project)}&path=${enc(f.path)}&key=${f.key}`, type = /\.svg$/i.test(f.path) ? 'image/svg+xml' : '';
+    if (!REMOTE) return net.blob(url);
+    const have = (await fileStore.get([f.key])).get(f.key);
+    if (have) return unB64(have, type);
+    const b = await net.blob(url);
+    await fileStore.put(f.key, await toB64(b));
+    return type ? new Blob([b], { type }) : b;
+  }
+  const matItem = (m) => ({ mat: m, data: { id: `mat:${m.id}`, what: isModel(m) ? 'model' : m.kind, title: m.name, models: m.files.map((f) => ({ label: f.label, file: f, bytes: f.bytes })), open: false } });
+
+  // ── 가운데 칸: 지금 무엇이 보이나 ──
+  function drawMid() {
+    const page = !!look.it && !box.hide, on = !box.hide && (box.on || (page && !look.it.screen));
+    $('midGame').setAttribute('aria-pressed', String(!on));
+    $('midBox').setAttribute('aria-pressed', String(on));
+    $('playCol').classList.toggle('boxed', on);
+    $('boxLayer').classList.toggle('hidden', !box.on || page || box.hide);
+    lookBox.classList.toggle('hidden', !page);
+    $('lookBack').textContent = look.it?.screen ? '▶ 계속하기' : '‹ 재료 상자';
+    if (on) $('midBox').classList.remove('new');
+  }
+  function openBox() {
+    box.on = true;
+    shutLook(true);
+    pausePreview();
+    drawMid();
+    loadBox();
+  }
+  function closeBox() {
+    box.on = box.hide = false;
+    box.seen?.disconnect();
+    box.thumbs?.close();
+    box.thumbs = box.seen = null;
+    stopSound();
+    drawMid();
+  }
+  // 게임으로 돌아간다
+  function goGame() {
+    closeBox();
+    if (look.it) shutLook(); else if (document.body.dataset.view === 'make' && !layout.closed('play')) resumePreview();
+  }
+  // 만들기 화면을 떠나거나 가운데 칸을 접을 때: 모두 닫는다 (게임은 부르지 않는다)
+  function shutMid() { closeBox(); shutLook(true); }
+  // 클로드가 게임을 해 보는 동안만 비켜 준다
+  function hideMid(on) {
+    if (box.hide === on || (on && !box.on && !look.it)) return;
+    box.hide = on;
+    if (on) stopSound();
+    drawMid();
+  }
+  $('midGame').onclick = () => { if (look.it?.screen) shutLook(); else if (box.on || look.it) goGame(); };
+  $('midBox').onclick = () => { if (!box.hide && (!box.on || look.it)) openBox(); };
+
+  async function loadBox() {
+    const project = state.project, seq = ++box.seq;
+    if (box.project !== project) Object.assign(box, { project, items: null, kind: 'all' });
+    if (!box.items) { $('boxChips').innerHTML = ''; $('boxList').innerHTML = '<p class="bxsay">재료를 모으는 중…</p>'; }
+    let r;
+    try { r = await net.get(`/api/materials?project=${enc(project)}`); } catch (e) { r = { error: e.message }; }
+    if (seq !== box.seq || !box.on || state.project !== project) return;
+    if (r.error) { if (!box.items) $('boxList').innerHTML = `<p class="bxsay">⚠️ 재료 상자를 못 열었어요: ${esc(r.error)}</p>`; return; }
+    const same = JSON.stringify(box.items) === JSON.stringify(r.items);
+    box.items = r.items;
+    const was = look.it?.mat, cur = was && r.items.find((m) => m.id === was.id);
+    if (cur && !lookBusy() && !look.sending && JSON.stringify(cur.files) !== JSON.stringify(was.files)) { // 보던 재료가 바뀌었다 (적는 중이면 그대로 둔다)
+      const sent = look.sent;
+      shutLook(true);
+      openLook(matItem(cur)).catch(() => {});
+      look.sent = sent;
+      drawLookAsk();
+    } else if (!look.it && (!same || !$('boxList').querySelector('.bxt, .bxempty'))) drawBox();
+  }
+  // 파일이 바뀌었다 · 클로드가 일을 마쳤다
+  function boxChanged() {
+    if (!box.on) return;
+    clearTimeout(box.timer);
+    box.timer = setTimeout(() => { if (box.on) loadBox(); }, 1200);
+  }
+
+  // ── 목록 ──
+  function drawBox() {
+    if (!box.items) return;
+    const ask = openAsk(), fresh = ask?.data.models[0].path;
+    const items = box.items.filter((m) => !fresh || !m.files.some((f) => f.path === fresh)); // 확인받는 중인 새것은 맨 앞 ✨ 로만
+    const kinds = BOX_KINDS.filter(([k]) => items.some((m) => m.kind === k));
+    if (!kinds.some(([k]) => k === box.kind)) box.kind = 'all';
+    $('boxChips').innerHTML = kinds.length > 1 ? [['all', '모두'], ...kinds].map(([k, t]) => `<button data-k="${k}" aria-pressed="${box.kind === k}">${t}${k === 'all' ? '' : `<i>${items.filter((m) => m.kind === k).length}</i>`}</button>`).join('') : '';
+    $('boxChips').querySelectorAll('button').forEach((b) => (b.onclick = () => { box.kind = b.dataset.k; stopSound(); drawBox(); $('boxList').scrollTop = 0; }));
+    const tile = (m) => {
+      const pic = m.kind === 'sound' ? '<canvas width="240" height="110"></canvas>'
+        : m.thumb ? `<img data-src="/gb-files/${enc(state.project)}/thumbs/${m.files[0].key}.jpg" alt="">` : `<span class="bxem">${{ char: '🧸', thing: '📦', pic: '🖼️' }[m.kind]}</span>`;
+      const note = m.files.length > 1 ? `${m.files.length}개` : m.own ? '올린 것' : '';
+      return `<div class="bxt ${m.kind}" data-n="${items.indexOf(m)}"><button class="bxo"><span class="bxim">${pic}</span><b>${esc(m.name)}</b></button>${m.kind === 'sound' ? `<button class="bxp" aria-label="${esc(m.name)} 듣기">▶</button>` : ''}${note ? `<i class="bxn">${note}</i>` : ''}</div>`;
+    };
+    const grid = (list, more = '') => `<div class="bxgrid">${more}${list.map(tile).join('')}</div>`;
+    const hot = ask ? `<div class="bxt hot" data-ask="1"><button class="bxo"><span class="bxim"><span class="bxem">${lookOf(ask.data).ic}</span></span><b>${esc(ask.data.title)}</b></button><i class="bxn">✨ 새 ${lookOf(ask.data).n}</i></div>` : '';
+    const make = '<div class="bxt make"><button class="bxo" id="bxMake"><span class="bxim"><span class="bxem">➕</span></span><b>새로 만들기</b></button></div>';
+    const parts = box.kind === 'all' && kinds.length > 1;
+    $('boxList').innerHTML = !items.length && !ask
+      ? `<div class="bxempty"><span>🎨</span><b>이 게임은 그림도 소리도 코드로 그려요</b><p>그래서 꺼내 볼 파일이 아직 없어요. 고치고 싶은 것은 게임 화면을 멈추고 누르면 돼요. 새 재료를 만들어 달라고 할 수도 있어요.</p>
+        <div class="btns"><button class="btn btn-make" id="bxPoint">📍 게임 화면에서 고르기</button><button class="btn" id="bxMake">➕ 새로 만들기</button></div></div>`
+      : parts ? grid([], hot + make) + kinds.map(([k, t]) => `<h4>${t}</h4>${grid(items.filter((m) => m.kind === k))}`).join('')
+        : grid(items.filter((m) => box.kind === 'all' || m.kind === box.kind), hot + make);
+    hydrate($('boxList'));
+    $('bxMake').onclick = askMake;
+    if ($('bxPoint')) $('bxPoint').onclick = () => { goGame(); midSay('고치고 싶은 장면이 나오면 📍 가리키기를 눌러요'); };
+    box.seen?.disconnect();
+    box.seen = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { box.seen?.unobserve(e.target); fillTile(e.target, items[+e.target.dataset.n]); } }), { root: $('boxList'), rootMargin: '200px' });
+    $('boxList').querySelectorAll('.bxt').forEach((t) => {
+      const m = items[+t.dataset.n], open = t.querySelector('.bxo');
+      if (t.dataset.ask) open.onclick = () => openLook(ask).catch(() => {});
+      if (!m) return;
+      open.onclick = () => { stopSound(); openLook(matItem(m)).catch(() => {}); };
+      if (m.kind === 'sound') t.querySelector('.bxp').onclick = () => hearTile(t, m);
+      if (!isModel(m)) box.seen.observe(t);
+    });
+    makeThumbs();
+  }
+  // 보이는 칸부터 그림 · 물결을 채운다 (한꺼번에 세 개씩)
+  const lane = { n: 0, wait: [] };
+  async function inLane(fn) {
+    if (lane.n >= 3) await new Promise((r) => lane.wait.push(r));
+    lane.n++;
+    try { return await fn(); } finally { lane.n--; lane.wait.shift()?.(); }
+  }
+  const soundOf = (f) => inLane(async () => snd.got.get(f.key) || decodeSound(await matBlob(f), f.key));
+  async function fillTile(t, m) {
+    const f = m.files[0];
+    if (f.bytes > (m.kind === 'sound' ? 1.5e6 : 6e6)) return; // 큰 것은 누를 때
+    try {
+      if (m.kind === 'sound') return drawWave(t.querySelector('canvas').getContext('2d'), await soundOf(f), { x: 14, y: 8, w: 212, h: 94, bar: 8 });
+      const im = new Image(), u = URL.createObjectURL(await inLane(() => matBlob(f)));
+      im.alt = '';
+      im.onload = () => {
+        if (Math.max(im.naturalWidth, im.naturalHeight) <= 160 && !/svg/i.test(f.path)) im.style.imageRendering = 'pixelated';
+        t.querySelector('.bxem')?.replaceWith(im);
+        setTimeout(() => URL.revokeObjectURL(u), 1000);
+      };
+      im.onerror = () => { URL.revokeObjectURL(u); t.classList.add('bad'); };
+      im.src = u;
+    } catch (e) { t.classList.add('bad'); }
+  }
+  // 목록에서 바로 듣기: 여러 개면 누를 때마다 다음 것
+  async function hearTile(t, m) {
+    const b = t.querySelector('.bxp');
+    if (b.classList.contains('on')) return stopSound();
+    const i = Number(t.dataset.at || 0) % m.files.length;
+    t.dataset.at = i + 1;
+    stopSound();
+    b.textContent = '…';
+    try {
+      const buf = await soundOf(m.files[i]);
+      b.textContent = '▶';
+      if (!box.on || look.it) return;
+      playSound(buf, { end: () => { b.textContent = '▶'; b.classList.remove('on'); } });
+      b.textContent = m.files.length > 1 ? String(i + 1) : '⏸';
+      b.classList.add('on');
+    } catch (e) { b.textContent = '▶'; t.classList.add('bad'); }
+  }
+  // 3D 작은 그림: 아직 없으면 안 보이는 3D 화면에서 하나씩 찍어 서버에 둔다 (다음부터는 누구 화면에서든 바로 나온다)
+  async function makeThumbs() {
+    const need = () => (box.items || []).find((m) => isModel(m) && !m.thumb && !m.noThumb);
+    if (box.thumbs || !need()) return;
+    const project = state.project, v = box.thumbs = viewer3d($('lookHid'));
+    try {
+      await v.ready;
+      for (let m = need(); m && box.thumbs === v && state.project === project; m = need()) {
+        const f = m.files[0];
+        m.noThumb = true; // 안 되면 다시 하지 않는다
+        if (REMOTE && f.bytes > 4e6 && !(await fileStore.has([f.key])).has(f.key)) continue; // 작은 그림 때문에 큰 파일을 받지는 않는다
+        try {
+          const buf = await (await matBlob(f)).arrayBuffer(), dataUrl = await v.do('thumb', { buf }, [buf]);
+          const im = new Image();
+          im.alt = '';
+          im.src = dataUrl;
+          await post('/api/material-thumb', { project, key: f.key, dataUrl });
+          m.thumb = true;
+          $('boxList').querySelectorAll('.bxt').forEach((t) => { if (t.matches('.char, .thing') && t.querySelector('b').textContent === m.name) t.querySelector('.bxim').replaceChildren(im); });
+        } catch (e) { console.warn('작은 그림을 못 찍었어요:', f.path, e.message); }
+      }
+    } catch (e) { console.warn('3D 작은 그림:', e.message); } finally { v.close(); if (box.thumbs === v) box.thumbs = null; }
+  }
+
+  // ── ✏️ 이름 고치기 ──
+  $('lookName').onclick = () => {
+    const it = look.it, t = $('lookTitle');
+    if (!it?.mat || t.querySelector('input')) return;
+    t.innerHTML = `<input maxlength="24" value="${esc(it.data.title)}" aria-label="재료 이름" enterkeyhint="done">`;
+    const x = t.firstChild;
+    let done = false;
+    const end = async (save) => {
+      if (done) return;
+      done = true;
+      const name = x.value.trim();
+      t.textContent = it.data.title;
+      if (!save || name === it.data.title) return;
+      const r = await post('/api/material-name', { project: state.project, path: it.mat.id, name });
+      if (r.error) return lookSay(`⚠️ ${r.error}`);
+      it.data.title = it.mat.name = r.name;
+      if (look.it === it) t.textContent = r.name;
+      boxChanged();
+    };
+    x.onkeydown = (e) => { if (e.isComposing) return; if (e.key === 'Enter') end(true); if (e.key === 'Escape') end(false); };
+    x.onblur = () => end(true);
+    x.focus();
+    x.select();
+  };
+
+  // ── ➕ 새로 만들기 ──
+  function askMake() {
+    if ($('playCol').querySelector('.stage') === document.fullscreenElement) document.exitFullscreen().catch(() => {}); // 크게 보는 중에는 창이 뒤에 가린다
+    let kind = { sound: 'sound', pic: 'pic' }[box.kind] || 'model';
+    const WHAT = { model: ['🧊 3D', '3D 모델을', '예: 눈이 빨갛게 빛나는 고양이 로봇'], pic: ['🖼️ 그림', '그림을', '예: 분홍색 하트 아이콘'], sound: ['🔊 소리', '소리를', '예: 낡은 문이 끼익 열리는 소리'] };
+    showModal(`<h3>➕ 새 재료 만들기</h3><div class="seg mkkind">${Object.keys(WHAT).map((k) => `<button data-k="${k}">${WHAT[k][0]}</button>`).join('')}</div>
+      <textarea id="mkText" rows="3" maxlength="600" aria-label="무엇을 만들까요"></textarea><p class="hint">클로드가 만들면 게임에 넣기 전에 재료 상자에서 먼저 보여 줘요.</p>
+      <div class="btns"><button class="btn" id="closeM">닫기</button><button class="btn btn-make" id="mkGo">✨ 만들어 줘</button></div>`, true);
+    const btns = [...$('modalBody').querySelectorAll('.mkkind button')];
+    const draw = () => { btns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.k === kind))); $('mkText').placeholder = WHAT[kind][2]; };
+    btns.forEach((b) => (b.onclick = () => { kind = b.dataset.k; draw(); $('mkText').focus(); }));
+    draw();
+    $('mkText').focus();
+    $('mkGo').onclick = async () => {
+      const t = $('mkText').value.trim();
+      if (!t) return $('mkText').focus();
+      $('mkGo').disabled = true;
+      const r = await post('/api/message', { project: state.project, text: `✨ 새 ${WHAT[kind][1]} 만들어 줘\n${t}`, images: [], files: [], from: myName(), look: { make: kind } });
+      if (r.error) return showModal(`<h3>못 보냈어요</h3><p>${esc(r.error)}</p><div class="btns"><button class="btn" id="closeM">닫기</button></div>`, true);
+      hideModal();
+      layout.tab('chat');
+    };
+  }
+
+  // ── 📍 게임을 멈추고 그 화면에서 가리키기 ──
+  function freezeGame(on) { try { preview.contentWindow.postMessage({ type: 'gb-freeze', on }, '*'); } catch (e) { /* 게임이 없다 */ } }
+  function midSay(text) {
+    const t = $('midToast');
+    t.textContent = text;
+    t.classList.remove('hidden');
+    clearTimeout(midSay.t);
+    midSay.t = setTimeout(() => t.classList.add('hidden'), 5000);
+  }
+  let pointing = false;
+  async function pointNow() {
+    if (pointing) return;
+    if (layout.closed('play')) return layout.open('play'); // 가리키려면 먼저 가운데 칸을 편다
+    layout.tab('play');
+    if (look.it) return lookSay(lookOf(look.it.data).pin);
+    if (box.on) { goGame(); return midSay('고치고 싶은 장면이 나오면 📍 가리키기를 눌러요'); }
+    if (bot.id) return midSay('클로드가 해 보는 중이에요. 끝나면 눌러요');
+    const project = state.project;
+    pointing = true;
+    freezeGame(true);
+    const shot = await captureFrame(null);
+    pointing = false;
+    if (!shot.dataUrl || look.it || box.on || state.project !== project) {
+      freezeGame(false);
+      if (!shot.dataUrl) midSay('아직 게임 화면이 없어요. 게임이 뜨면 다시 눌러요');
+      return;
+    }
+    const blob = unB64(shot.dataUrl.split(',')[1], 'image/jpeg');
+    openLook({ screen: true, data: { id: 'screen', what: 'screen', title: '게임을 멈췄어요', models: [{ label: '', blob, bytes: 0 }], open: false } }).catch(() => {});
+  }
+  $('pointBtn').onclick = $('pointBtn2').onclick = pointNow;
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && look.it?.screen && !lookBusy()) shutLook(); });
 // 📁 ui/app/08-아빠.js — ⚙️ 아빠 메뉴 · 🔁 중계 서버 · 📊 요청별 기록 · 🌐 아이 접속(켜기 · 끄기)
   // ── 아빠 메뉴 (창이 아니라 한 화면: #/dad/고른것) ──
   // 왼쪽에서 고르면 오른쪽에 그것만 나온다. 설정은 바꾸는 대로 저장된다 (저장 버튼 없음).
