@@ -536,7 +536,7 @@ body:not([data-view=make]) .makeonly { display: none; }
 .noGames b { font-family: var(--fun); font-weight: 400; font-size: var(--fs-3xl); }
 .noGames span { color: #d3d8f0; }
 
-/* ── 게임이 많을 때 (9개부터): 요즘 하던 게임 큰 카드 넷 + 모든 게임 작은 그림 ── */
+/* ── 게임이 많을 때 (9개부터): 요즘 하던 게임 큰 카드 넷 + 모든 게임 (카드 · 목록 중에 고르기) ── */
 .many .shelfhead { justify-content: flex-start; margin: 18px 0 12px; scroll-margin-top: 12px; }
 .rgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 .rgrid .gmeta { margin-top: 4px; padding-top: 0; }
@@ -548,17 +548,46 @@ body:not([data-view=make]) .makeonly { display: none; }
 .seg button { padding: 0 14px; min-height: 38px; border-radius: 10px; background: none; color: #d3d8f0; font-size: var(--fs-md); font-weight: 700; white-space: nowrap; }
 .seg button:hover { background: var(--glass2); }
 .seg button[aria-pressed=true] { background: var(--yellow); color: #241b00; }
-.ggrid.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 18px 14px; align-items: start; }
+.seg.pic { margin-left: auto; }
+.seg.pic button { display: grid; place-items: center; width: 44px; padding: 0; font-size: 18px; color: var(--dim); }
+.seg.pic button[aria-pressed=true] { background: var(--glass3); color: var(--text); }
+.ggrid.tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px 18px; align-items: start; }
 .ggrid.tiles.finding { min-height: calc(100dvh - 150px); align-content: start; } /* 찾은 것이 적어도 화면이 위아래로 튀지 않게 */
 .ggrid.tiles .noGames { grid-column: 1 / -1; }
-.gtile { position: relative; min-width: 0; padding: 0; background: none; border-radius: 14px; text-align: center; }
+.morebtn { grid-column: 1 / -1; justify-self: center; margin-top: 6px; }
+.gtile { position: relative; min-width: 0; padding: 0; background: none; border-radius: 14px; text-align: left; }
 .gtile .im { display: block; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: #0b0d1c; border: 1px solid var(--line2); transition: border-color .2s, transform .2s var(--ease); }
 .gtile:hover .im { border-color: var(--yellow); transform: translateY(-3px); }
 .gtile .im img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .gtile .im .ph { font-size: 30px; }
-.gtile b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 7px; font-size: var(--fs-md); font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+.gtile :is(b, i) { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding: 0 2px; }
+.gtile b { margin-top: 9px; font-size: var(--fs-base); font-weight: 700; line-height: 1.35; }
+.gtile i { margin-top: 2px; font-size: var(--fs-sm); font-style: normal; color: var(--dim); }
 .gtile .mark { position: absolute; top: 6px; right: 6px; padding: 2px 8px; border-radius: 999px; background: rgba(9, 12, 32, .85); color: #8ff5cb; font-size: var(--fs-xs); font-weight: 700; }
 .gtile .mark.wip { right: auto; left: 6px; color: #d3c6ff; }
+/* ☰ 목록: 한 줄에 하나, 표처럼 (그림 · 이름과 소개 · 마지막으로 · 논 시간 · 만든 날 · ▶ 놀기 🛠️). 휴대폰은 아래에서 간단하게 */
+.ggrid.tiles.list { --cols: 96px minmax(0, 1fr) 128px 104px 96px; --acts: 172px; grid-template-columns: minmax(0, 1fr); gap: 0; }
+.ghead, .grow .gtile { display: grid; grid-template-columns: var(--cols); align-items: center; column-gap: 16px; padding: 8px var(--acts) 8px 8px; }
+.ghead { padding-block: 0 8px; color: var(--dim); font-size: var(--fs-sm); font-weight: 700; border-bottom: 1px solid var(--line2); }
+.ghead span:first-child { grid-column: 1 / 3; }
+.grow { position: relative; min-width: 0; border-bottom: 1px solid var(--line); }
+.grow .gtile { width: 100%; border-radius: 0; transition: background .15s; }
+.grow:hover .gtile { background: var(--glass2); }
+.grow .gtile .im { border-radius: 10px; }
+.grow .gtile:hover .im { transform: none; }
+.grow .gtile .im .ph { font-size: 22px; }
+.grow .tx { min-width: 0; }
+.grow .tx b { display: flex; align-items: center; gap: 8px; margin: 0; }
+.grow .tx b > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.grow .tx .badge { flex: none; }
+.grow .sub { display: none; }
+.grow .c { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--fs-md); color: #d3d8f0; }
+.racts { position: absolute; right: 8px; top: 50%; translate: 0 -50%; display: flex; gap: 8px; }
+.racts button { display: flex; align-items: center; justify-content: center; gap: 7px; height: 44px; min-width: 44px; padding: 0; border-radius: 22px; background: var(--glass2); color: var(--text); font-size: var(--fs-md); font-weight: 700; }
+.racts button:hover { background: var(--glass3); }
+.racts .rplay { padding: 0 18px 0 15px; color: var(--mint); }
+.racts .rplay:hover { background: var(--mint); color: #06281d; }
+.badge.lab { color: #8ff5cb; }
 .modal .card:has(.gsheet) { width: min(480px, 94vw); }
 .gsheet .dthumb { margin-bottom: 14px; }
 .gsheet h3 { margin: 0 0 2px; overflow-wrap: anywhere; }
@@ -575,6 +604,9 @@ body:not([data-view=make]) .makeonly { display: none; }
 @media (max-width: 1000px) { /* 좁은 화면: 요즘 하던 게임은 옆으로 민다 */
   .rgrid { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; margin: 0 -18px; padding: 2px 18px 8px; scroll-padding: 0 18px; }
   .rgrid .gcard { flex: 0 0 min(68%, 260px); scroll-snap-align: start; }
+  .ggrid.tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ggrid.tiles.list { --cols: 96px minmax(0, 1fr) 124px 100px; }
+  .tiles.list .made { display: none; }
 }
 
 /* 게임 소개: 게임 그림을 크게 흐리게 깔고 그 위에 카드 */
@@ -865,11 +897,22 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
   .rgrid { margin: 0 -12px; padding: 2px 12px 8px; scroll-padding: 0 12px; }
   .rgrid .gbody { padding: 10px 12px 12px; }
   .rgrid .btn { --px: 10px; }
-  .ggrid.tiles { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 14px 10px; }
-  .seg { flex: 1 1 100%; }
-  .seg button { flex: 1; padding: 0 4px; }
+  .shelftools .seg { flex: 1 1 100%; }
+  .shelftools .seg button { flex: 1; padding: 0 4px; }
 }
-@media (max-width: 620px) { .ggrid.tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 620px) { /* 휴대폰 세로 */
+  .ggrid.tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 12px; }
+  .ggrid.tiles.list { --cols: 92px minmax(0, 1fr); --acts: 54px; grid-template-columns: minmax(0, 1fr); gap: 0; }
+  :is(.ghead, .grow .c, .grow .why, .grow .badge.done, .racts .rfix, .racts .rplay span) { display: none; }
+  .grow { border-bottom: 0; }
+  .grow .gtile { padding-left: 0; column-gap: 14px; }
+  .grow .sub { display: block; }
+  .racts { right: 0; }
+  .racts .rplay { padding: 0; }
+  /* 요즘 하던 게임: 밀었다 놓으면 카드 하나가 한가운데에 오고 양옆이 조금 보인다 (12px 은 .rgrid 가 바깥으로 나간 만큼) */
+  .rgrid { --cw: min(285px, 76vw); scroll-snap-type: x mandatory; scroll-padding: 0; padding-inline: calc(50% + 12px - var(--cw) / 2); }
+  .rgrid .gcard { flex-basis: var(--cw); scroll-snap-align: center; scroll-snap-stop: always; }
+}
 @media (max-width: 900px) { /* 게임 소개가 한 줄일 때: 그림 → 이름 · ▶ 놀기 → 조작법 → 내려받기 */
   .dleft, .dright { display: contents; }
   .dinfo { order: 1; }
@@ -914,6 +957,8 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
   <symbol id="i-shrink" viewBox="0 0 24 24"><path d="M20 10h-6V4M4 14h6v6M14 10l7-7M10 14l-7 7"/></symbol>
   <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6.2L4.9 18a2 2 0 0 0 1.75 3h10.7a2 2 0 0 0 1.75-3L14 9.2V3"/><path d="M7.4 14.5h9.2"/></symbol>
   <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5.2l3.4 2"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11.5M9 12h11.5M9 18h11.5M4 6h.01M4 12h.01M4 18h.01"/></symbol>
   <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20.5h16M7 17v-5M12 17V5M17 17V9"/></symbol>
   <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></symbol>
 </svg>
@@ -958,7 +1003,8 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
       <div class="shelfhead"><h2>🕹️ 요즘 하던 게임</h2></div>
       <div id="recentGrid" class="rgrid"></div>
     </div>
-    <div class="shelfhead" id="shelfHead"><h2 id="shelfTitle">🎮 우리 집 게임</h2><span id="gcount" class="count" aria-live="polite"></span></div>
+    <div class="shelfhead" id="shelfHead"><h2 id="shelfTitle">🎮 우리 집 게임</h2><span id="gcount" class="count" aria-live="polite"></span>
+      <div id="gView" class="seg pic hidden" role="group" aria-label="보는 모양"><button data-v="card" title="카드로 보기" aria-label="카드로 보기"><svg class="ic" aria-hidden="true"><use href="#i-grid"/></svg></button><button data-v="list" title="목록으로 보기" aria-label="목록으로 보기"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg></button></div></div>
     <div id="shelfTools" class="shelftools hidden">
       <input type="search" id="gFind" placeholder="🔍 이름 찾기 (ㅇㅈ 처럼 초성도 돼요)" aria-label="게임 이름 찾기" autocomplete="off" enterkeyhint="search">
       <div id="gSort" class="seg" role="group" aria-label="차례"><button data-s="made">새로 만든 순</button><button data-s="play">많이 논 순</button><button data-s="name">이름순</button></div>
@@ -1069,7 +1115,7 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
 <div id="zoom" class="zoom hidden"><img id="zoomImg" alt=""></div>
 <div id="askBox" class="ask hidden"></div>
 
-<script>window.GB_BUILD = 'd83ccf73efb5';</script>
+<script>window.GB_BUILD = '6d90faf44f5e';</script>
 <script>
 // 공방과 이야기하는 길.
 // - 이 PC(아빠 화면): 공방 서버에 바로 묻는다. 그리고 "아이 접속"을 열면 멀리 있는 아이의 요청을 대신 서버에 전해 준다 (중계).
@@ -2806,10 +2852,12 @@ window.GBKeys = (function () {
   }
 
 // 📁 ui/app/02a-게임-목록.js — 처음 화면의 게임 목록 (공방 안 · 받아 둔 게임 화면이 같이 쓴다)
-  // 게임이 적으면 큰 카드만. 많아지면(MANY 개부터) 위에 '요즘 하던 게임' 큰 카드 넷, 아래에 모든 게임을 작은 그림으로 (찾기 · 차례 바꾸기)
-  const MANY = 9, RECENT = 4;
-  const shelf = { list: [], offline: false, seen: null };
-  const SORT_KEY = 'gongbang.sort', TIMES_KEY = 'gongbang.times';
+  // 게임이 적으면 큰 카드만. 많아지면(MANY 개부터) 위에 '요즘 하던 게임' 큰 카드 넷, 아래에 모든 게임을 카드나 목록으로 (찾기 · 차례 바꾸기)
+  // 모든 게임은 처음엔 FEW 개만 보이고 '모두 보기'로 펼친다: [넓은 화면, 좁은 화면]. 남는 것이 SPARE 개 이하면 접지 않고 다 보인다
+  const MANY = 9, RECENT = 4, FEW = { card: [10, 6], list: [8, 8] }, SPARE = 3;
+  const shelf = { list: [], offline: false, seen: null, open: false };
+  const SORT_KEY = 'gongbang.sort', TIMES_KEY = 'gongbang.times', VIEW_KEY = 'gongbang.view';
+  const narrow = matchMedia('(max-width: 1000px)');
 
   // ── 찾기: 한글을 낱자로 풀어서 견준다. 초성만 쳐도(ㅇㅈ), 치는 중이어도(피ㅈ → '핒') 찾는다 ──
   const CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
@@ -2842,12 +2890,13 @@ window.GBKeys = (function () {
     const day = (x) => new Date(x).setHours(0, 0, 0, 0), n = Math.round((day(Date.now()) - day(t)) / 864e5);
     return n <= 0 ? '오늘' : n === 1 ? '어제' : n < 7 ? `${n}일 전` : dayText(t);
   }
+  const playedWhen = (p, s) => (s.last >= p.updated ? `${agoText(s.last)} 놀았어요` : `${agoText(p.updated)} 고쳤어요`);
 
   // ── 그리기 ──
   const canFix = () => !shelf.offline; // 받아 둔 게임은 ▶ 놀기만
   function cardHtml(p, i, recent) {
     const main = p.hasGame ? 'play' : 'make', info = canFix() ? 'info' : 'play', s = recent && statOf(p);
-    const when = s ? (s.last >= p.updated ? `${agoText(s.last)} 놀았어요` : `${agoText(p.updated)} 고쳤어요`) : dayText(p.updated);
+    const when = s ? playedWhen(p, s) : dayText(p.updated);
     return `<div class="gcard${p.origin ? ' exp' : ''}" data-p="${esc(p.name)}" style="--i:${Math.min(i, 8)}">
         <button class="gthumb" data-act="${main}" title="${p.hasGame ? '바로 놀기' : '이어서 만들기'}">${thumbHtml(p)}<span class="shine"></span><span class="playhint">${ic(p.hasGame ? 'play' : 'wrench')}</span></button>
         <div class="gbody">
@@ -2871,6 +2920,7 @@ window.GBKeys = (function () {
     $('homeView').classList.toggle('many', many);
     $('recentBox').classList.toggle('hidden', !many);
     $('shelfTools').classList.toggle('hidden', !many);
+    $('gView').classList.toggle('hidden', !many);
     grid.classList.toggle('tiles', many);
     if (many) {
       const at = (p) => Math.max(statOf(p).last, p.updated); // 내가 논 때와 고친 때 중 나중 것
@@ -2888,34 +2938,61 @@ window.GBKeys = (function () {
     hydrate(grid);
   }
 
-  // 작은 그림들: 실험은 본 게임 그림에 🧪 숫자로 접어 둔다. 그림은 화면에 들어올 때 받는다 (아이는 아빠 컴퓨터에서 받아 오니까)
+  // 모든 게임 (카드 · 목록): 실험은 본 게임에 🧪 숫자로 접어 둔다. 그림은 화면에 들어올 때 받는다 (아이는 아빠 컴퓨터에서 받아 오니까)
   const expsOf = (p) => (p.origin ? [] : shelf.list.filter((x) => x.origin?.project === p.name));
   const sortNow = () => { const s = localStorage.getItem(SORT_KEY); return ['made', 'play', 'name'].includes(s) ? s : 'made'; };
+  const viewNow = () => (localStorage.getItem(VIEW_KEY) === 'list' ? 'list' : 'card');
+  const pressed = (box, key, v) => box.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset[key] === v));
+  function tileHtml(p, s, view, how) {
+    const name = esc(p.name), n = expsOf(p).length, im = `<span class="im">${thumbHtml(p)}</span>`;
+    const sub = how === 'play' && s.ms >= 60000 ? `${playText(s.ms)} 놀았어요` : playedWhen(p, s); // 많이 논 순이면 얼마나 놀았는지
+    // 목록: 한 줄에 하나. 넓은 화면은 표처럼 소개 · 마지막으로 · 논 시간 · 만든 날까지, 휴대폰은 이름과 때만 (style.css 의 .grow)
+    if (view === 'list') return `<div class="grow"><button class="gtile" data-p="${name}" title="${name}">${im}
+        <span class="tx"><b><span>${name}</span>${badges(p)}${p.origin ? '<span class="badge lab">🧪 실험</span>' : n ? `<span class="badge lab" title="실험 ${n}개">🧪 ${n}</span>` : ''}</b><i class="sub">${esc(sub)}</i><i class="why">${esc(p.intro || '아직 소개가 없어요.')}</i></span>
+        <span class="c">${esc(playedWhen(p, s))}</span><span class="c">${s.ms >= 60000 ? playText(s.ms) : '–'}</span><span class="c made">${esc(dayText(s.made))}</span></button>
+      <div class="racts">${p.hasGame ? `<button class="rplay" data-go="play" title="바로 놀기" aria-label="${name} 바로 놀기">${ic('play')}<span>놀기</span></button>` : ''}${canFix() ? `<button class="rfix" data-go="make" title="${p.hasGame ? '고치기' : '이어서 만들기'}" aria-label="${name} ${p.hasGame ? '고치기' : '이어서 만들기'}">${ic('wrench')}</button>` : ''}</div></div>`;
+    return `<button class="gtile" data-p="${name}" title="${name}">${im}<b>${name}</b><i>${esc(sub)}</i>${p.hasGame ? '' : '<span class="mark wip">🚧 만드는 중</span>'}${p.origin ? '<span class="mark">🧪</span>' : n ? `<span class="mark" title="실험 ${n}개">🧪 ${n}</span>` : ''}</button>`;
+  }
   function drawTiles() {
-    const q = $('gFind').value.trim(), how = sortNow(), grid = $('gameGrid');
+    const q = $('gFind').value.trim(), how = sortNow(), view = viewNow(), grid = $('gameGrid');
     const heads = new Set(shelf.list.filter((p) => !p.origin).map((p) => p.name));
     const all = shelf.list.filter((p) => !p.origin || !heads.has(p.origin.project));
     const byName = (a, b) => a.name.localeCompare(b.name, 'ko');
     const rows = all.filter((p) => sounds(p.name, q) || expsOf(p).some((x) => sounds(x.name, q))).map((p) => ({ p, s: statOf(p) }));
     rows.sort((a, b) => (how === 'name' ? 0 : how === 'play' ? b.s.ms - a.s.ms || b.s.all - a.s.all : b.s.made - a.s.made) || byName(a.p, b.p));
     $('gcount').textContent = q ? `${rows.length}개 찾음` : `${all.length}개`;
-    $('gSort').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.s === how));
+    const few = FEW[view][narrow.matches ? 1 : 0], canFold = all.length > few + SPARE, folded = canFold && !shelf.open;
+    pressed($('gSort'), 's', how);
+    pressed($('gView'), 'v', view);
+    $('gSort').classList.toggle('hidden', folded); // 차례는 펼쳤을 때만
     grid.classList.toggle('finding', !!q);
-    grid.innerHTML = rows.map(({ p }) => {
-      const n = expsOf(p).length;
-      return `<button class="gtile" data-p="${esc(p.name)}" title="${esc(p.name)}"><span class="im">${thumbHtml(p)}</span><b>${esc(p.name)}</b>${p.hasGame ? '' : '<span class="mark wip">🚧 만드는 중</span>'}${p.origin ? '<span class="mark">🧪</span>' : n ? `<span class="mark" title="실험 ${n}개">🧪 ${n}</span>` : ''}</button>`;
-    }).join('') || `<div class="noGames"><div class="emoji">🔍</div><b>그런 이름의 게임이 없어요</b><span>'${esc(q)}'</span><button class="btn" id="gClear">모든 게임 보기</button></div>`;
+    grid.classList.toggle('list', view === 'list');
+    grid.innerHTML = (view === 'list' && rows.length ? '<div class="ghead" aria-hidden="true"><span>게임</span><span>마지막으로</span><span>논 시간</span><span class="made">만든 날</span></div>' : '') + rows.slice(0, folded && !q ? few : undefined).map(({ p, s }) => tileHtml(p, s, view, how)).join('')
+      + (canFold && !q ? `<button class="btn morebtn" id="gMore" aria-expanded="${!folded}">${folded ? `모든 게임 ${rows.length}개 보기 ▾` : '접기 ▴'}</button>` : '') || `<div class="noGames"><div class="emoji">🔍</div><b>그런 이름의 게임이 없어요</b><span>'${esc(q)}'</span><button class="btn" id="gClear">모든 게임 보기</button></div>`;
     if ($('gClear')) $('gClear').onclick = () => { $('gFind').value = ''; drawTiles(); };
+    if ($('gMore')) $('gMore').onclick = () => foldTiles(folded, few);
+    grid.querySelectorAll('[data-go]').forEach((b) => { b.onclick = () => leave(hashOf(b.dataset.go, b.closest('.grow').querySelector('.gtile').dataset.p)); });
     shelf.seen?.disconnect();
     shelf.seen = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { shelf.seen.unobserve(e.target); hydrate(e.target); } }), { root: $('homeView'), rootMargin: '300px' });
     grid.querySelectorAll('.gtile').forEach((b) => { shelf.seen.observe(b); b.onclick = () => openTile(b.dataset.p); });
   }
+  function foldTiles(open, few) {
+    const home = $('homeView'), was = $('shelfTools').offsetHeight;
+    shelf.open = open;
+    drawTiles();
+    if (!open) return $('shelfHead').scrollIntoView({ block: 'start' });
+    home.scrollTop += $('shelfTools').offsetHeight - was; // 위에 차례 줄이 생긴 만큼 (휴대폰) 보던 자리가 밀리지 않게
+    $('gameGrid').querySelectorAll('.gtile')[few]?.focus({ preventScroll: true }); // 자판으로 쓰면 새로 나온 첫 게임부터
+  }
+  const redraw = () => { if ($('homeView').classList.contains('many')) drawTiles(); };
+  narrow.addEventListener('change', redraw);
+  $('gView').querySelectorAll('button').forEach((b) => { b.onclick = () => { localStorage.setItem(VIEW_KEY, b.dataset.v); drawTiles(); }; });
   $('gFind').oninput = drawTiles;
   $('gFind').onkeydown = (e) => { if (e.key !== 'Enter' || e.isComposing) return; e.preventDefault(); $('gameGrid').querySelector('.gtile')?.click(); }; // preventDefault: 같은 Enter 가 창의 ▶ 놀기까지 누르지 않게
   $('gFind').onfocus = () => { if (phone.matches) setTimeout(() => $('shelfHead').scrollIntoView({ block: 'start', behavior: 'smooth' }), 250); }; // 자판이 올라와도 찾은 것이 보이게
   $('gSort').querySelectorAll('button').forEach((b) => { b.onclick = () => { localStorage.setItem(SORT_KEY, b.dataset.s); drawTiles(); }; });
 
-  // 작은 그림을 누르면: 큰 그림 · 소개 · ▶ 놀기 · 🛠️ 고치기 (휴대폰의 뒤로 가기로도 닫힌다)
+  // 모든 게임에서 하나를 누르면: 큰 그림 · 소개 · ▶ 놀기 · 🛠️ 고치기 (휴대폰의 뒤로 가기로도 닫힌다)
   const inSheet = () => !!history.state?.gbSheet;
   function openTile(name) {
     const p = shelf.list.find((x) => x.name === name);
