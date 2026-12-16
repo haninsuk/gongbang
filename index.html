@@ -1307,7 +1307,7 @@ body.offline #keepLine { display: none !important; }
 <div id="zoom" class="zoom hidden"><img id="zoomImg" alt=""></div>
 <div id="askBox" class="ask hidden"></div>
 
-<script>window.GB_BUILD = '7ade9ecc0d41';</script>
+<script>window.GB_BUILD = '32db0947570b';</script>
 <script>
 // 공방과 이야기하는 길.
 // - 이 PC(아빠 화면): 공방 서버에 바로 묻는다. 그리고 "아이 접속"을 열면 멀리 있는 아이의 요청을 대신 서버에 전해 준다 (중계).
@@ -6758,6 +6758,10 @@ window.GBKeys = (function () {
         <div class="radio"><label><input type="radio" name="search" value="on" ${s.search !== false ? 'checked' : ''}> 켜기</label>
         <label><input type="radio" name="search" value="off" ${s.search === false ? 'checked' : ''}> 끄기</label></div>
         <div class="hint">${s.searchOff ? '클로드 계정에서 웹 검색이 막혀 있어요. Console → Settings → Capabilities 에서 켠 뒤, 여기서 껐다가 다시 켜 주세요.' : `클로드가 "조사해 줘" 같은 부탁에 글을 찾아봐요. 한 번에 $0.01 + 찾은 글을 읽는 값이 들어요.${s.searches ? ` 오늘 ${s.searches}번 했어요.` : ''}`}</div></div>`}
+      ${!s.backupLast ? '' /* 백업할 폴더를 정해 두지 않았다 */ : `<div class="field"><label class="h">게임 백업</label>
+        <div class="radio"><label><input type="radio" name="backup" value="on" ${s.backup !== false ? 'checked' : ''}> 저절로 (켤 때 · 다 고쳤을 때)</label>
+        <label><input type="radio" name="backup" value="off" ${s.backup === false ? 'checked' : ''}> 직접 할 때만</label></div>
+        <div class="hint">${backupText(s.backupDir, s.backupLast)}</div></div>`}
       <div class="field"><label class="h">블렌더</label><div class="hint">${s.blenderFound ? '찾았어요: ' : '못 찾았어요: '}${esc(s.blenderPath)}</div></div>`);
     if (!s) return;
     $('effort').value = s.effort;
@@ -6771,12 +6775,21 @@ window.GBKeys = (function () {
     };
     $('dadTheme').querySelectorAll('button').forEach((b) => (b.onclick = () => { setTheme(b.dataset.v); pressed($('dadTheme'), 'v', b.dataset.v); }));
     const save = async () => {
-      const r = await post('/api/settings', { mode: document.querySelector('input[name=mode]:checked').value, model: document.querySelector('input[name=model]:checked')?.value, effort: $('effort').value, search: document.querySelector('input[name=search]:checked')?.value !== 'off', dailyBudget: Number($('budget').value) });
+      const r = await post('/api/settings', { mode: document.querySelector('input[name=mode]:checked').value, model: document.querySelector('input[name=model]:checked')?.value, effort: $('effort').value, search: document.querySelector('input[name=search]:checked')?.value !== 'off', ...($('dadBody').querySelector('input[name=backup]') && { backup: $('dadBody').querySelector('input[name=backup]:checked').value === 'on' }), dailyBudget: Number($('budget').value) });
       saved(r.error || '저장했어요');
       if (state.project) connect();
     };
     $('effort').onchange = $('budget').onchange = save;
-    document.querySelectorAll('input[name=mode], input[name=model], input[name=search]').forEach((el) => { el.onchange = save; });
+    document.querySelectorAll('input[name=mode], input[name=model], input[name=search], input[name=backup]').forEach((el) => { el.onchange = save; });
+  }
+
+  // 💾 마지막 백업이 어떻게 됐나
+  function backupText(dir, { at, okAt, count, error, usb, usbError }) {
+    const ok = okAt ? `마지막 백업: ${whenText(okAt)}${count ? ` · 모두 ${count}벌` : ''}` : '아직 백업한 적이 없어요';
+    return (error ? `<b>${whenText(at)}에는 백업하지 못했어요.</b> ${esc(error)}<br>` : '') + ok
+      + `<br>저장하는 곳: ${esc(dir)}<br>`
+      + (usbError ? `<b>USB에는 저장하지 못했어요.</b> ${esc(usbError)}<br>` : '')
+      + (usb ? `USB: ${whenText(usb.at)} (${esc(usb.where)})` : 'USB에도 두려면 USB에 <b>게임 공방 백업</b> 폴더를 만들어 두세요. 꽂혀 있을 때 저절로 한 벌 더 저장해요.');
   }
 
   // 🕒 놀이 시간: 게임마다 누가 얼마나 놀았나
