@@ -325,13 +325,30 @@ body.dragging iframe { pointer-events: none; }
 ::placeholder { color: #9ea6cc; opacity: 1; }
 .compose textarea:focus { border-color: var(--blue); box-shadow: 0 0 0 4px rgba(106, 168, 255, .18); }
 .compose .row { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+/* 보고 있는 재료의 이름과 누른 번호가 말하는 칸 위에 붙는다 (ui/app/07a-모습.js drawAbout) */
+.talk { flex: none; }
+.talk.on { border-top: 1px solid var(--line); background: rgba(5, 7, 22, .35); }
+.talk.on .compose { border-top: 0; padding-top: 8px; background: none; }
+.talk.on .attach:not(:empty) { padding-top: 10px; }
+.talk.on #pointBtn { display: none; } /* 이미 무엇을 고칠지 골랐다 */
+.about { display: grid; grid-template-columns: minmax(0, 1fr); gap: 7px; padding: 10px 14px 0; max-height: 34vh; overflow-y: auto; }
+.abchip { justify-self: start; display: flex; align-items: center; gap: 5px; max-width: 100%; min-height: 34px; padding: 0 5px 0 12px; border-radius: 10px; background: rgba(142, 162, 255, .2); font-size: var(--fs-md); white-space: nowrap; }
+.abchip b { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.abchip span { padding-right: 7px; color: #cdd5f7; }
+.abchip button { width: 26px; height: 26px; border-radius: 8px; background: none; color: var(--dim); }
+.abchip button:hover { background: var(--glass3); color: var(--text); }
+#talkHere { flex: none; }
+#talkHere .compose textarea { min-height: 50px; max-height: 24vh; }
+#talkHere .compose { padding-bottom: 12px; }
 /* 대화 칸이 좁은데 ⏹ 멈춰까지 나오면 보내기가 잘리지 않게 이 줄의 버튼을 작은 크기로 */
 .compose { container-type: inline-size; }
 @container (max-width: 360px) {
   .compose .row:has(#stopBtn:not(.hidden)) { gap: 6px; }
   .compose .row:has(#stopBtn:not(.hidden)) .btn { --h: var(--h-sm); --px: 11px; --fs: var(--fs-md); --r: var(--r-sm); --edge-h: 3px; }
 }
-.btn.mic.on { --bg: #d63a43; --bg-hi: #e24c55; --ink: #fff; --edge: #8c1c24; animation: recring 1.2s ease-in-out infinite; } /* 🎤 듣는 중 */
+.btn.mic.on { --bg: #3f74e0; --bg-hi: #5288f0; --ink: #fff; --edge: #24468f; animation: recring 1.2s ease-in-out infinite; } /* 🎤 듣는 중 (빨강은 🔴 소리 녹음) */
+.btn.mic span { display: none; }
+@container (min-width: 340px) { .row:not(:has(#stopBtn:not(.hidden))) .btn.mic { width: auto; gap: 6px; padding: 0 12px; } .row:not(:has(#stopBtn:not(.hidden))) .btn.mic span { display: inline; } }
 @keyframes recring { 50% { outline: 4px solid rgba(255, 107, 129, .45); outline-offset: 3px; } }
 
 /* 미리보기 */
@@ -740,7 +757,10 @@ body:not([data-view=make]) .makeonly { display: none; }
 .mkkind { margin: 4px 0 12px; width: max-content; max-width: 100%; }
 #mkText { width: 100%; background: rgba(0, 0, 0, .3); color: var(--text); border: 2px solid var(--line2); border-radius: 12px; padding: 10px 12px; font: inherit; font-size: var(--fs-base); outline: none; resize: vertical; }
 #mkText:focus { border-color: var(--yellow); }
-/* 🎙️ 소리 녹음 (ui/app/07f-녹음.js) */
+/* 🔴 소리 녹음 (ui/app/07f-녹음.js). 마이크 그림은 '말로 쓰기'에만 쓴다 */
+.lookbar .recbtn { display: flex; align-items: center; gap: 8px; height: 44px; margin-left: 4px; padding: 0 16px; background: #e0323f; font-size: var(--fs-md); white-space: nowrap; }
+.lookbar .recbtn:hover { background: #f04250; }
+.recbtn i { width: 13px; height: 13px; border-radius: 50%; background: #fff; }
 .rcbox { position: relative; padding: 8px; border-radius: 14px; background: #3a4166; }
 #rcWave { display: block; width: 100%; height: 130px; touch-action: none; }
 .rccount { position: absolute; inset: 0 0 56px; display: grid; place-items: center; font-size: 72px; font-weight: 800; color: #fff; text-shadow: 0 4px 18px rgba(0, 0, 0, .6); pointer-events: none; }
@@ -754,7 +774,8 @@ body:not([data-view=make]) .makeonly { display: none; }
 .lookHid { position: fixed; left: -2000px; top: 0; width: 400px; height: 300px; visibility: hidden; pointer-events: none; }
 .lookHid > * { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* ── 재료 하나를 보고 고치는 페이지 (3D · 그림 · 소리 · 멈춘 게임 화면) ── */
-.lookLayer { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; background: #1a1f45; }
+.lookLayer { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; overflow-y: auto; background: #1a1f45; }
+.lookLayer > * { flex-shrink: 0; }
 .lookTop { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; padding: 8px 10px 8px 14px; }
 .lookTop b { font-family: var(--fun); font-weight: 400; font-size: var(--fs-lg); white-space: nowrap; }
 .lookTop b { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
@@ -777,16 +798,18 @@ body:not([data-view=make]) .makeonly { display: none; }
 .picIn { position: absolute; left: 0; top: 0; }
 .picIn :is(img, canvas) { display: block; width: 100%; height: 100%; user-select: none; }
 .lkpin { position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px; box-sizing: border-box; border-radius: 50%; background: #ff2b4a; border: 3px solid #fff; color: #fff; font: bold 16px/24px sans-serif; text-align: center; pointer-events: none; box-shadow: 0 2px 8px rgba(0, 0, 0, .5); }
-.sndStage { cursor: crosshair; }
+.sndStage { cursor: crosshair; height: calc(100% - 62px); } /* 듣기 줄이 물결을 가리지 않게 */
 .looktabs { display: flex; gap: 4px; padding: 3px; border-radius: 12px; background: rgba(0, 0, 0, .3); }
 .looktabs button { padding: 0 12px; min-height: 32px; border-radius: 9px; background: none; color: #d3d8f0; font-size: var(--fs-sm); font-weight: 700; white-space: nowrap; }
 .looktabs button.on { background: var(--yellow); color: #241b00; }
 .lookStage { position: relative; flex: 1; min-height: 120px; overflow: hidden; background: #3a4268; }
 .lookStage iframe { position: absolute; inset: 0; background: #3a4268; }
+.lookLayer[data-what=sound] .lookStage { min-height: 172px; }
 .lookbar { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); display: flex; gap: 3px; padding: 4px; max-width: calc(100% - 12px); overflow-x: auto; border-radius: 14px; background: rgba(12, 14, 34, .72); }
 .lookbar { scrollbar-width: none; }
 .lookLayer { container-type: inline-size; }
 @container (max-width: 340px) { .lookbar button { min-width: 31px; padding: 0 6px; } }
+@container (max-width: 310px) { #sndLoop, #sndTime { display: none; } .lookbar .recbtn { padding: 0 12px; } }
 .lookbar.top { bottom: auto; top: 10px; flex-wrap: wrap; justify-content: center; width: max-content; }
 .lookbar:empty { display: none; }
 .lookbar button { flex: none; min-width: 38px; height: 36px; padding: 0 9px; border-radius: 10px; background: none; color: #fff; font-size: var(--fs-sm); font-weight: 700; }
@@ -805,18 +828,15 @@ body:not([data-view=make]) .makeonly { display: none; }
 .sndTune input::-moz-range-thumb { width: 24px; height: 24px; border: 0; border-radius: 50%; background: #fff; }
 .tnfoot { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; min-height: 36px; }
 .tnfoot small { flex: 1; min-width: 0; color: var(--dim); font-size: var(--fs-sm); line-height: 1.35; }
-.lookAsk { display: flex; flex-direction: column; gap: 9px; max-height: 50%; padding: 11px 14px 13px; overflow-y: auto; }
-.lookAsk .lq { font-size: var(--fs-md); font-weight: 700; line-height: 1.45; }
+.lookAsk { display: flex; align-items: center; flex-wrap: wrap; gap: 9px 14px; padding: 11px 14px 13px; }
+.lookAsk:empty { display: none; }
+.lookAsk .lq { flex: 1 1 200px; font-size: var(--fs-md); font-weight: 700; line-height: 1.45; }
 .lookAsk .lq small { display: block; margin-top: 2px; color: var(--dim); font-weight: 400; font-size: var(--fs-sm); }
-.lpins { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
 .lpin { display: flex; align-items: center; gap: 8px; }
 .lpin b { flex: none; width: 28px; height: 28px; border-radius: 50%; background: #ff2b4a; color: #fff; display: grid; place-items: center; }
 .lpin input { flex: 1; min-width: 0; height: 40px; padding: 0 12px; border-radius: 11px; border: 2px solid var(--line2); background: rgba(0, 0, 0, .3); color: var(--text); font: inherit; font-size: var(--fs-md); outline: none; }
 .lpin input:focus { border-color: var(--yellow); }
 .lpin button { flex: none; width: 32px; height: 32px; border-radius: 9px; background: var(--glass2); color: var(--dim); }
-.lbtns { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px 12px; }
-#lookWhole { flex: 1 1 190px; min-width: 0; height: 42px; padding: 8px 12px; border-radius: 11px; border: 2px solid var(--line2); background: rgba(0, 0, 0, .3); color: var(--text); font: inherit; font-size: var(--fs-md); line-height: 1.45; outline: none; resize: none; }
-#lookWhole:focus { border-color: var(--yellow); }
 .choices.lookcard { border-style: solid; }
 .choices.lookcard small { display: block; margin-top: 7px; color: var(--dim); }
 /* 놀기 화면: 클로드가 다 고쳤어요 · 게임이 바뀌었어요 (다시 열기). 게임 맨 아래의 조작법 줄(keys.js)보다 위에 */
@@ -1041,6 +1061,13 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
   .scroll { padding: 4px 10px 10px; }
   .dock { margin: 0 8px 8px; }
   .compose { padding: 8px 10px 10px; }
+  .about { padding: 8px 10px 0; }
+  .tnfoot { min-height: 0; }
+  .tnfoot:has(.btn:not(.hidden)) { min-height: 36px; }
+  .sndTune { padding: 8px 14px; }
+  .lookTop { gap: 4px 10px; padding: 6px 10px 5px; }
+  .sndTune label { min-height: 31px; }
+  .lookAsk { padding: 9px 14px; }
   .compose textarea { min-height: 64px; max-height: 30vh; font-size: var(--fs-base); padding: 10px 12px; }
   .stage { margin: 0 8px 8px; }
   /* 놀기 윗줄 */
@@ -1190,11 +1217,14 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
     <div class="colhead"><h2><span class="chip c1">💬</span><span class="htxt">클로드와 이야기</span></h2><div class="hright"><div id="status" class="status idle"><span class="dot"></span><span id="statusText">네 차례예요</span></div><button class="fold" data-col="chat" title="접기">‹</button></div></div>
     <div id="chat" class="scroll"></div>
     <div id="dock" class="dock hidden" aria-live="polite"></div>
+    <!-- 말하는 칸은 이것 하나: 대화 칸이 안 보이면 보고 있는 재료 아래(#talkHere)로 옮겨 간다 (ui/app/07a-모습.js placeTalk) -->
+    <div id="talk" class="talk">
+    <div id="about" class="about hidden"></div>
     <div id="attach" class="attach"></div>
     <div class="compose">
       <textarea id="input" rows="3" placeholder="만들고 싶은 게임을 말해 줘!"></textarea>
       <div class="row">
-        <button id="micBtn" class="btn btn-icon mic" title="말로 쓰기 (말한 것이 글자로 바뀌어요)" aria-label="말로 쓰기"><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg></button>
+        <button id="micBtn" class="btn btn-icon mic" title="말로 쓰기 (말한 것이 글자로 바뀌어요)" aria-label="말로 쓰기"><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg><span>말로 쓰기</span></button>
         <button id="pointBtn" class="btn btn-icon" title="게임을 멈추고 고치고 싶은 곳 누르기" aria-label="게임을 멈추고 고치고 싶은 곳 누르기"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg></button>
         <button id="fileBtn" class="btn btn-icon" title="파일 올리기 (그림 · 소리 · 3D 모델)" aria-label="파일 올리기"><svg class="ic" aria-hidden="true"><use href="#i-clip"/></svg></button>
         <input type="file" id="fileIn" class="hidden" multiple accept="image/png,image/jpeg,image/gif,image/webp,audio/*,.mp3,.ogg,.wav,.m4a,.glb">
@@ -1202,6 +1232,7 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
         <button id="stopBtn" class="btn btn-danger hidden"><svg class="ic" aria-hidden="true"><use href="#i-stop"/></svg>멈춰</button>
         <button id="sendBtn" class="btn btn-play" title="보내기 (Ctrl+Enter로도 보낼 수 있어요)">보내기<svg class="ic" aria-hidden="true"><use href="#i-send"/></svg></button>
       </div>
+    </div>
     </div>
   </section>
 
@@ -1243,7 +1274,7 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
             <button data-t="left" title="왼쪽으로 돌리기" aria-label="왼쪽으로 돌리기">↶</button><button data-t="right" title="오른쪽으로 돌리기" aria-label="오른쪽으로 돌리기">↷</button><button data-t="top">위</button><button data-t="under">밑</button><button data-t="home">처음</button><button id="lookSpin" title="저절로 빙글빙글">🔄</button><button id="lookDark" title="어두운 곳에서 손전등으로 비춘 모습">🔦</button>
           </div>
           <div id="picBar" class="lookbar"><button data-z="0.75" title="작게" aria-label="작게">－</button><button data-z="1.35" title="크게" aria-label="크게">＋</button><button id="picHome">처음</button><button id="picBack" title="바탕 바꾸기 (비치는 그림 볼 때)" aria-label="바탕 바꾸기">🏁</button></div>
-          <div id="sndBar" class="lookbar"><button id="sndPlay" class="big" title="듣기 · 멈추기" aria-label="듣기 · 멈추기">▶</button><button id="sndLoop" title="계속 되풀이해서 듣기" aria-label="되풀이">🔁</button><span id="sndTime"></span><button id="sndRec" title="직접 녹음한 소리로 바꾸기">🎙️ 녹음</button></div>
+          <div id="sndBar" class="lookbar"><button id="sndPlay" class="big" title="듣기 · 멈추기" aria-label="듣기 · 멈추기">▶</button><button id="sndLoop" title="계속 되풀이해서 듣기" aria-label="되풀이">🔁</button><span id="sndTime"></span><button id="sndRec" class="recbtn" title="직접 녹음한 소리로 바꾸기"><i></i>소리 녹음</button></div>
           <div id="lookLoad" class="looksay hidden"></div>
         </div>
         <!-- 🎚️ 소리를 손으로 바꾸기 (ui/app/07d-소리-손질.js) -->
@@ -1254,6 +1285,7 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
           <div class="tnfoot"><small id="tnSay" role="status"></small><button id="tnBack" class="btn btn-sm">처음 소리로</button><button id="tnGo" class="btn btn-sm btn-make">게임에 넣기</button></div>
         </div>
         <div id="lookAsk" class="lookAsk"></div>
+        <div id="talkHere"></div>
       </div>
       <div id="midToast" class="midToast hidden" role="status"></div>
       <div id="lookHid" class="lookHid" aria-hidden="true"></div>
@@ -1314,7 +1346,7 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
 <div id="zoom" class="zoom hidden"><img id="zoomImg" alt=""></div>
 <div id="askBox" class="ask hidden"></div>
 
-<script>window.GB_BUILD = 'f6f33ecd0f39';</script>
+<script>window.GB_BUILD = 'fbbfb2b15ed5';</script>
 <script>
 // 공방과 이야기하는 길.
 // - 이 PC(아빠 화면): 공방 서버에 바로 묻는다. 그리고 "아이 접속"을 열면 멀리 있는 아이의 요청을 대신 서버에 전해 준다 (중계).
@@ -1326,6 +1358,8 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
   const PEER_JS = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
   const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   const jsonPost = (p, b) => ({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b || {}) });
+
+  const NOT_ALLOWED = '아이 화면에서는 할 수 없는 일이에요';
 
   // ── 이 PC에서 ──
   const local = {
@@ -1446,7 +1480,8 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
         });
       },
       get: (p) => api.req('GET', p).then((r) => r.json),
-      post: (p, b) => api.req('POST', p, b).then((r) => r.json),
+      // 이 앱에 있는 버튼인데 막혔으면, 아빠 컴퓨터에 열려 있는 공방 화면이 이 앱보다 예전 것이다
+      post: (p, b) => api.req('POST', p, b).then((r) => (r.status === 403 && r.json?.error === NOT_ALLOWED ? { error: '아빠 컴퓨터에 열려 있는 공방 화면이 예전 것이에요. 그 화면을 새로 고치고(F5) 다시 눌러 주세요' } : r.json)),
       blob: (p) => api.req('GET', p).then((r) => {
         if (r.status >= 400 || !r.bin) throw new Error(`${r.status}`);
         return new Blob([r.bin], { type: r.type || 'application/octet-stream' });
@@ -1466,24 +1501,15 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
   }
 
   // ── 아빠 화면: 아이 접속 열기(중계) ──
-  // 아이 화면이 부탁할 수 있는 것만 (아빠 메뉴·설정 바꾸기는 없음)
-  const ALLOW = [
-    ['GET', /^\/api\/projects$/],
-    ['POST', /^\/api\/projects$/],
-    ['GET', /^\/api\/bundle\?project=[^&]+(&ready=1)?$/],
-    ['GET', /^\/api\/ready\?project=[^&]+$/],
-    ['GET', /^\/api\/asset\?project=[^&]+&path=[^&]+(&key=[0-9a-f]{40})?$/],
-    ['GET', /^\/gb-files\/[^/]+\/(renders|uploads|looks|thumbs)\/[^/]+$/],
-    ['GET', /^\/gb-files\/[^/]+\/thumb\.jpg(\?t=\d+)?$/],
-    ['GET', /^\/gb-files\/[^/]+\/cp\/[0-9a-f]{40}\.jpg$/],
-    ['GET', /^\/api\/checkpoints\?project=[^&]+$/],
-    ['GET', /^\/api\/card\?project=[^&]+$/],
-    ['GET', /^\/api\/materials\?project=[^&]+$/],
-    ['GET', /^\/api\/adopt-check\?project=[^&]+$/],
-    ['GET', /^\/exports\/[^/]+\/[^/]+\.html$/],
-    ['GET', /^\/api\/versions\?project=[^&]+$/],
-    ['POST', /^\/api\/(message|stop|capture-result|export|about|thumb|card|restore|delete|experiment|adopt|playtime|model|material-name|material-thumb|sound-tune|sound-record)$/], // model: 이 게임을 만들 모델 (모든 게임의 기본은 아빠 메뉴에서만)
-  ];
+  // 아이 화면이 부탁할 수 있는 것만 (목록은 server.mjs 의 KID_ALLOW). 모르는 것이면 목록을 다시 받아 본다:
+  // 공방을 새 버전으로 켜도 먼저 열어 둔 이 화면은 예전 그대로라, 목록을 여기에 적어 두면 새 기능이 막힌다
+  let allow = [];
+  async function allowed(method, path) {
+    if (!path.startsWith('/') || path.startsWith('//') || path.includes('\\')) return false;
+    const has = () => allow.some(([m, re]) => m === method && re.test(path));
+    if (!has()) allow = (await fetch('/api/kid-allow').then((r) => r.json())).map(([m, re]) => [m, new RegExp(re)]);
+    return has();
+  }
   function loadPeerJS() {
     if (window.Peer) return Promise.resolve();
     return new Promise((res, rej) => {
@@ -1516,13 +1542,16 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
       host.sweeper = setInterval(sweep, HB().tick);
       peer.on('open', () => { host.state = 'open'; host.elsewhere = false; localStorage.setItem('gongbang.hostCode', host.code); host.onChange(); });
       peer.on('connection', (c) => guest(c));
-      peer.on('disconnected', () => { try { if (!peer.destroyed) peer.reconnect(); } catch (e) { /* 다시 시도 */ } });
+      // 닫는 중인 것이면 다시 잇지 않는다: PeerJS 는 없애기 직전에도 이 소식을 보내서, 바로 이으면 버린 연결이 유령처럼 방을 쥔다
+      peer.on('disconnected', () => setTimeout(() => { try { if (host.peer === peer && !peer.destroyed) peer.reconnect(); } catch (e) { /* 다시 시도 */ } }, 0));
       peer.on('error', (e) => {
         if (e.type === 'unavailable-id') {
           if (!code) { host.open(); return; } // 새로 뽑은 코드가 남과 겹쳤다 → 다시 뽑기
           // 전에 쓰던 코드를 다른 공방 창(또는 방금 닫은 화면)이 아직 쥐고 있다: 놓을 때까지 같은 코드로 다시 해 본다.
           // 새 코드를 뽑으면 저장해 둔 코드까지 바뀌어서, 아이가 알던 코드로 못 들어온다
-          setTimeout(() => { if (host.peer === peer) host.open(code, tries + 1).catch(() => {}); }, tries < 12 ? 5000 : 30000);
+          // 쥐고 있는 것이 예전 버전 창이면 내어 준다 (아래 desk)
+          if (desk) desk.postMessage({ build: window.GB_BUILD });
+          setTimeout(() => { if (host.peer === peer) host.open(code, tries + 1).catch(() => {}); }, !tries ? 2000 : tries < 12 ? 5000 : 30000);
           return;
         }
         if (e.type === 'peer-unavailable') return;
@@ -1542,13 +1571,17 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
       clearInterval(host.turnTimer);
       for (const g of host.guests.values()) { try { g.es && g.es.close(); g.conn.close(); } catch (e) { /* 이미 닫힘 */ } }
       host.guests.clear();
-      if (host.peer) { try { host.peer.destroy(); } catch (e) { /* 이미 닫힘 */ } }
+      const peer = host.peer;
       host.peer = null;
+      if (peer) { try { peer.destroy(); } catch (e) { /* 이미 닫힘 */ } }
       host.state = 'closed';
       if (!keepCode) localStorage.removeItem('gongbang.hostCode');
       host.onChange();
     },
   };
+  // 새 버전으로 연 공방 창이 같은 코드로 켜려고 하면, 먼저 켜 둔 예전 창이 내어 준다. 들어와 있던 아이는 새 창으로 저절로 다시 이어진다
+  const desk = !window.GB_REMOTE && window.BroadcastChannel ? new BroadcastChannel('gongbang.host') : null;
+  if (desk) desk.onmessage = (m) => { if (host.state === 'open' && m.data.build && m.data.build !== window.GB_BUILD) host.close(true); };
   // 끊긴 연결 저절로 지우기 (5초마다 살핀다)
   // - 연결 상태가 끊김·실패·닫힘이면 바로, 잠깐 흔들림(disconnected)이 20초 넘게 이어지면 지운다
   // - 10초마다 안부(ping)를 묻는다. 답할 줄 아는 화면(새 접속 파일)이 물은 뒤 25초 넘게 답이 없으면 지운다 (창을 닫았거나 컴퓨터가 잠듦)
@@ -1624,11 +1657,10 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
         g.project = null;
       } else if (d.t === 'req') {
         const path = typeof d.path === 'string' ? d.path : '';
-        const allowed = path.startsWith('/') && !path.startsWith('//') && !path.includes('\\') && ALLOW.some(([m, re]) => m === d.method && re.test(path));
-        if (!allowed) return send({ t: 'res', id: d.id, status: 403, json: { error: '아이 화면에서는 할 수 없는 일이에요' } });
         try {
+          if (!(await allowed(d.method, path))) return send({ t: 'res', id: d.id, status: 403, json: { error: NOT_ALLOWED } });
           let body = d.body;
-          if (d.method === 'POST' && ['/api/message', '/api/playtime', '/api/model', '/api/sound-tune', '/api/sound-record'].includes(path)) body = { ...(body && typeof body === 'object' ? body : {}), from: g.name };
+          if (d.method === 'POST') body = { ...(body && typeof body === 'object' ? body : {}), from: g.name }; // 누가 했는지는 들어올 때 댄 이름으로
           const r = await fetch(path, d.method === 'POST' ? jsonPost(path, body) : undefined);
           const type = r.headers.get('content-type') || '';
           const isJson = path.startsWith('/api/') && !path.startsWith('/api/asset') && type.includes('application/json');
@@ -3704,7 +3736,7 @@ window.GBKeys = (function () {
     el.className = `status ${s.state}${state.mode === 'fake' ? ' fake' : ''}`;
     $('statusText').textContent = { working: '일하는 중…', stopping: '멈추는 중…', idle: '네 차례예요', offline: '끊겼어요' }[s.state] || s.state;
     $('stopBtn').classList.toggle('hidden', !state.working);
-    input.placeholder = state.working ? '일하는 중에도 말할 수 있어요' : '만들고 싶은 것, 고치고 싶은 것을 말해 줘!';
+    drawHint();
   }
 
   // ── 지금 하는 일 (대화 칸 아래): 무엇을 하는지 · 얼마나 됐는지 · 클로드가 보여 준 단계 목록 ──
@@ -3736,8 +3768,9 @@ window.GBKeys = (function () {
       dockTimer = null;
       box.className = 'dock ready';
       const W = lookOf(ask.data);
-      box.innerHTML = `<span class="rk">${W.ic}</span><span class="rt"><b>이 ${W.n} 어때요?</b><small>${esc(ask.data.title)}</small></span>${look.it?.data.id === ask.data.id && !phone.matches ? '' : `<button class="btn btn-play" id="lookGo">${W.go}</button>`}`;
-      if ($('lookGo')) $('lookGo').onclick = () => showLook(ask);
+      if (look.it?.data.id === ask.data.id && !phone.matches) return box.classList.add('hidden'); // 바로 옆에 열려 있다
+      box.innerHTML = `<span class="rk">${W.ic}</span><span class="rt"><b>이 ${W.n} 어때요?</b><small>${esc(ask.data.title)}</small></span><button class="btn btn-play" id="lookGo">${W.go}</button>`;
+      $('lookGo').onclick = () => showLook(ask);
       return;
     }
     const freshKey = s?.fresh ? `${state.project}:${s.fresh.v}` : '';
@@ -3904,7 +3937,7 @@ window.GBKeys = (function () {
         }
         case 'look':
           el.className = 'choices lookcard';
-          el.innerHTML = `<div class="q">${lookOf(d).ic} ${esc(lookNamed(d))}${jo(lookOf(d).n, '이', '가')} 나왔어요</div><button>${d.open ? `${lookOf(d).go.replace(/기$/, '고')} 고르기` : '다시 보기'}</button>${d.open ? '' : `<small>${d.answer === 'ok' ? `👍 이 ${lookOf(d).n}${jo(lookOf(d).n, '으', '')}로 정했어요` : d.answer === 'rec' ? '🎙️ 녹음한 소리로 정했어요' : d.answer === 'fix' ? '🔧 고쳐 달라고 했어요' : `지나간 ${lookOf(d).n}${jo(lookOf(d).n, '이에', '예')}요`}</small>`}`;
+          el.innerHTML = `<div class="q">${lookOf(d).ic} ${esc(lookNamed(d))}${jo(lookOf(d).n, '이', '가')} 나왔어요</div><button>${d.open ? `${lookOf(d).go.replace(/기$/, '고')} 고르기` : '다시 보기'}</button>${d.open ? '' : `<small>${d.answer === 'ok' ? `👍 이 ${lookOf(d).n}${jo(lookOf(d).n, '으', '')}로 정했어요` : d.answer === 'rec' ? '🔴 녹음한 소리로 정했어요' : d.answer === 'fix' ? '💬 말을 보냈어요' : `지나간 ${lookOf(d).n}${jo(lookOf(d).n, '이에', '예')}요`}</small>`}`;
           el.querySelector('button').onclick = () => showLook(it);
           break;
         case 'progress':
@@ -3944,11 +3977,12 @@ window.GBKeys = (function () {
 
 // 📁 ui/app/05-보내기.js — 보내기 · 📎 파일 올리기 · 🎤 말로 하기
   // ── 보내기 ── 못 보내면 false (쓴 글과 붙인 파일은 되돌려 놓는다)
-  async function sendText(text) {
+  // more: 재료를 보며 보낼 때 { look, images: 누른 자리 사진 }
+  async function sendText(text, more = {}) {
     if (!state.project) { newGame(); return false; }
     if (reading.n) { warn('파일을 아직 읽는 중이에요. 다 붙으면 보내 줘'); return false; }
     const proj = state.project, sent = state.attach;
-    const images = [], files = [];
+    const images = [...(more.images || [])], files = [];
     for (const a of sent) {
       let fi;
       if (a.file) { fi = files.length; files.push(a.file); }
@@ -3957,7 +3991,7 @@ window.GBKeys = (function () {
     if (!text.trim() && !images.length && !files.length) return true;
     state.attach = [];
     drawAttach();
-    const r = await post('/api/message', { project: proj, text, images, files, from: myName() });
+    const r = await post('/api/message', { project: proj, text, images, files, from: myName(), look: more.look });
     if (r.error) {
       if (state.project === proj) { state.attach = sent.concat(state.attach).slice(0, ATTACH_MAX); drawAttach(); }
       else { const d = draftOf(proj); d.attach = sent.concat(d.attach).slice(0, ATTACH_MAX); }
@@ -3971,23 +4005,32 @@ window.GBKeys = (function () {
   function fitInput() {
     input.style.height = 'auto';
     input.style.height = `${Math.min(input.scrollHeight + 4, Math.round(innerHeight * 0.4))}px`;
+    okShow();
   }
   input.addEventListener('input', fitInput);
   input.addEventListener('focus', () => document.body.classList.add('typing'));
   input.addEventListener('blur', () => document.body.classList.remove('typing'));
-  new ResizeObserver(() => fitInput()).observe($('chatCol')); // 칸 너비가 바뀌면 줄 수도 바뀐다
-  async function sendInput() {
-    const t = input.value, proj = state.project;
+  const fitter = new ResizeObserver(() => fitInput()); // 칸 너비가 바뀌면 줄 수도 바뀐다
+  fitter.observe($('chatCol'));
+  fitter.observe($('playCol'));
+  function sendInput() {
     if (reading.n) return warn('파일을 아직 읽는 중이에요. 다 붙으면 보내 줘');
+    if (aboutOn()) return answerLook('fix');
+    input.focus();
+    return takeInput(sendText);
+  }
+  // 칸에 쓴 글을 꺼내 send 로 보낸다. 보냈으면 true
+  async function takeInput(send) {
+    const t = input.value, proj = state.project;
     input.value = '';
     fitInput();
     stopMic();
-    input.focus();
-    if (await sendText(t)) return;
+    if (await send(t)) return true;
     // 못 보냈으면 쓴 글을 입력 칸에 되돌려 놓는다 (그사이 새로 쓴 글은 뒤에 붙인다). 다른 게임으로 갔으면 그 게임 몫으로
-    if (state.project !== proj) { const d = draftOf(proj); d.text = d.text.trim() ? `${t}\n${d.text}` : t; return; }
+    if (state.project !== proj) { const d = draftOf(proj); d.text = d.text.trim() ? `${t}\n${d.text}` : t; return false; }
     input.value = input.value.trim() ? `${t}\n${input.value}` : t;
     fitInput();
+    return false;
   }
   $('sendBtn').onclick = sendInput;
   // 엔터는 줄 바꾸기 (아이들은 엔터를 누르다 덜 쓴 글을 보내 버린다). 보내기는 버튼, 어른은 Ctrl+Enter
@@ -4092,7 +4135,7 @@ window.GBKeys = (function () {
     $('attach').querySelectorAll('button').forEach((b) => b.onclick = () => { state.attach.splice(Number(b.dataset.i), 1); drawAttach(); });
   }
 
-  // ── 말로 하기 (브라우저 음성 인식, 한국어) ──
+  // ── 말로 쓰기 (브라우저 음성 인식, 한국어) ── 소리를 녹음하는 것은 재료 상자의 🔴 소리 녹음 (07f)
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   let rec = null;
   function stopMic() { if (rec) { try { rec.stop(); } catch { /* 이미 멈춤 */ } } }
@@ -4111,10 +4154,12 @@ window.GBKeys = (function () {
       input.value = base + t;
       fitInput();
     };
-    rec.onend = () => { rec = null; $('micBtn').classList.remove('on'); };
-    rec.onerror = () => { rec = null; $('micBtn').classList.remove('on'); };
+    const off = () => { rec = null; $('micBtn').classList.remove('on'); drawHint(); };
+    rec.onend = off;
+    rec.onerror = off;
     rec.start();
     $('micBtn').classList.add('on');
+    drawHint();
   };
 
 // 📁 ui/app/06-받아두기.js — 💾 받은 게임 파일 저장(IndexedDB) · 받아 두기 (멀리 있는 아이)
@@ -5042,13 +5087,14 @@ window.GBKeys = (function () {
   const lookOf = (d) => LOOK[d?.what || 'model'];
   const lookNamed = (d) => (d.title.endsWith(lookOf(d).n) ? d.title : `${d.title} ${lookOf(d).n}`); // "문 소리 소리"가 되지 않게
   const lookBox = $('lookLayer');
-  // it: 보고 있는 것 · m: 몇 번째 것 · pins: 누른 자리 [{ info, text }] · whole: 전체에 할 말 · v: 그리는 쪽
-  const look = { it: null, m: 0, pins: [], whole: '', v: null, ready: null, sending: false, sent: false, dark: false, loaded: false, secs: 0, stale: false };
+  // it: 보고 있는 것 · m: 몇 번째 것 · pins: 누른 자리 [{ info, text }] · off: 보고 있지만 다른 이야기를 하겠다고 했다 · v: 그리는 쪽
+  const look = { it: null, m: 0, pins: [], off: false, v: null, ready: null, sending: false, sent: false, dark: false, loaded: false, secs: 0, stale: false };
   const CLIP_NAMES = [[/idle|stand/i, '가만히'], [/walk/i, '걷기'], [/run/i, '달리기'], [/jump/i, '점프'], [/scare|pounce/i, '덮치기'], [/attack|hit|punch/i, '공격'], [/kill|catch|grab/i, '잡기'], [/^pop|open/i, '튀어나오기'], [/close/i, '닫기'], [/sleep/i, '잠자기'], [/sit/i, '앉기'], [/fly/i, '날기'], [/wave|hello/i, '인사'], [/look/i, '두리번'], [/alert/i, '알아채기'], [/death|die|dead/i, '쓰러지기'], [/dance|win/i, '신나기']];
   const clipName = (n) => (CLIP_NAMES.find(([re]) => re.test(n)) || [0, n.replace(/^.*\|/, '').slice(0, 12) || '움직임'])[1];
   const lookOn = () => !!look.it || box.on;
   const lookAsks = () => !!look.it && !look.it.mat && !look.it.screen; // 클로드가 보여 준 것을 보는 중
-  const lookBusy = () => !!look.it && (look.pins.length > 0 || !!look.whole.trim()); // 적는 중: 다른 것으로 바꾸지 않는다
+  const aboutOn = () => !!look.it && !look.off; // 지금 쓰는 말은 보고 있는 것에 대한 말
+  const lookBusy = () => aboutOn() && (look.pins.length > 0 || !!input.value.trim()); // 적는 중: 다른 것으로 바꾸지 않는다
   const lookDo = (...a) => (look.v ? look.v.do(...a) : Promise.reject(new Error('화면이 닫혔어요')));
   const lookTry = (what, more) => lookDo(what, more).catch(() => null); // 단추처럼 실패해도 그만인 것
   const stageFor = (what, where, hear) => // art(코드로 그린 캐릭터)는 그림과 같은 칸에서 움직인다
@@ -5060,10 +5106,10 @@ window.GBKeys = (function () {
     if (d.type === 'look-time') drawSoundBar(d);
     if (d.type === 'look-pin') {
       look.pins.push({ info: d.info, text: '' });
-      look.sent = false;
+      look.sent = look.off = false;
       $('lookPause')?.classList.remove('on');
       drawLookAsk();
-      if (!TOUCH) $('lookAsk').querySelector(`input[data-k="${look.pins.length - 1}"]`)?.focus(); // 휴대폰은 자판이 올라와 화면을 가린다: 적을 때 누르게
+      if (!TOUCH) $('about').querySelector(`input[data-k="${look.pins.length - 1}"]`)?.focus(); // 휴대폰은 자판이 올라와 화면을 가린다: 적을 때 누르게
     }
   }
   function lookSay(text) {
@@ -5076,11 +5122,11 @@ window.GBKeys = (function () {
     if (look.it?.data.id === it.data.id && look.ready) return look.ready;
     shutLook(true);
     const d = it.data, what = d.what || 'model';
-    Object.assign(look, { it, m: 0, pins: [], whole: '', dark: false, sending: false, sent: false, loaded: false, secs: 0 });
+    Object.assign(look, { it, m: 0, pins: [], off: false, dark: false, sending: false, sent: false, loaded: false, secs: 0 });
     if (!it.screen && !cast.want) restGame(); // 게임은 잠깐 쉰다 (닫으면 이어서, 또는 다시 불러온다)
     startTune(it);
     lookBox.dataset.what = what;
-    $('lookTitle').textContent = it.mat ? d.title : `${lookOf(d).ic} ${d.title}`;
+    $('lookTitle').textContent = it.mat || it.screen ? d.title : `${lookOf(d).ic} ${d.title}`;
     $('lookName').classList.toggle('hidden', !it.mat || !!it.mat.art); // 코드로 그린 캐릭터의 이름은 게임 코드에 있다
     $('lookTabs').innerHTML = d.models.length > 1 ? d.models.map((m, i) => `<button data-i="${i}"${i ? '' : ' class="on"'}>${esc(m.label)}</button>`).join('') : '';
     $('lookTabs').querySelectorAll('button').forEach((b) => (b.onclick = () => pickLook(Number(b.dataset.i))));
@@ -5115,7 +5161,8 @@ window.GBKeys = (function () {
     if (!look.it) return;
     const screen = look.it.screen;
     look.v?.close();
-    Object.assign(look, { it: null, v: null, ready: null, pins: [], whole: '', loaded: false });
+    Object.assign(look, { it: null, v: null, ready: null, pins: [], loaded: false });
+    drawLookAsk();
     drawMid();
     if (screen) { // 멈춰 둔 게임을 그 자리에서 이어서 (그동안 게임이 바뀌었으면 새로)
       if (!cast.ice) freezeGame(false);
@@ -5129,6 +5176,7 @@ window.GBKeys = (function () {
     if (!look.it || i === look.m) return;
     look.m = i;
     look.pins = [];
+    look.off = false;
     $('lookTabs').querySelectorAll('button').forEach((b) => b.classList.toggle('on', Number(b.dataset.i) === i));
     drawLookAsk();
     await lookTry('show', { i });
@@ -5151,72 +5199,97 @@ window.GBKeys = (function () {
   $('lookDark').onclick = () => { look.dark = !look.dark; $('lookDark').classList.toggle('on', look.dark); lookTry('light', { dark: look.dark }); };
   $('lookBack').onclick = () => (look.it?.screen ? shutLook() : openBox());
 
-  // 아래 칸: 물어보는 말 · 번호마다 적는 칸 · 전체에 할 말 · 👍 좋아 / 🔧 고쳐 줘
+  // 재료 아래: 물어보는 말 · 👍 게임에 넣기
   function drawLookAsk() {
     const el = $('lookAsk'), d = look.it?.data;
+    drawAbout();
     if (!d) { el.innerHTML = ''; return; }
-    const W = lookOf(d), many = d.models.length > 1, name = d.models[look.m].label, mine = !lookAsks(), it0 = look.it.mat || {};
-    const answered = { rec: '🎙️ 녹음한 소리로 정했어요', ok: `👍 이 ${W.n}${jo(W.n, '으', '')}로 정했어요`, fix: `🔧 고쳐 달라고 했어요. 새 ${W.n}${jo(W.n, '이', '가')} 나오면 여기에 떠요` };
-    const say = look.sent ? ['🔧 보냈어요!', it0.art ? '클로드가 고치면 여기 모습도 바뀌어요' : '클로드가 다 고치면 새것을 여기에서 보여 줘요']
+    const W = lookOf(d), many = d.models.length > 1, name = d.models[look.m].label, it0 = look.it.mat || {}, next = `새 ${W.n}${jo(W.n, '이', '가')} 나오면 여기에 떠요`;
+    const answered = { rec: '🔴 녹음한 소리로 정했어요', ok: `👍 이 ${W.n}${jo(W.n, '으', '')}로 정했어요`, fix: `💬 말을 보냈어요. ${next}` };
+    const say = look.pins.length ? ['', ''] : look.sent ? ['💬 보냈어요!', it0.art ? '클로드가 고치면 여기 모습도 바뀌어요' : next]
       : d.open ? [d.question || `이 ${W.n} 어때요?`, W.tip]
-        : mine ? ['', W.tip]
+        : !lookAsks() ? ['', W.tip]
           : [answered[d.answer] || `지나간 ${W.n}${jo(W.n, '이에', '예')}요`, d.answer === 'fix' ? '' : W.tip];
-    const at = document.activeElement?.closest?.('#lookAsk') ? document.activeElement.id || document.activeElement.dataset.k : null;
-    el.innerHTML = (look.pins.length
-      ? `<div class="lpins">${look.pins.map((p, k) => `<div class="lpin"><b>${k + 1}</b>${d.what === 'sound' ? `<button data-p="${k}" title="여기부터 듣기" aria-label="${k + 1}번부터 듣기">▶</button>` : ''}<input data-k="${k}" maxlength="200" value="${esc(p.text)}" placeholder="${d.what === 'sound' ? `${p.info.t.toFixed(1)}초: ` : ''}여기를 어떻게 고칠까?" enterkeyhint="next"><button data-x="${k}" aria-label="${k + 1}번 지우기">✕</button></div>`).join('')}</div>`
-      : `<div class="lq">${esc(say[0])}${say[1] ? `<small>${esc(say[1])}</small>` : ''}</div>`)
-      + `<div class="lbtns"><textarea id="lookWhole" rows="1" maxlength="400" aria-label="하고 싶은 말" placeholder="${look.pins.length ? '더 할 말이 있으면 적어요' : it0.ref ? '어디에 쓸까? 어떻게 바꿀까?' : '어떻게 바꿀까?'}">${esc(look.whole)}</textarea><button class="btn btn-play" id="lookFix" title="보내기 (Ctrl+Enter로도 보낼 수 있어요)">보내기${ic('send')}</button>${d.open ? `<button class="btn btn-play" id="lookOk">👍 ${many ? `‘${esc(name)}’ 게임에 넣기` : '게임에 넣기'}</button>` : ''}</div>`;
-    const btns = () => { // 적은 것이 있으면 🔧, 없으면 👍
-      const typed = look.pins.length > 0 || !!look.whole.trim();
-      $('lookFix').classList.toggle('hidden', !typed);
-      $('lookOk')?.classList.toggle('hidden', typed);
-    };
-    btns();
-    // 엔터로는 보내지 않는다 (대화 칸과 같게): 번호 칸에서는 다음 칸으로, 아래 칸에서는 줄 바꾸기. 어른은 Ctrl+Enter
-    const boxes = [...el.querySelectorAll('input, textarea')], fit = () => { const x = $('lookWhole'); x.style.height = 'auto'; x.style.height = `${Math.min(120, x.scrollHeight + 4)}px`; };
-    boxes.forEach((x, i) => {
-      x.oninput = () => { if (x.id) { look.whole = x.value; fit(); btns(); } else look.pins[Number(x.dataset.k)].text = x.value; };
-      x.onkeydown = (e) => {
-        if (e.key !== 'Enter' || e.isComposing) return;
-        if (e.ctrlKey || e.metaKey) { e.preventDefault(); if (!$('lookFix').classList.contains('hidden')) answerLook('fix'); } else if (!x.id) { e.preventDefault(); boxes[i + 1].focus(); }
-      };
+    el.innerHTML = (say[0] || say[1] ? `<div class="lq">${esc(say[0])}${say[1] ? `<small>${esc(say[1])}</small>` : ''}</div>` : '')
+      + (d.open ? `<button class="btn btn-play" id="lookOk">👍 ${many ? `‘${esc(name)}’ 게임에 넣기` : '게임에 넣기'}</button>` : '');
+    if ($('lookOk')) $('lookOk').onclick = () => answerLook('ok');
+    okShow();
+  }
+  const okShow = () => $('lookOk')?.classList.toggle('hidden', lookBusy()); // 고칠 말을 적는 중이면 보내기만
+
+  // ── 말하는 칸은 하나 (#talk) ── 무엇을 보고 있으면 그 이름이 칸 위에 붙고, 보낸 말은 그것에 대한 말이 된다
+  const lookName = () => { const d = look.it.data, many = d.models.length > 1 ? d.models[look.m].label : ''; return look.it.screen ? (look.it.scene ? `🎬 ${look.it.scene}` : '📍 멈춘 화면') : `${lookOf(d).ic} ${d.title}${!many ? '' : look.it.mat ? ` ${many}번` : ` · ${many}`}`; };
+  function drawHint() {
+    const it = aboutOn() ? look.it : null;
+    input.placeholder = rec ? '말해 보세요. 말한 것이 글자로 써져요' : it ? (look.pins.length ? '더 할 말이 있으면 적어요' : it.mat?.ref ? '어디에 쓸까? 어떻게 바꿀까?' : '어떻게 바꿀까?')
+      : state.working ? '일하는 중에도 말할 수 있어요' : '만들고 싶은 것, 고치고 싶은 것을 말해 줘!';
+  }
+  function drawAbout() {
+    const el = $('about'), on = aboutOn(), d = look.it?.data;
+    $('talk').classList.toggle('on', on);
+    el.classList.toggle('hidden', !on);
+    drawHint();
+    placeTalk();
+    if (!on) { el.innerHTML = ''; return; }
+    const at = el.contains(document.activeElement) ? document.activeElement.dataset.k : null;
+    el.innerHTML = `<div class="abchip"><b>${esc(lookName())}</b><span>에 대해</span>${look.it.screen ? '' : '<button id="aboutX" title="다른 이야기 하기" aria-label="다른 이야기 하기">✕</button>'}</div>`
+      + look.pins.map((p, k) => `<div class="lpin"><b>${k + 1}</b>${d.what === 'sound' ? `<button data-p="${k}" title="여기부터 듣기" aria-label="${k + 1}번부터 듣기">▶</button>` : ''}<input data-k="${k}" maxlength="200" value="${esc(p.text)}" placeholder="${d.what === 'sound' ? `${p.info.t.toFixed(1)}초: ` : ''}여기를 어떻게 고칠까?" enterkeyhint="next"><button data-x="${k}" aria-label="${k + 1}번 지우기">✕</button></div>`).join('');
+    // 엔터로는 보내지 않는다: 번호 칸에서는 다음 칸으로. 어른은 Ctrl+Enter
+    const boxes = [...el.querySelectorAll('input'), input];
+    el.querySelectorAll('input').forEach((x, i) => {
+      x.oninput = () => { look.pins[i].text = x.value; };
+      x.onkeydown = (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); if (e.ctrlKey || e.metaKey) sendInput(); else boxes[i + 1].focus(); } };
+      x.onfocus = () => document.body.classList.add('typing');
+      x.onblur = () => document.body.classList.remove('typing');
     });
-    fit();
     el.querySelectorAll('[data-x]').forEach((b) => (b.onclick = () => { const k = Number(b.dataset.x); look.pins.splice(k, 1); lookTry('unpin', { k }); drawLookAsk(); }));
     el.querySelectorAll('[data-p]').forEach((b) => (b.onclick = () => lookTry('play', { from: Math.max(0, look.pins[Number(b.dataset.p)].info.t - 0.15) })));
-    if (at != null) { const x = at === 'lookWhole' ? $('lookWhole') : el.querySelector(`input[data-k="${at}"]`); x?.focus(); x?.setSelectionRange(x.value.length, x.value.length); }
-    if ($('lookOk')) $('lookOk').onclick = () => answerLook('ok');
-    $('lookFix').onclick = () => answerLook('fix');
+    if ($('aboutX')) $('aboutX').onclick = () => { dropPins(); look.off = true; drawLookAsk(); input.focus(); };
+    if (at != null) { const x = el.querySelector(`input[data-k="${at}"]`); x?.focus(); x?.setSelectionRange(x.value.length, x.value.length); }
   }
+  // 대화 칸이 보이면 거기에, 안 보이면(휴대폰 게임 탭 · 크게 · 대화 칸을 접음) 보고 있는 것 바로 아래에
+  function placeTalk() {
+    const seen = phone.matches ? document.body.dataset.tab !== 'play' : !layout.closed('chat') && document.fullscreenElement !== $('playCol').querySelector('.stage');
+    const to = look.it && !box.hide && !seen ? $('talkHere') : $('chatCol'), talk = $('talk');
+    if (talk.parentNode === to) return;
+    const had = talk.contains(document.activeElement) ? document.activeElement : null;
+    to.append(talk);
+    input.rows = to === $('chatCol') ? 3 : 1; // 재료 아래에서는 재료가 크게 보이게
+    fitInput();
+    had?.focus();
+  }
+  new MutationObserver(placeTalk).observe(document.body, { attributes: true, attributeFilter: ['data-tab'] });
+  new MutationObserver(placeTalk).observe($('chatCol'), { attributes: true, attributeFilter: ['class'] });
+  document.addEventListener('fullscreenchange', placeTalk);
+  phone.addEventListener('change', placeTalk);
   function dropPins() {
     look.pins.forEach(() => lookTry('unpin', { k: 0 }));
     look.pins = [];
-    look.whole = '';
   }
   async function answerLook(act) {
     if (look.sending || !look.it) return;
-    const it = look.it, d = it.data, W = lookOf(d), name = d.models[look.m].label, many = d.models.length > 1;
-    const pins = look.pins.map((p) => ({ ...p, text: p.text.trim() })), whole = look.whole.trim();
-    look.sending = true;
-    const btn = $(act === 'ok' ? 'lookOk' : 'lookFix');
-    btn.disabled = true;
-    let images = [];
-    if (act === 'fix') {
-      // 누른 자리마다 사진 (그림 · 화면은 한 장에 모두). 번호 없이 적은 것은 클로드가 아직 못 본 것일 때만 전체 사진 한 장
-      images = pins.length ? (await lookTry('pinShots')) || [] : it.mat && d.what !== 'sound' ? [await lookTry('sheet', { i: look.m })] : it.screen ? (await lookTry('pinShots')) || [] : [];
-      images = images.filter(Boolean).map((dataUrl) => ({ dataUrl }));
-    }
-    const what = it.screen ? (it.scene ? `🎬 ‘${it.scene}’ 장면에서 여기를` : '게임 화면에서 여기를') : `${lookNamed(d)}${it.mat && many ? ` ${name}번` : ''}`;
-    const lines = [...pins.map((p, k) => `${k + 1}. ${p.text || '여기가 이상해'}`), ...(whole ? [whole] : [])].join('\n');
-    const text = act === 'ok' ? `👍 ${d.title}: ${many ? `‘${name}’ ${W.n}` : `이 ${W.n}`}${jo(W.n, '이', '가')} 좋아! 게임에 넣어 줘`
-      : it.mat?.ref ? `${W.ic} ‘${d.title}’ ${W.n}${jo(W.n, '을', '를')} 이렇게 해 줘\n${lines}` : `🔧 ${what}${it.screen ? '' : jo(it.mat && many ? `${name}번` : W.n, '을', '를')} 고쳐 줘${!it.mat && many ? ` (‘${name}’)` : ''}\n${lines}`;
+    const it = look.it, d = it.data, W = lookOf(d), proj = state.project, name = d.models[look.m].label, many = d.models.length > 1;
+    const pins = look.pins.map((p) => ({ ...p, text: p.text.trim() })), head = lookName();
+    if (act === 'fix' && !pins.length && !input.value.trim() && !state.attach.length) return input.focus();
     const was = d.what === 'sound' && tunable(it) ? tune.now.speed / savedTune().speed : 1; // 막대로 빠르기만 바꿔 듣던 중이면 게임에 든 소리의 초로
     const info = pins.map((p) => (was !== 1 ? { ...p.info, t: p.info.t * was } : p.info));
-    const r = await post('/api/message', { project: state.project, text, images, files: [], from: myName(),
-      look: it.screen ? { screen: true, pins: info, scene: it.scene, secs: it.secs } : it.mat?.art ? { art: it.mat.name, pins: info } : it.mat ? { part: d.models[look.m].file.path, pins: info, secs: look.secs } : { id: d.id, act, m: look.m, pins: info, secs: look.secs } });
-    look.sending = false;
-    if (look.it?.data.id !== d.id) return;
-    if (r.error) { btn.disabled = false; return lookSay(`⚠️ 못 보냈어요: ${r.error}`); }
+    const about = it.screen ? { screen: true, pins: info, scene: it.scene, secs: it.secs } : it.mat?.art ? { art: it.mat.name, pins: info } : it.mat ? { part: d.models[look.m].file.path, pins: info, secs: look.secs } : { id: d.id, act, m: look.m, pins: info, secs: look.secs };
+    const lock = (on) => { look.sending = on; $('sendBtn').disabled = on; if ($('lookOk')) $('lookOk').disabled = on; };
+    lock(true);
+    const send = async (typed) => {
+      let images = [];
+      if (act === 'fix') {
+        // 누른 자리마다 사진 (그림 · 화면은 한 장에 모두). 번호 없이 적은 것은 클로드가 아직 못 본 것일 때만 전체 사진 한 장
+        images = pins.length || it.screen ? (await lookTry('pinShots')) || [] : it.mat && d.what !== 'sound' ? [await lookTry('sheet', { i: look.m })] : [];
+        if (state.project !== proj) return false; // 사진을 찍는 사이에 다른 게임으로 갔다
+      }
+      const lines = [...pins.map((p, k) => `${k + 1}. ${p.text || '여기가 이상해'}`), typed.trim()];
+      const first = act === 'ok' ? `👍 ${d.title}: ${many ? `‘${name}’ ${W.n}` : `이 ${W.n}`}${jo(W.n, '이', '가')} 좋아! 게임에 넣어 줘` : head;
+      return sendText([first, ...lines].filter(Boolean).join('\n'), { look: about, images: images.filter(Boolean).map((dataUrl) => ({ dataUrl })) });
+    };
+    const ok = await (act === 'ok' ? send('') : takeInput(send));
+    lock(false);
+    if (!ok || look.it?.data.id !== d.id) return;
     layout.tab('chat');
     if (act === 'ok') return goGame();
     dropPins();
@@ -5559,7 +5632,7 @@ window.GBKeys = (function () {
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
       g.clearRect(0, 0, W, H);
       if (!now) return;
-      const w = W - PAD * 2, h = Math.max(40, Math.min(H - 150, 260)), y = Math.max(40, (H - 50 - h) / 2), bar = W < 500 ? 7 : 10;
+      const w = W - PAD * 2, h = Math.max(40, Math.min(H - 88, 260)), y = Math.max(40, (H + 12 - h) / 2), bar = W < 500 ? 7 : 10;
       peaks ||= peaksOf(now, Math.max(8, Math.floor(w / bar)));
       drawWave(g, now, { x: PAD, y, w, h, bar, peaks, ref, at: pos || held ? (pos ? pos() : held) / now.duration : -1 });
       g.font = '700 13px sans-serif';
@@ -5697,6 +5770,7 @@ window.GBKeys = (function () {
     lookBox.classList.toggle('hidden', !page);
     $('lookBack').textContent = look.it?.screen ? '▶ 계속하기' : '‹ 재료 상자';
     drawScene();
+    placeTalk();
     if (on) $('midBox').classList.remove('new');
   }
   function openBox() {
@@ -5920,9 +5994,9 @@ window.GBKeys = (function () {
   };
 
   // ── ➕ 새로 만들기 · 🧸 꺼내기: 적어서 클로드에게 보낸다 ──
-  const MK = { model: '🧊 3D', pic: '🖼️ 그림', sound: '🔊 소리', rec: '🎙️ 녹음' };
+  const MK = { model: '🧊 3D', pic: '🖼️ 그림', sound: '🔊 소리', rec: '🔴 녹음' };
   const mkKinds = (on) => `<div class="seg mkkind">${Object.entries(MK).map(([k, t]) => `<button data-k="${k}" aria-pressed="${k === on}">${t}</button>`).join('')}</div>`;
-  // 🎙️ 녹음은 다른 창 (07f). 다른 종류를 누르면 그 창으로 돌아온다
+  // 🔴 녹음은 다른 창 (07f). 다른 종류를 누르면 그 창으로 돌아온다
   function wireKinds(now, pick) { $('modalBody').querySelectorAll('.mkkind button').forEach((b) => (b.onclick = () => { const k = b.dataset.k; if (k === now) return; if (k === 'rec') openRec(); else if (pick) pick(k); else { $('closeM').onclick(); askMake(k); } })); }
   function askBox({ title, hint, kinds = false, kind = '', holder = () => '', must = true, text, look: extra }) {
     if ($('playCol').querySelector('.stage') === document.fullscreenElement) document.exitFullscreen().catch(() => {}); // 크게 보는 중에는 창이 뒤에 가린다
@@ -6056,7 +6130,7 @@ window.GBKeys = (function () {
       $(`tn-${k}-say`).textContent = TN[k].say(tune.now[k]);
     }
     const ref = look.it.mat.ref, n = look.it.mat.files.length, changed = !sameTune(tune.now, savedTune());
-    $('tnSay').textContent = tune.busy ? '넣는 중…' : tune.say || (changed ? (n > 1 ? `${n}개가 모두 똑같이 바뀌어요` : '') : sameTune(tune.now, PLAIN) ? '막대를 움직이면 바로 들려요' : ref ? '지금 상자에 든 소리예요' : '지금 게임에 든 소리예요');
+    $('tnSay').textContent = tune.busy ? '넣는 중…' : tune.say || (changed ? (n > 1 ? `${n}개가 모두 똑같이 바뀌어요` : '') : sameTune(tune.now, PLAIN) ? (phone.matches ? '' : '막대를 움직이면 바로 들려요') : ref ? '지금 상자에 든 소리예요' : '지금 게임에 든 소리예요');
     $('tnGo').textContent = ref ? '이 소리로 두기' : '게임에 넣기';
     $('tnBack').classList.toggle('hidden', tune.busy || sameTune(tune.now, PLAIN));
     $('tnGo').classList.toggle('hidden', !changed);
@@ -6203,7 +6277,7 @@ window.GBKeys = (function () {
   $('scAgain').onclick = $('scMore').onclick = () => { if (scene.on) playScene(scene.on); };
   $('scSlow').onclick = () => { scene.slow = !scene.slow; toGame({ type: 'gb-slow', on: scene.slow }); drawScene(); };
   $('scPoint').onclick = () => pointNow();
-// 📁 ui/app/07f-녹음.js — 🎙️ 소리를 직접 녹음하기: 듣고, 앞뒤를 자르고, 게임에 든 소리와 바꾸거나 재료 상자에 넣는다
+// 📁 ui/app/07f-녹음.js — 🔴 소리를 직접 녹음하기: 듣고, 앞뒤를 자르고, 게임에 든 소리와 바꾸거나 재료 상자에 넣는다
   // 게임에 든 소리를 바꾸는 것은 클로드를 부르지 않는다 (agent.recordSound). 클로드가 보여 준 후보 대신 고르거나 쓸 곳을 적으면 클로드가 넣는다.
   const REC_MAX = 20; // 초
   // 바닥 소리만 나는 앞뒤는 빼고 시작한다
@@ -6242,7 +6316,7 @@ window.GBKeys = (function () {
     const doneSay = () => (mat ? '게임에 넣기' : it ? '👍 이 소리로 하기' : $('mkText').value.trim() ? '보내기' : '상자에 넣기');
     stopSound();
     if ($('playCol').querySelector('.stage') === document.fullscreenElement) document.exitFullscreen().catch(() => {});
-    showModal(`<h3>${it ? '🎙️ 소리 녹음' : '➕ 새로 만들기'}</h3>${it ? '' : mkKinds('rec')}
+    showModal(`<h3>${it ? '🔴 소리 녹음' : '➕ 새로 만들기'}</h3>${it ? '' : mkKinds('rec')}
       <div class="rcbox"><canvas id="rcWave"></canvas><div id="rcCount" class="rccount"></div>
         <div class="rcbar"><button id="rcGo" class="btn btn-danger"><i></i><span>녹음하기</span></button><button id="rcPlay" class="btn hidden">▶ 듣기</button><span id="rcTime"></span></div></div>
       <p class="hint" id="rcSay" role="status"></p>
@@ -6383,7 +6457,7 @@ window.GBKeys = (function () {
       buttons();
       let r = await post('/api/sound-record', { project: proj, b64: await toB64(wavOf(cut)), path: file?.path || '', from: myName() });
       if (!r.error && !mat && (it || where)) { // 클로드에게: 후보 대신 이것으로 · 적은 곳에 쓰기
-        const text = it ? `🎙️ ${it.data.title}: 내가 녹음한 소리로 할래. 게임에 넣어 줘` : `🎙️ 내가 녹음한 소리를 게임에 넣어 줘\n${where}`;
+        const text = it ? `🔴 ${it.data.title}: 내가 녹음한 소리로 할래. 게임에 넣어 줘` : `🔴 내가 녹음한 소리를 게임에 넣어 줘\n${where}`;
         const s = await post('/api/message', { project: proj, text, images: [], files: [], from: myName(), look: { ...(it ? { id: it.data.id } : {}), rec: r.path, secs: cut.duration } });
         if (s.error) r = s;
       }
