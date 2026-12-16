@@ -382,6 +382,7 @@ body.dragging iframe { pointer-events: none; }
 .f.gameerr { background: rgba(255, 90, 120, .12); color: #ffc4cc; padding: 7px 10px; font-size: var(--fs-sm); font-family: var(--mono); word-break: break-all; }
 .spin { display: inline-block; animation: spin 1s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
+.empty.wait { display: flex; align-items: center; justify-content: center; gap: 10px; animation: fadeIn .2s .3s both; } /* 금방 뜨면 안 보이고 지나간다 */
 .empty { color: var(--dim); text-align: center; margin-top: 40px; line-height: 1.7; font-size: var(--fs-md); }
 
 /* ── 창 ── */
@@ -474,7 +475,7 @@ body.offline .hacts, body.offline #keepLine { display: none !important; }
 .codein { text-transform: uppercase; letter-spacing: 6px; font-size: var(--fs-2xl) !important; font-family: var(--mono); text-align: center; }
 .ask { position: fixed; top: 74px; left: 50%; transform: translateX(-50%); z-index: 30; background: rgba(24, 29, 68, .97); border: 2px solid var(--mint); border-radius: 18px; padding: 16px 18px; box-shadow: 0 16px 50px rgba(0, 0, 0, .6); width: min(440px, 92vw); line-height: 1.5; }
 .ask .btns { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
-.pload { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(10, 13, 36, .9); color: var(--text); font-size: var(--fs-lg); font-weight: 700; }
+.pload { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 16px; text-align: center; word-break: keep-all; background: rgb(10, 13, 36); color: var(--text); font-size: var(--fs-lg); font-weight: 700; }
 .stage:fullscreen { margin: 0; border: 0; border-radius: 0; }
 
 /* 아이가 올린 파일 */
@@ -1346,7 +1347,7 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
 <div id="zoom" class="zoom hidden"><img id="zoomImg" alt=""></div>
 <div id="askBox" class="ask hidden"></div>
 
-<script>window.GB_BUILD = 'fbbfb2b15ed5';</script>
+<script>window.GB_BUILD = '72373bb65cc1';</script>
 <script>
 // 공방과 이야기하는 길.
 // - 이 PC(아빠 화면): 공방 서버에 바로 묻는다. 그리고 "아이 접속"을 열면 멀리 있는 아이의 요청을 대신 서버에 전해 준다 (중계).
@@ -1480,8 +1481,14 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
         });
       },
       get: (p) => api.req('GET', p).then((r) => r.json),
-      // 이 앱에 있는 버튼인데 막혔으면, 아빠 컴퓨터에 열려 있는 공방 화면이 이 앱보다 예전 것이다
-      post: (p, b) => api.req('POST', p, b).then((r) => (r.status === 403 && r.json?.error === NOT_ALLOWED ? { error: '아빠 컴퓨터에 열려 있는 공방 화면이 예전 것이에요. 그 화면을 새로 고치고(F5) 다시 눌러 주세요' } : r.json)),
+      // 이 앱에 있는 버튼인데 막혔으면, 아빠 컴퓨터에 열려 있는 공방 화면이 이 앱보다 예전 것이다.
+      // 예전 화면도 아는 길(/api/message)에 담아 보내면 서버가 풀어서 한다 (server.mjs). 예전 서버는 빈 말로 알고 refused 로 답한다
+      async post(p, b) {
+        let r = await api.req('POST', p, b);
+        if (r.status !== 403 || r.json?.error !== NOT_ALLOWED) return r.json;
+        r = await api.req('POST', '/api/message', { project: b?.project, instead: p, with: b });
+        return r.json && !('refused' in r.json) ? r.json : { error: '아빠 컴퓨터의 공방이 예전 것이에요. 공방을 껐다가 다시 켜 주세요' };
+      },
       blob: (p) => api.req('GET', p).then((r) => {
         if (r.status >= 400 || !r.bin) throw new Error(`${r.status}`);
         return new Blob([r.bin], { type: r.type || 'application/octet-stream' });
@@ -1656,6 +1663,7 @@ body.touch .pvmenu { display: grid; place-items: center; position: absolute; top
         g.es = null;
         g.project = null;
       } else if (d.t === 'req') {
+        g.did = Date.now();
         const path = typeof d.path === 'string' ? d.path : '';
         try {
           if (!(await allowed(d.method, path))) return send({ t: 'res', id: d.id, status: 403, json: { error: NOT_ALLOWED } });
@@ -3285,10 +3293,7 @@ window.GBKeys = (function () {
 // 📁 ui/app/03-놀기.js — ▶ 놀기: 게임만 화면 가득 · ⌨️ 조작법 그림 · 🕒 논 시간
   // ── 놀기: 게임만 화면 가득 ──
   let playing = null;
-  function pvLoading(text) {
-    $('pvload').textContent = text || '';
-    $('pvload').classList.toggle('hidden', !text);
-  }
+  const pvLoading = (text) => cover($('pvload'), text);
   // 맨 위 줄: 처음부터 숨어 있다. 마우스를 맨 위 가장자리로 올리면 나온다 (손가락은 왼쪽 위 ⋯).
   let barTimer = null;
   function showBar(ms) {
@@ -3421,6 +3426,8 @@ window.GBKeys = (function () {
     // 휴대폰: 놀기는 화면 가득 (주소창 · 알림줄 없이). 안 되면 윗줄의 전체 화면 버튼으로
     if (TOUCH && !document.fullscreenElement && $('playView').requestFullscreen) $('playView').requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
     playFrame.addEventListener('load', () => playFrame.focus(), { once: true });
+    const was = docOf(playFrame), opened = () => painted(playFrame, was, () => playing === me).then(() => { if (playing === me) pvLoading(''); });
+    pvLoading(OPENING);
     // 클로드가 고치는 중이어도 '놀기'는 마지막으로 다 고친 버전을 연다 (가운데 미리보기는 고치는 파일 그대로)
     if (!REMOTE) {
       const r = await net.get(`/api/ready?project=${enc(name)}`).catch(() => ({ id: 'now' }));
@@ -3428,6 +3435,7 @@ window.GBKeys = (function () {
       me.v = r.v;
       quietLeave(playFrame);
       playFrame.src = `/ready/${enc(name)}/${enc(r.id || 'now')}/index.html`;
+      opened();
       return;
     }
     try {
@@ -3446,6 +3454,7 @@ window.GBKeys = (function () {
       quietLeave(playFrame);
       playFrame.removeAttribute('src');
       playFrame.srcdoc = html;
+      opened();
     } catch (e) {
       if (playing === me) pvLoading(`게임을 불러오지 못했어요: ${e.message}`);
     }
@@ -3544,7 +3553,7 @@ window.GBKeys = (function () {
     switchDraft(state.project, name);
     state.project = name;
     document.title = `${name} 만들기 — 게임 공방`;
-    chat.innerHTML = '';
+    chat.innerHTML = '<div class="empty wait"><span class="ring"></span>이야기 불러오는 중…</div>';
     feed.innerHTML = '';
     shutMid();
     state.items.clear(); // 앞 게임의 것이 남지 않게 (곧 hello 로 다시 채운다)
@@ -3673,6 +3682,7 @@ window.GBKeys = (function () {
         feed.innerHTML = '';
         state.items.clear();
         state.day = '';
+        for (const el of [chat, feed]) pinned.set(el, false); // 다 그린 뒤에 한 번만 맨 아래로 (하나마다 내리면 이야기가 긴 게임은 몇 초씩 멈춘다)
         ev.items.forEach((it) => render(it));
         if (!ev.items.length) {
           chat.innerHTML = '<div class="empty" id="hi">안녕! 나는 클로드예요. 🙂<br>어떤 게임을 만들고 싶어요?<br>말로 하려면 🎤 를 눌러요.</div>';
@@ -4370,9 +4380,24 @@ window.GBKeys = (function () {
   // ── 미리보기 ──
   // 멀리서는 게임 파일을 통로로 받아 iframe 안에 바로 펼친다. 받은 파일은 위의 저장소에 두고 지문이 같으면 다시 받지 않는다.
   const toB64 = (blob) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] || ''); r.onerror = rej; r.readAsDataURL(blob); });
-  function loading(text) {
-    $('pload').textContent = text || '';
-    $('pload').classList.toggle('hidden', !text);
+  // 가림막: 게임이 첫 그림을 그릴 때까지 덮어 둔다 (그 전에는 하얀 빈 화면만 보인다)
+  function cover(el, text) {
+    el.classList.toggle('hidden', !text);
+    el.innerHTML = text ? `${text.endsWith('…') ? '<span class="ring"></span>' : ''}<span>${esc(text)}</span>` : '';
+  }
+  const loading = (text) => cover($('pload'), text);
+  const OPENING = '게임 여는 중…';
+  const docOf = (frame) => { try { return frame.contentDocument; } catch (e) { return null; } };
+  // was: 새로 열기 전의 문서. 새 문서가 글자나 그림을 하나라도 그리면 (안 그리는 게임은 다 열리고 조금 뒤에) 끝난다
+  async function painted(frame, was, alive) {
+    const end = Date.now() + 20000;
+    let full = 0;
+    while (alive() && Date.now() < end) {
+      const d = docOf(frame), w = d && d !== was && d.URL !== 'about:blank' && d.defaultView;
+      if (w && w.performance.getEntriesByName('first-contentful-paint').length) return;
+      if (w && d.readyState === 'complete' && Date.now() - (full = full || Date.now()) > 700) return;
+      await sleep(50);
+    }
   }
   // ready: ▶ 놀기 (마지막으로 다 고친 버전). 파일은 지문(key)으로 받아서 받는 사이에 바뀌어도 섞이지 않게
   async function remoteHtml(name, loading, ready = false) {
@@ -4406,7 +4431,7 @@ window.GBKeys = (function () {
       }));
     }
     if (keys.length) fileStore.tidy(keys);
-    loading('');
+    loading(OPENING);
     const files = {};
     for (const a of b.assets) if (have.has(a.key)) files[a.rel] = [a.mime, have.get(a.key)];
     return b.html.replace('<!--GB_FILES-->', () => `${verTag(name, b.v, b.ts)}<script>window.__GB_FILES=${JSON.stringify(files)};<\/script>`);
@@ -4428,20 +4453,25 @@ window.GBKeys = (function () {
     const mine = ++loadSeq;
     if (cast.ice) cast.want = true;
     castGone();
+    const say = (t) => loading(scene.on ? '🎬 장면을 준비하는 중…' : t);
+    const was = docOf(preview), opened = () => painted(preview, was, () => mine === loadSeq).then(() => { if (mine === loadSeq && !(scene.on && scene.now === 'load')) loading(''); });
+    say(OPENING);
     reloading = (async () => {
       if (!REMOTE) {
         const w = waitLoad(10000);
         quietLeave(preview);
         preview.src = `${playUrl()}?t=${Date.now()}`;
+        opened();
         return w;
       }
       try {
-        const html = await remoteHtml(state.project, (t) => { if (mine === loadSeq) loading(t); });
+        const html = await remoteHtml(state.project, (t) => { if (mine === loadSeq) say(t); });
         if (mine !== loadSeq) return;
         const w = waitLoad(20000);
         quietLeave(preview);
         preview.removeAttribute('src');
         preview.srcdoc = html;
+        opened();
         return w;
       } catch (e) {
         loading('');
@@ -6992,13 +7022,15 @@ window.GBKeys = (function () {
 // 📁 ui/app/10-새버전.js — ✨ 열어 둔 화면을 새 버전으로 바꾸기
   // 열어 둔 화면은 연결만 다시 이을 뿐, 코드는 처음 연 때 그대로다. 그래서 자기 주소를 다시 읽어 버전(window.GB_BUILD, server.mjs 의 withRev)이 바뀌었나 본다.
   // · 처음 화면에서 쉬고 있으면 저절로 새로 연다. 놀기 · 만들기 · 아빠 메뉴에서는 건드리지 않고, 처음 화면으로 돌아왔을 때 한다
-  // · 새로 열면 잃는 것이 있으면(들어와 있는 아이의 연결, 쓰다 만 글 …) 저절로 하지 않고 새 게임 만들기 옆에 단추만 보여 준다
+  // · 새로 열면 잃는 것이 있으면(쓰다 만 글 …) 저절로 하지 않고 새 게임 만들기 옆에 단추만 보여 준다
+  // · 아이 접속을 켜 둔 화면은 뒤에 가려져 있어도, 아이가 들어와 있어도 한다 (아이는 잠깐 뒤 저절로 다시 이어진다). 아이가 방금 무엇을 했으면 조금 있다가
   const FRESH = 'gongbang.fresh'; // 저절로 새로 연 때: { from: 그때 버전, at: 시각 }
   const lastFresh = (() => { try { return JSON.parse(sessionStorage.getItem(FRESH)) || {}; } catch (e) { return {}; } })();
   const CAN_FRESH = !!window.GB_BUILD && location.protocol.startsWith('http'); // 접속 파일(file://)은 새로 열어도 같은 파일
   let newer = false, lookedAt = 0;
   const atHome = () => document.body.dataset.view === 'home' && !playing;
   const inRoom = () => (host ? [...host.guests.values()] : []); // 허락을 기다리는 아이도
+  const kidBusy = () => inRoom().some((g) => !g.ok || Date.now() - (g.did || 0) < 30000);
   const unsent = () => !!(input.value.trim() || state.attach.length || drafts.size || rec);
   const typingCode = () => !!$('cGo') && ($('cGo').disabled || $('cName').value.trim() !== (localStorage.getItem('gongbang.name') || '') || $('cCode').value.trim() !== (localStorage.getItem('gongbang.code') || ''));
   async function lookNew() {
@@ -7013,7 +7045,7 @@ window.GBKeys = (function () {
     }
     // 새로 열었는데도 그대로이거나 방금(5분) 새로 열었으면 저절로는 그만 (끝없이 새로 여는 일이 없게)
     const often = lastFresh.from === window.GB_BUILD || Date.now() - (lastFresh.at || 0) < 5 * 60000;
-    const busy = inRoom().length || unsent() || typingCode() || $('gFind').value || !$('modal').classList.contains('hidden');
+    const busy = kidBusy() || unsent() || typingCode() || $('gFind').value || !$('modal').classList.contains('hidden');
     if (newer && atHome() && !busy && !often) return openNew();
     drawNew();
   }
@@ -7032,7 +7064,7 @@ window.GBKeys = (function () {
   if (CAN_FRESH) {
     addEventListener('hashchange', lookNew);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) lookNew(); });
-    setInterval(() => { if (!document.hidden) lookNew(); }, REMOTE ? 5 * 60000 : 60000);
+    setInterval(() => { if (!document.hidden || host?.state === 'open') lookNew(); }, REMOTE ? 5 * 60000 : 60000);
     setTimeout(lookNew, 3000); // 브라우저가 담아 둔 예전 화면으로 열렸을 수도 있다
     if (lastFresh.from && lastFresh.from !== window.GB_BUILD && Date.now() - lastFresh.at < 60000 && atHome()) {
       const sub = $('heroSub'), was = sub.textContent, now = '✨ 공방이 새 버전으로 바뀌었어요!';
