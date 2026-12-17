@@ -1407,7 +1407,7 @@ body:not([data-view=make],[data-view=home]) #setBtn { display: none; }
 <div id="zoom" class="zoom hidden"><img id="zoomImg" alt=""></div>
 <div id="askBox" class="ask hidden"></div>
 
-<script>window.GB_BUILD = 'c1fd011c37c1';</script>
+<script>window.GB_BUILD = '4c22b480629a';</script>
 <script>
 // 공방과 이야기하는 길.
 // - 이 PC(아빠 화면): 공방 서버에 바로 묻는다. 그리고 "아이 접속"을 열면 멀리 있는 아이의 요청을 대신 서버에 전해 준다 (중계).
@@ -2214,7 +2214,7 @@ window.GBKeys = (function () {
       setup.hold(frozen);
       const host = document.createElement('gb-keys'), root = host.attachShadow({ mode: 'open' });
       root.innerHTML = `<style>${CSS}${PANEL}</style><dialog aria-label="조작법 · 설정"${coarse ? ' class="touch"' : ''}><header><h2>${esc(game)}${hasKeys ? '' : ' 설정'}</h2>${hasKeys ? '<div class="tabs" role="tablist"><button type="button" role="tab" data-b="keys">조작법</button><button type="button" role="tab" data-b="setup">설정</button></div>' : ''}<button type="button" data-b="reset"></button></header><div class="keys"><p class="say" aria-live="polite"></p><div class="pic"></div><p class="groups"></p></div><div class="set"></div>`
-        + '<footer><button type="button" data-b="close" class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.8v14.4a1 1 0 0 0 1.5.86l11.6-7.2a1 1 0 0 0 0-1.72L8.5 3.94A1 1 0 0 0 7 4.8z" fill="currentColor"/></svg>게임하기</button><small></small></footer></dialog>';
+        + '<footer><button type="button" data-b="close" class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>완료</button><small></small></footer></dialog>';
       document.documentElement.appendChild(host);
       panel = { host, root, dlg: root.querySelector('dialog'), hasKeys };
       for (const t of ['input', 'change']) root.addEventListener(t, slide);
@@ -2246,11 +2246,9 @@ window.GBKeys = (function () {
       for (const b of panel.root.querySelectorAll('[role=tab]')) b.setAttribute('aria-selected', b.dataset.b === tab);
       q('.keys').hidden = tab !== 'keys';
       q('.set').hidden = tab !== 'setup';
-      q('small').textContent = online() ? `온라인 게임이라 게임은 계속 움직여요${coarse ? '' : ' · F1 로 다시 봐요'}` : coarse ? '' : '놀다가 F1 을 누르면 다시 나와요';
-      if (tab === 'setup') {
-        if (setup.hasGfx()) q('small').textContent = '그래픽은 이 게임에만, 나머지는 모든 게임에 똑같이 적용돼요';
-        return drawSetup();
-      }
+      q('small').textContent = online() ? '함께 플레이하는 동안에는 게임이 멈추지 않아요.'
+        : tab === 'setup' ? '설정을 바꾸면 바로 적용돼요.' : coarse ? '' : 'F1을 누르면 조작법을 다시 볼 수 있어요.';
+      if (tab === 'setup') return drawSetup();
       const now = rows(), can = canSet();
       seen = JSON.stringify(now);
       q('.pic').innerHTML = html(now, { pick: can, armed });
@@ -2278,9 +2276,9 @@ window.GBKeys = (function () {
       const on = panel.root.activeElement, back = on && ['s', 'g', 't', 'b'].filter((k) => on.dataset[k]).map((k) => `[data-${k}="${on.dataset[k]}"]`)[0];
       seen = setupKey();
       const eyes = (setup.uses('flash') ? toggle('flash', '번쩍임 줄이기', '빛이 깜박이거나 화면이 번쩍이지 않게 해요') : '') + (setup.uses('shake') ? toggle('shake', '흔들림 줄이기', '맞거나 놀랄 때 화면이 떨리지 않게 해요') : '');
-      q('.set').innerHTML = `<section><h3>소리</h3>${slider('vol', '전체 소리')}${setup.uses('music') ? slider('music', '배경음') + slider('fx', '효과음') : ''}</section>`
-        + (setup.hasGfx() ? `<section><h3>그래픽</h3><div class="row gfx"><div class="seg" role="radiogroup" aria-label="그래픽">${GFX.map(([v, t]) => `<button type="button" role="radio" aria-checked="${setup.gfx() === v}" data-g="${v}">${t}</button>`).join('')}</div><p>${gfxSay()}</p></div></section>` : '')
-        + (eyes ? `<section class="eyes"><h3>눈이 편하게</h3><div>${eyes}</div></section>` : '');
+      q('.set').innerHTML = `<section><h3>소리 <span>모든 게임</span></h3>${slider('vol', '전체 소리')}${setup.uses('music') ? slider('music', '배경음') + slider('fx', '효과음') : ''}</section>`
+        + (setup.hasGfx() ? `<section><h3>그래픽 <span>이 게임만</span></h3><div class="row gfx"><div class="seg" role="radiogroup" aria-label="그래픽">${GFX.map(([v, t]) => `<button type="button" role="radio" aria-checked="${setup.gfx() === v}" data-g="${v}">${t}</button>`).join('')}</div><p>${gfxSay()}</p></div></section>` : '')
+        + (eyes ? `<section class="eyes"><h3>눈이 편하게 <span>모든 게임</span></h3><div>${eyes}</div></section>` : '');
       q('.set').classList.toggle('one', q('.set').children.length === 1);
       const rs = q('[data-b=reset]');
       rs.hidden = !setup.changed();
@@ -2453,6 +2451,7 @@ window.GBKeys = (function () {
     + '.gfx{display:block}.seg button{flex:1;padding:12px 6px;font-size:19px}.gfx p{margin-top:12px;font-size:17px;line-height:1.5;color:#c2c9c5}.gfx p,.sw em,small{word-break:keep-all;text-wrap:balance;text-align:left}small{text-align:center}.gfx p b{color:#fff}.row.sw{display:flex;justify-content:space-between;width:100%;padding:8px 0;background:none;box-shadow:none;border-radius:10px;text-align:left}.sw:active{transform:none}.sw span{display:grid;gap:3px}.sw em{font-style:normal;font-size:16px;font-weight:500;color:#a3aca8}.sw i{flex:none;position:relative;width:62px;height:34px;border-radius:17px;background:#464c50}.sw i::after{content:"";position:absolute;left:4px;top:4px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .15s}.sw[aria-checked=true] i{background:#3ccb80}.sw[aria-checked=true] i::after{transform:translateX(28px)}'
     + '@media (max-width:700px){.set,.eyes div{grid-template-columns:minmax(0,1fr)}}/* 휴대폰: 왼쪽 위는 공방의 ⋯ 버튼 자리 */.touch header{grid-template-columns:1fr auto auto;gap:8px;padding-left:46px;min-height:40px}.touch header button{font-size:15px;padding:9px 12px;white-space:nowrap}@media (max-width:640px){dialog{width:96vw;padding:14px}footer{padding-top:10px}h2{font-size:22px}.set{padding:12px 0 0;gap:10px}.set section{gap:0;padding:10px 14px}.sw{min-height:60px}.row{grid-template-columns:78px 1fr 52px;gap:10px;font-size:17px}.seg button{font-size:17px}}'
     + '@media (max-height:500px){.touch{max-height:100vh;padding:8px 20px}.touch header{min-height:36px}.touch h2{font-size:20px}.touch header button{padding:6px 12px}.touch .set{padding:4px 0 0;gap:8px 12px}.touch .set section{gap:0;padding:8px 14px}.touch h3{margin:0;font-size:15px}.touch .row{grid-template-columns:78px 1fr 52px;gap:12px;min-height:38px;font-size:17px}.touch input{height:38px}.touch .sw{padding:2px 0}.touch .sw em{font-size:14px}.touch .seg button{font-size:17px;padding:9px 6px}.touch .gfx p{margin-top:8px;font-size:15px}.touch footer{padding-top:8px}.touch .go{font-size:18px;padding:8px 26px 8px 20px}.touch small{display:none}}'
+    + '.set h3{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#f0f2f1}.set h3 span{font-size:13px;font-weight:600;color:#c2c9c5;background:#303536;padding:3px 9px;border-radius:12px;white-space:nowrap}'
     + '.go{display:flex;align-items:center;gap:8px;font-size:21px;padding:12px 30px 12px 24px;background:#3ccb80;color:#04260f;box-shadow:0 4px 0 #1d7a49}.go:hover{background:#52d892}.go svg{width:22px;height:22px}';
 
   const HINT = ':host{all:initial;position:fixed;inset:auto 0 0;z-index:2147483645;display:flex;justify-content:center;pointer-events:none;background:linear-gradient(0deg,rgba(8,9,10,.82),rgba(8,9,10,.5) 60%,transparent);transition:opacity .4s}:host(.away),:host(.bye){opacity:0}div{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 26px;max-width:94vw;padding:13px 20px 14px;color:#dfe3e1;font:650 16px "Pretendard Variable",Pretendard,"Malgun Gothic",system-ui,sans-serif}'
