@@ -799,6 +799,18 @@ body[data-view=home] #glow { opacity: 1; }
 .dinfo textarea { width: 100%; padding: 11px 14px; font-size: var(--fs-base); line-height: 1.5; resize: vertical; field-sizing: content; min-height: 5.1em; max-height: 50vh; } /* 쓴 만큼 커진다 */
 .dbtns { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 26px; }
 .dbtns .btn-play { --px: 36px; }
+.detailActions { gap: 10px; flex-wrap: nowrap; margin-top: 22px; }
+.detailActions .btn {
+  --h: 48px; --px: 22px; --fs: var(--fs-lg); --r: 13px; --edge-h: 0px;
+  --b: transparent; --b-hi: var(--well); --ink: var(--text);
+  border: 1px solid var(--line2); box-shadow: none;
+}
+.detailActions .btn-play { --ink: var(--acc); --b-hi: color-mix(in srgb, var(--acc) 11%, transparent); border-color: var(--acc); }
+.detailActions .btn-icon { --ink: var(--dim); border: 0; }
+.detailActions .btn:active:not(:disabled) { box-shadow: none; transform: scale(.97); }
+.detailHeading { display: flex; align-items: center; gap: 8px; }
+.detailHeading .ic { color: var(--dim); width: 1.08em; height: 1.08em; }
+.dinfo :is(h1,.intro) { overflow-wrap: anywhere; }
 .dinfo .small { font-size: var(--fs-md); margin-top: 12px; }
 .dsec { border-top: 1px solid var(--line); padding-top: 22px; }
 .dexp p { margin: 0 0 6px; line-height: 1.6; }
@@ -811,6 +823,16 @@ body[data-view=home] #glow { opacity: 1; }
 .famchip.on { background: var(--text); color: var(--page); }
 .famchip.on small { color: inherit; }
 .dkeys { border-top: 1px solid var(--line); padding-top: 22px; }
+.dkeys h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.dkeys h3 small { margin: 0; }
+.dkeys h3 kbd { font: inherit; font-weight: 700; padding: 1px 5px; border-radius: 5px; border: 1px solid var(--line2); }
+.dkeys .gbk { min-width: 0; padding-top: 6px; grid-template-columns: minmax(0, 1fr); }
+.dkeys .gbk.mouseOnly { --gb-diagram-scale: .68; }
+.dkeys .gbk li { font-size: var(--fs-md); min-width: 0; }
+.dkeys .gbk kbd { flex: none; }
+.detail .ptlist { gap: 12px; }
+.detail .ptrow .ptbar { height: 4px; }
+.detail .ptrow .ptbar i { background: color-mix(in srgb, var(--acc) 48%, var(--line2)); }
 /* 놀이 시간: 사람마다 한 줄 */
 .ptime { display: inline-flex; align-items: center; gap: 5px; }
 .ptlist { display: grid; gap: 9px; }
@@ -826,6 +848,9 @@ body[data-view=home] #glow { opacity: 1; }
 .dvers .vhead { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
 .dvers .vhead h3 { margin: 0; }
 .dvers .vhead span { color: var(--dim); font-size: var(--fs-sm); }
+#dKept { display: inline-flex; gap: 4px; align-items: center; font-weight: 650; }
+#dKept:has(.ic) { color: var(--tint-ink); }
+#dKept .ic { stroke-width: 2.6; }
 .dvers .btn-link.vfile { margin-top: 4px; }
 .vwhy { margin: 0 0 14px; padding: 0 0 0 18px; display: grid; gap: 4px; font-size: var(--fs-md); line-height: 1.5; color: var(--dim); }
 .vwhy b { color: var(--text); }
@@ -1074,6 +1099,10 @@ body.offline #keepLine { display: none !important; }
   .pver { display: none; }
   .dinfo .intro { font-size: var(--fs-base); }
   .dbtns .btn:not(.btn-icon) { flex: 1 1 auto; }
+  .detailActions { gap: 6px; }
+  .detailActions .btn { --px: 8px; --fs: var(--fs-base); gap: 6px; }
+  .detail .ptrow { gap: 8px; grid-template-columns: minmax(42px, 24%) minmax(12px, 1fr) auto auto; }
+  .detail .alone .ptrow { grid-template-columns: minmax(42px, 1fr) auto auto; }
   /* 창 */
   .modal .card { width: 94vw; padding: 20px; max-height: 90dvh; }
   .modal .btns { flex-wrap: wrap; }
@@ -1412,7 +1441,7 @@ body:not([data-view=make],[data-view=home]) #setBtn { display: none; }
 <div id="zoom" class="zoom hidden"><img id="zoomImg" alt=""></div>
 <div id="askBox" class="ask hidden"></div>
 
-<script>window.GB_BUILD = '3771766f4df8';</script>
+<script>window.GB_BUILD = '170c2bc7a39f';</script>
 <script>
 // 공방과 이야기하는 길.
 // - 이 PC(아빠 화면): 공방 서버에 바로 묻는다. 그리고 "아이 접속"을 열면 멀리 있는 아이의 요청을 대신 서버에 전해 준다 (중계).
@@ -1990,6 +2019,7 @@ window.GBKeys = (function () {
     const also = rows.some((r) => r.keys.length >= 8 && ARROW.every((c) => r.keys.some((k) => k.code === c)));
     const parts = [];
     if (!also && ARROW.some((c) => by[c])) parts.push({ w: 3 * U, h: 2 * U, draw: (px, py) => cell('ArrowUp', px + U, py, 1) + ['ArrowLeft', 'ArrowDown', 'ArrowRight'].map((c, i) => cell(c, px + i * U, py + U, 1)).join('') });
+    const mouseOnly = !body.length && !parts.length;
     // 3) 마우스: 쓰는 게임만. 키를 바꾸는 창에서는 언제나 (마우스 버튼으로도 바꿀 수 있다)
     if (pick || MICE.some((c) => by[c])) parts.push(by.MouseMove ? { w: 156, h: 206, draw: (px, py) => mouse(px + 24, py + 20) } : { w: 120, h: 170, draw: (px, py) => mouse(px + 9, py + 2) });
     function mouse(px, py) {
@@ -2004,8 +2034,8 @@ window.GBKeys = (function () {
       return `<g ${attr('MouseMove')}><path class="body" d="M${px} ${mid + 4}h${w}v${h - 76 - r}a${r} ${r} 0 0 1 -${r} ${r}h-${w - 2 * r}a${r} ${r} 0 0 1 -${r} -${r}z"/>`
         + `${look ? `${tri(cx, py - 12, 0)}${tri(px + w + 14, cy, 90)}${tri(cx, py + h + 13, 180)}${tri(px - 14, cy, 270)}${words(fit(look.sub, 92, 19) || { lines: ['둘러보기'], size: 19 }, cx, py + 114, 'l')}` : ''}</g>`
         + btn('Mouse0', `M${px} ${mid}v-${72 - r}a${r} ${r} 0 0 1 ${r} -${r}v72z`, px + 26) + btn('Mouse2', `M${px + w} ${mid}v-${72 - r}a${r} ${r} 0 0 0 -${r} -${r}v72z`, px + w - 26)
-        + `<g ${attr(by.Wheel ? 'Wheel' : 'Mouse1')}><rect class="ring" x="${cx - 9}" y="${py + 14}" width="18" height="36" rx="9"/></g>`
-        + (pick || by.Mouse3 || by.Mouse4 ? [['Mouse4', 78], ['Mouse3', 104]].map(([c, dy]) => `<g ${attr(c)}><rect class="ring" x="${px - 7}" y="${py + dy}" width="13" height="23" rx="5"/></g>`).join('') : '');
+        + `<g ${attr(by.Wheel ? 'Wheel' : 'Mouse1')}><rect class="gb-mouse-part" x="${cx - 9}" y="${py + 14}" width="18" height="36" rx="9"/></g>`
+        + (pick || by.Mouse3 || by.Mouse4 ? [['Mouse4', 78], ['Mouse3', 104]].map(([c, dy]) => `<g ${attr(c)}><rect class="gb-mouse-part" x="${px - 7}" y="${py + dy}" width="13" height="23" rx="5"/></g>`).join('') : '');
     }
     const tall = Math.max(H, ...parts.map((p) => p.h));
     let side = '';
@@ -2020,13 +2050,13 @@ window.GBKeys = (function () {
     }));
     const tail = extra.map((c) => `<li ${attr(c)}><kbd>${esc(nameOf(c))}</kbd>${esc(by[c].label || by[c].sub)}</li>`).join('') + more.join('') + (also ? '<li class="also">방향키로도 움직여요</li>' : '');
     const about = pick ? '' : ` role="img" aria-label="${esc(rows.map((r) => `${r.keys.map((k) => nameOf(k.code)).join(' ')} ${r.label}`).join(' · '))}"`;
-    const svg = x ? `<svg viewBox="-2 -2 ${x + 4} ${tall + 6}" style="max-width:${Math.round(x * 1.75)}px"${about}><g transform="translate(0 ${(tall - H) / 2})">${body.join('')}</g>${side}</svg>` : '';
+    const svg = x ? `<svg viewBox="-2 -2 ${x + 4} ${tall + 6}" style="max-width:calc(${Math.round(x * 1.75)}px * var(--gb-diagram-scale, 1))"${about}><g transform="translate(0 ${(tall - H) / 2})">${body.join('')}</g>${side}</svg>` : '';
     if (!pick) style();
-    return `<div class="gbk">${svg}${tail ? `<ul>${tail}</ul>` : ''}</div>`;
+    return `<div class="gbk${mouseOnly ? ' mouseOnly' : ''}">${svg}${tail ? `<ul>${tail}</ul>` : ''}</div>`;
   }
   const CSS = '.gbk{display:grid;gap:12px;justify-items:center;--kb:#3a4043;--kn:rgba(240,242,241,.5)}:root:not([data-theme=dark]) .dkeys .gbk{--kb:#d7dbd8;--kn:#7d8681}.gbk svg{display:block;width:100%;height:auto;margin:0 auto;font-family:inherit;text-anchor:middle;overflow:visible}'
-    + '.gbk .g-move{--c:#74bbff}.gbk .g-body{--c:#3ee6a8}.gbk .g-act{--c:#ffc24d}.gbk .c rect,.gbk .c path{fill:var(--c)}.gbk .dim rect,.gbk .dim path,.gbk .c .body{fill:var(--kb)}.gbk .c .ring{stroke:var(--page,#191b1c);stroke-width:3}'
-    + '.gbk .n{fill:var(--kn);font-weight:600}.gbk .t{fill:#10181c;font-weight:800}.gbk .k{fill:#10181c;font-weight:700;opacity:.68}.gbk .l{fill:var(--c);font-weight:800}:root:not([data-theme=dark]) .dkeys .gbk .l{filter:brightness(.62) saturate(1.3)}'
+    + '.gbk .g-move{--c:#74bbff}.gbk .g-body{--c:#3ee6a8}.gbk .g-act{--c:#ffc24d}.gbk .c rect,.gbk .c path{fill:var(--c)}.gbk .dim rect,.gbk .dim path,.gbk .c .body{fill:var(--kb)}.gbk .c .gb-mouse-part{stroke:var(--page,#191b1c);stroke-width:3}'
+    + '.gbk .n{fill:var(--kn);font-weight:600}.gbk .t{fill:#10181c;font-weight:800}.gbk .k{fill:#10181c;font-weight:700;opacity:.68}.gbk .l{fill:var(--c);font-weight:800}:root:not([data-theme=dark]) .dkeys .gbk .l{filter:brightness(.46) saturate(1.3)}'
     + '.gbk ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 20px;font-size:16px}.gbk li{display:flex;align-items:center;gap:8px;font-weight:700}.gbk li.also{opacity:.78;font-weight:500}.gbk li.also b{font-weight:750}'
     + '.gbk kbd{padding:4px 9px;border-radius:7px;background:var(--c);color:#10181c;font:inherit;font-weight:800}'
     + '@media (pointer:coarse){.gbk svg{display:none}}'; // 손가락 화면에는 키보드가 없다 (조이스틱 · 버튼에 이름이 적혀 있다)
@@ -3245,6 +3275,19 @@ window.GBKeys = (function () {
       async game(name) {
         return (await store.games()).find((g) => g.name === name) || null;
       },
+      // 현재 창의 메모리에만 있는 파일은 오프라인 저장으로 표시하지 않는다.
+      async savedVersion(name) {
+        const db = await open();
+        if (!db) return { status: "unavailable" };
+        const tx = db.transaction(["games", "data"]);
+        const g = await req(tx.objectStore("games").get(name));
+        if (!g) return { status: "empty" };
+        if (!g.html || !Array.isArray(g.assets)) return { status: "incomplete" };
+        const data = tx.objectStore("data");
+        const keys = await Promise.all(g.assets.map((a) => req(data.getKey(a.key))));
+        if (keys.includes(void 0)) return { status: "incomplete" };
+        return { status: "saved", version: g.v };
+      },
       async putGame(g) {
         const db = await open();
         if (!db) return void memGames.set(g.name, g);
@@ -3363,6 +3406,7 @@ window.GBKeys = (function () {
       keeper.busy = false;
       keeper.now = "";
       drawKeep();
+      window.dispatchEvent(new Event("marucade-cache-updated"));
       if (keeper.again) {
         keeper.again = false;
         keepSoon(1e3);
@@ -7679,16 +7723,16 @@ ${input.value}` : t;
       ${keysPic || !p.controls ? "" : `<p class="intro ctl">${esc(
       p.controls.split(" · ").map((s) => s.trim().replace(/ /g, " ")).join(" · ")
     )}</p>`}
-      <div class="dbtns">
+      <div class="dbtns detailActions">
         ${p.hasGame ? `<button class="btn btn-xl btn-play" id="dPlay">${ic("portal")}놀기</button>` : ""}
         <button class="btn btn-xl${p.hasGame ? "" : " btn-play"}" id="dMake">${p.hasGame ? `${ic("wrench")}고치기` : "이어서 만들기"}</button>
         <button class="btn btn-xl btn-icon" id="dMore" title="더 보기" aria-label="더 보기" aria-haspopup="menu">${ic("more")}</button>
       </div>
       ${p.hasGame ? "" : '<p class="muted small">아직 할 수 있는 게임이 없어요. AI와 마저 만들어 봐요.</p>'}`;
     const exps = editing ? "" : expBox(p) + expList(p);
-    d.innerHTML = `<div class="dwrap"><div class="dleft"><div class="dthumb">${coverHtml(p, { act: p.hasGame && !editing ? "play" : "" })}${editing ? "" : '<button class="btn btn-sm" id="dCard">표지 바꾸기</button>'}</div>${keysPic ? `<div class="dkeys"><h3>조작법 <small>놀다가 F1 을 누르면 키를 바꿀 수 있어요</small></h3>${keysPic}</div>` : ""}</div>
+    d.innerHTML = `<div class="dwrap"><div class="dleft"><div class="dthumb">${coverHtml(p, { act: p.hasGame && !editing ? "play" : "" })}${editing ? "" : '<button class="btn btn-sm" id="dCard">표지 바꾸기</button>'}</div>${keysPic ? `<div class="dkeys"><h3>조작법 <small>게임 중 <kbd>F1</kbd>을 눌러 키를 바꿀 수 있어요</small></h3>${keysPic}</div>` : ""}</div>
       <div class="dright"><div class="dinfo"><h1>${esc(titleOf(p))}</h1><div class="gmeta">${badges(p)}<span>${esc(agoText(p.updated))} 고쳤어요</span></div>${info}</div>
-      ${exps}${!editing && p.played?.length ? `<div class="dsec"><h3>놀이 시간</h3>${playRows(p.played)}</div>` : ""}${editing ? "" : versionBox(p)}</div></div>`;
+      ${exps}${!editing && p.played?.length ? `<div class="dsec"><h3 class="detailHeading">${ic("clock")}놀이 시간</h3>${playRows(p.played)}</div>` : ""}${editing ? "" : versionBox(p)}</div></div>`;
     hydrate(d);
     const pic = d.querySelector(".cvgo[data-act]");
     if (pic) pic.onclick = () => go(hashOf("play", p.name));
@@ -7722,14 +7766,7 @@ ${input.value}` : t;
       });
       if ($("dGet")) $("dGet").onclick = () => getVersion(p.name);
       drawVersions(p.name, seq);
-      if (REMOTE && p.hasGame)
-        fileStore.game(p.name).then((g) => {
-          if (!g || seq !== viewSeq || !$("dKept")) return;
-          $("dKept").insertAdjacentHTML(
-            "beforeend",
-            ` <b>지금 받아 둔 버전: v${g.v ?? "?"}${g.v === p.version ? " (최신)" : " — 곧 새 버전으로 바뀌어요"}</b>`
-          );
-        });
+      if (REMOTE && p.hasGame) showSavedVersion(p);
     }
   }
   function expBox(p) {
@@ -7853,22 +7890,40 @@ ${input.value}` : t;
   }
   var vj = (n, withB, noB) => `v${n}${[0, 1, 3, 6, 7, 8].includes(n % 10) ? withB : noB}`;
   var mb = (b) => b < 1e6 ? `${Math.max(1, Math.round(b / 1024))}KB` : `${(b / 1024 / 1024).toFixed(1)}MB`;
+  async function showSavedVersion(p) {
+    const el = $("dKept");
+    if (!el) return;
+    const { status, version } = await fileStore.savedVersion(p.name).catch(() => ({ status: "unavailable" }));
+    if (!el.isConnected) return;
+    if (status !== "saved") {
+      el.textContent = {
+        empty: "저장 전",
+        incomplete: "일부 파일이 저장되지 않았어요",
+        unavailable: "저장 상태를 확인할 수 없어요"
+      }[status];
+      return;
+    }
+    const latest = version != null && version === p.version;
+    const label = latest ? "최신 버전 저장됨" : version != null ? "v" + version + " 저장됨" : "저장됨";
+    el.innerHTML = ic("check") + esc(label);
+  }
   function versionBox(p) {
     if (REMOTE) {
       return `<div class="dsec dvers">
-      <div class="vhead"><h3>${DEV}에 받아 두기</h3></div>
-      <p class="vdesk" id="dKept">${p.hasGame ? `공방에 들어와 있으면 이 게임의 마지막으로 고친 버전을 저절로 받아 둬요. 아빠 컴퓨터가 꺼져 있어도 ${OPEN} 놀 수 있어요.` : "게임이 생기면 저절로 받아 둬요."}</p>
-      ${p.hasGame && !TOUCH ? `<button class="btn-link vfile" id="dGet">${ic("download")}USB · 다른 컴퓨터용 파일로 받기</button>` : ""}
+      <div class="vhead"><h3 class="detailHeading">${ic("device")}오프라인 플레이</h3>
+        <span id="dKept" data-project="${esc(p.name)}" role="status">${p.hasGame ? "저장 상태 확인 중…" : "아직 플레이할 수 없어요"}</span></div>
+      <p class="vdesk">${p.hasGame ? "저장한 게임은 인터넷 없이도 즐길 수 있어요." : "게임이 완성되면 이 기기에 자동으로 저장돼요."}</p>
+      ${p.hasGame && !TOUCH ? `<button class="btn-link vfile" id="dGet">${ic("download")}다른 기기용 파일 내려받기</button>` : ""}
     </div>`;
     }
     return `<div class="dsec dvers">
-      <div class="vhead"><h3>내려받기</h3><span>게임을 파일 하나로 내 컴퓨터에 가져와요</span></div>
+      <div class="vhead"><h3 class="detailHeading">${ic("download")}내려받기</h3><span>게임을 파일 하나로 저장해요</span></div>
       <ul class="vwhy">
-        <li>USB나 다른 컴퓨터로 옮겨서 놀 수 있어요</li>
-        <li>나중에 게임을 바꿔도 받아 둔 파일은 그대로예요</li>
-        <li>같이 놀려면 두 사람 모두 <b>같은 번호</b>를 받아요</li>
+        <li>다른 컴퓨터로 옮겨서 플레이할 수 있어요.</li>
+        <li>게임을 수정해도 저장한 파일은 바뀌지 않아요.</li>
+        <li>함께 플레이하려면 <b>같은 버전</b>을 사용하세요.</li>
       </ul>
-      ${p.hasGame ? `<button class="btn" id="dGet">${ic("download")}지금 모습 내려받기</button>` : '<p class="muted small">게임이 생기면 내려받을 수 있어요.</p>'}
+      ${p.hasGame ? `<button class="btn" id="dGet">${ic("download")}현재 버전 내려받기</button>` : '<p class="muted small">게임이 생기면 내려받을 수 있어요.</p>'}
       <div id="dVers" class="vlist"></div>
     </div>`;
   }
@@ -7976,6 +8031,13 @@ ${input.value}` : t;
   }
   function initProjects(handlers) {
     actions8 = handlers;
+    if (REMOTE)
+      window.addEventListener("marucade-cache-updated", () => {
+        if (document.body.dataset.view !== "game" || !$("dKept")) return;
+        const name = $("dKept").dataset.project;
+        const p = projects.find((x) => x.name === name);
+        if (p?.hasGame) showSavedVersion(p);
+      });
     $("moreBtn").onclick = async () => {
       const name = state.project;
       if (!name) return;
