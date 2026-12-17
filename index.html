@@ -1447,7 +1447,7 @@ body:not([data-view=make],[data-view=home]) #setBtn { display: none; }
 <div id="zoom" class="zoom hidden"><img id="zoomImg" alt=""></div>
 <div id="askBox" class="ask hidden"></div>
 
-<script>window.GB_BUILD = 'e52e98b0aaf8';</script>
+<script>window.GB_BUILD = '3e46da4e26b0';</script>
 <script>
 // 공방과 이야기하는 길.
 // - 이 PC(아빠 화면): 공방 서버에 바로 묻는다. 그리고 "아이 접속"을 열면 멀리 있는 아이의 요청을 대신 서버에 전해 준다 (중계).
@@ -7634,7 +7634,7 @@ ${input.value}` : t;
       ...u.models
     ];
     showModal(
-      `<h3>AI 모델 변경</h3><p class="hint">이 게임에만 적용돼요. 다음 요청부터 선택한 모델을 사용해요.</p>
+      `<h3>AI 모델 변경</h3><p class="hint">이 게임에만 적용돼요. 다음 요청부터 선택한 모델을 사용해요.${list.some((m) => m.tag === "Anthropic") ? " 선택한 회사에 요청과 게임 자료가 전송돼요. 대화 기록은 회사별로 구분돼요." : ""}</p>
     <div class="mpick">${list.map((m) => `<label><input type="radio" name="gmodel" value="${m.key}"${m.key === (u.pick || "") ? " checked" : ""}><span><b>${esc(m.name)}${m.tag ? `<i>${esc(m.tag)}</i>` : ""}</b><small>${esc(m.hint)}</small></span></label>`).join("")}</div>
     <p class="hint" id="pickSay"></p><div class="btns"><button class="btn" id="closeM">닫기</button></div>`,
       true
@@ -8538,14 +8538,14 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
       <div class="hint">대화에서 누가 한 부탁인지, 놀이 시간이 누구 것인지 이 이름으로 보여요. 멀리 있는 아이는 들어올 때 쓴 별명으로 보여요.</div></div>
     <div class="field"><button type="button" class="btn" id="dadDisplay">${ic("display")}화면 설정</button><div class="hint">이 기기의 테마와 고치기 글자 크기를 바꿔요.</div></div>
     <div class="field"><label class="h">누가 만들까요?</label>
-      <div class="radio"><label><input type="radio" name="mode" value="real" ${s2.mode === "real" ? "checked" : ""}> ${esc({ anthropic: "Claude", openai: "OpenAI", gemini: "Gemini" }[s2.provider] || "Claude")} API</label>
+      <div class="radio"><label><input type="radio" name="mode" value="real" ${s2.mode === "real" ? "checked" : ""}> ${s2.mixed ? "OpenAI · Anthropic" : esc({ anthropic: "Claude", openai: "OpenAI", gemini: "Gemini" }[s2.provider] || "Claude")} API</label>
       <label><input type="radio" name="mode" value="fake" ${s2.mode === "fake" ? "checked" : ""}> 연습용 가짜 (돈 안 듦)</label></div>
       <div class="hint">연습용 가짜는 정해진 대본대로만 움직여요. 화면·블렌더·미리보기를 시험할 때 써요.</div></div>
     <div class="field"><label class="h" id="mpickH">어떤 모델로 만들까요?</label>
       <div class="mpick" role="radiogroup" aria-labelledby="mpickH">${(s2.models || []).map((m) => `<label><input type="radio" name="model" value="${m.key}" ${m.key === s2.model ? "checked" : ""}><span><b>${esc(m.name)}${m.tag ? `<i>${esc(m.tag)}</i>` : ""}</b><small>${esc(m.hint)}</small></span></label>`).join("")}</div>
-      <div class="hint">모든 게임의 기본이에요. 게임 하나만 다르게 하려면 그 게임의 고치기 화면 ⋯ 에서 골라요 (아이도 고를 수 있어요). 다음 부탁부터 바뀌어요.${s2.own?.length ? `<br>따로 고른 게임: ${s2.own.map((g) => `<b>${esc(g.name)}</b> ${esc(g.model)}`).join(" · ")}` : ""}</div></div>
+      <div class="hint">${s2.mixed ? "자동 선택은 OpenAI만 사용해요. 선택한 회사에 요청과 게임 자료가 전송돼요. " : ""}모든 게임의 기본이에요. 게임 하나만 다르게 하려면 그 게임의 고치기 화면 ⋯ 에서 골라요 (아이도 고를 수 있어요). 다음 부탁부터 바뀌어요.${s2.own?.length ? `<br>따로 고른 게임: ${s2.own.map((g) => `<b>${esc(g.name)}</b> ${esc(g.model)}`).join(" · ")}` : ""}</div></div>
     <div class="field"><label class="h" for="effort">얼마나 꼼꼼하게?</label>
-      <select id="effort" ${s2.provider && s2.provider !== "anthropic" ? "disabled" : ""}><option value="low">가볍게 (빠르고 싸요)</option><option value="medium">보통 (추천)</option><option value="high">꼼꼼하게 (느리고 비싸요)</option></select></div>
+      <select id="effort" ${!s2.mixed && s2.provider && s2.provider !== "anthropic" ? "disabled" : ""}><option value="low">가볍게 (빠르고 싸요)</option><option value="medium">보통 (추천)</option><option value="high">꼼꼼하게 (느리고 비싸요)</option></select></div>
     <div class="field"><label class="h" for="budget">하루 예산 (달러)</label>
       <input type="number" id="budget" min="0" max="100" step="0.5" value="${s2.dailyBudget}">
       <div class="hint">공방 전체의 추정 비용과 예약액을 합쳐 한도에 도달하면 다음 호출을 멈춰요. 진행 중인 호출로 한도를 넘을 수 있어요.</div></div>
@@ -8556,7 +8556,7 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
         (row) => `<p>${esc(row.project)} · ${esc(row.model)} · ${esc(new Date(row.at).toLocaleString())} · 예약 USD ${row.amount.toFixed(4)}
       ${row.active ? "진행 중" : '<button class="btn" data-reconcile="' + esc(row.id) + '">미확정 비용 입력</button>'}</p>`
       ).join("")}</div></div>
-    ${s2.provider && s2.provider !== "anthropic" ? '<div class="hint">이 공급자에서는 웹 검색과 꼼꼼함 설정을 지원하지 않아요.</div>' : !("searchOff" in s2) ? "" : `<div class="field"><label class="h">인터넷 검색</label>
+    ${!s2.mixed && s2.provider && s2.provider !== "anthropic" ? '<div class="hint">이 공급자에서는 웹 검색과 꼼꼼함 설정을 지원하지 않아요.</div>' : !("searchOff" in s2) ? "" : `<div class="field"><label class="h">인터넷 검색</label>
       <div class="radio"><label><input type="radio" name="search" value="on" ${s2.search !== false ? "checked" : ""}> 켜기</label>
       <label><input type="radio" name="search" value="off" ${s2.search === false ? "checked" : ""}> 끄기</label></div>
       <div class="hint">${s2.searchOff ? "클로드 계정에서 웹 검색이 막혀 있어요. Console → Settings → Capabilities 에서 켠 뒤, 여기서 껐다가 다시 켜 주세요." : `AI가 "조사해 줘" 같은 부탁에 글을 찾아봐요. 한 번에 $0.01 + 찾은 글을 읽는 값이 들어요.${s2.searches ? ` 오늘 ${s2.searches}번 했어요.` : ""}`}</div></div>`}
@@ -8589,7 +8589,7 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
         mode: document.querySelector("input[name=mode]:checked").value,
         model: document.querySelector("input[name=model]:checked")?.value,
         effort: $("effort").value,
-        search: s.provider && s.provider !== "anthropic" ? s.search : document.querySelector("input[name=search]:checked")?.value !== "off",
+        search: !s.mixed && s.provider && s.provider !== "anthropic" ? s.search : document.querySelector("input[name=search]:checked")?.value !== "off",
         ...$("dadBody").querySelector("input[name=backup]") && {
           backup: $("dadBody").querySelector("input[name=backup]:checked").value === "on"
         },
@@ -8712,6 +8712,19 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
     crash: "공방 문제"
   };
   var reqSumText = (s) => `부탁 ${s.n}번 · 모두 ${money(s.cost)} · 한 번에 평균 ${money(s.avgCost)} (가운데 ${money(s.medCost)}, 가장 큰 ${money(s.maxCost)}) · 평균 ${s.avgCalls.toFixed(1)}단계 · 평균 ${dur(s.avgMs)}${s.undone ? ` · 되돌림 ${s.undone}` : ""}${s.complained ? ` · 다시 해 달라 ${s.complained}` : ""}${s.broke ? ` · 게임 오류 ${s.broke}` : ""}${s.janky ? ` · 멈칫 ${s.janky}` : ""}` + (s.quality?.builds ? ` · 변경 ${s.quality.builds}건 중 완료 ${Math.round(100 * s.quality.passed / s.quality.builds)}% · 검사 차단 ${s.quality.blocked}건` + (s.quality.passed ? ` · 완료 후 불만 신호 ${Math.round(100 * s.quality.reports / s.quality.passed)}%` : "") + ` · 초안 재작업 ${money(s.quality.recovery)}` : "");
+  function modelResultsTable(rows) {
+    if (!rows?.length) return "";
+    return `<h3>제작 모델 비교</h3>
+  <div class="rwrap"><table class="rtable" id="modelResults">
+  <thead><tr><th>작업</th><th>첫 제작 모델</th><th>변경 건수</th><th>평균 비용 (USD)</th><th>평균 시간</th><th>검사 통과</th><th>모델 전환 후 통과</th><th>불만·되돌림</th></tr></thead>
+  <tbody>${rows.map(
+      (g) => `<tr><td class="nw">${esc(g.kind)}</td><td class="nw">${esc(modelName(g.id))}<small>${esc(g.provider)}</small></td>
+    <td>${g.count}</td><td>${(g.cost / g.count).toFixed(4)}</td><td class="nw">${dur(g.ms / g.count)}</td>
+    <td class="nw">${g.checked ? Math.round(100 * g.passed / g.checked) + "% (" + g.passed + "/" + g.checked + ")" : "—"}</td>
+    <td>${g.repaired}</td><td>${g.reports}</td></tr>`
+    ).join("")}</tbody></table></div>
+  <p class="hint">파일을 변경한 실제 요청의 분류·제작·재시도 비용과 시간을 첫 제작 모델에 합산해요. 검사 결과가 있는 요청만 통과율에 포함해요. 이전 기록은 당시 검사 기준이며, 불만·되돌림은 통과 뒤의 신호예요.</p>`;
+  }
   async function showRequests(project = "", days = "7") {
     const seq = viewSeq;
     const [list, r] = await Promise.all([
@@ -8754,6 +8767,7 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
       <select id="rDays"><option value="7">최근 7일</option><option value="30">최근 30일</option><option value="0">전체</option></select>
       <a class="btn" href="/api/requests.csv${project ? `?project=${encodeURIComponent(project)}` : ""}" download>${ic("download")}엑셀로 받기</a></div>
     <div class="rsum">${r.error ? esc(r.error) : s.n ? reqSumText(s) : "이 기간에 진짜 AI에게 한 부탁이 없어요."}</div>
+    ${modelResultsTable(s?.byModel)}
     <div class="rwrap"><table class="rtable"><thead><tr><th>언제</th><th>게임</th><th>부탁</th><th>모델</th><th class="num">단계</th><th class="num">비용</th><th class="num">걸린 시간</th><th class="num">블렌더</th><th>결과</th></tr></thead>
       <tbody>${(r.items || []).map(row).join("") || '<tr><td colspan="9" class="empty">아직 기록이 없어요.</td></tr>'}</tbody></table></div>
     <p class="hint">한 줄 = 아이가 한 번 부탁해서 AI가 일을 마칠 때까지. 단계는 AI를 부른 횟수예요. 칸에 마우스를 올리면 토큰·도구·CPU가 보여요.
