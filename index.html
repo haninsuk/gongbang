@@ -635,7 +635,22 @@ button.cvgo:is(:hover, :focus-visible, :active) img, .cover:has(.hbtns):hover .c
 @container (max-width: 200px) { .cvacts { flex-direction: column; gap: 5px; } }
 .cover[data-at=top] .cvacts { top: auto; bottom: 16px; }
 .cover:hover .cvacts, .cvacts:focus-within { opacity: 1; transform: none; }
-.cover .btn:not(.btn-play) { --b: #fff; --b-hi: #f1f3f1; --ink: #161a18; --edge: #b9c0bb; --rim: transparent; }
+.cover :is(.hbtns, .cvacts) .btn {
+  --b: transparent; --b-hi: transparent; --edge: transparent; --edge-h: 0px;
+  --ink: #fff; --rim: rgba(255,255,255,.72);
+  text-shadow: 0 1px 3px #000; filter: drop-shadow(0 1px 2px rgba(0,0,0,.5));
+}
+.cover :is(.hbtns, .cvacts) .btn:is(:hover,:focus-visible) { --rim: #fff; }
+.cover :is(.hbtns, .cvacts) .btn:active { transform: scale(.97); }
+@keyframes portalSpark {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  30% { opacity: .55; transform: scale(.78); }
+  60% { opacity: 1; transform: scale(1.13); }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .btn:hover .ic :is(.flash, .glint) { transform-box: fill-box; transform-origin: center; animation: portalSpark .48s ease-in-out; }
+  .btn:hover .ic .glint { animation-delay: .1s; }
+}
 .cover:has(.cvacts):hover .cvtag { opacity: 0; }
 body.touch .cvacts { display: none; } /* 손가락: 표지를 누르면 놀기 · 고치기를 고르는 창이 나온다 */
 
@@ -1111,6 +1126,10 @@ body.offline #keepLine { display: none !important; }
      모양은 Feather(MIT) · Lucide(ISC) 아이콘을 본떠 그렸어요. 버튼 안에는 그림 글자(이모지) 대신 이것만 써요. -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9"/></symbol>
+  <symbol id="i-portal" viewBox="0 0 24 24"><path d="M6 14c-2.4.8-4 2-4 3.4 0 2.5 4.5 4.5 10 4.5s10-2 10-4.5c0-1.4-1.6-2.6-4-3.4M7.8 17.8q4.2 1.7 8.4 0"/></symbol>
+  <symbol id="i-flash" viewBox="0 0 24 24"><path transform="translate(11.6 8.6) scale(1.38)" fill="currentColor" stroke="none" d="M0-5.6C.9-1.8 1.8-.9 5.6 0 1.8.9.9 1.8 0 5.6-.9 1.8-1.8.9-5.6 0-1.8-.9-.9-1.8 0-5.6Z"/></symbol>
+  <symbol id="i-glint" viewBox="0 0 24 24"><path transform="translate(19 4.2) scale(0.58)" fill="currentColor" stroke="none" d="M0-5.6C.9-1.8 1.8-.9 5.6 0 1.8.9.9 1.8 0 5.6-.9 1.8-1.8.9-5.6 0-1.8-.9-.9-1.8 0-5.6Z"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.3"/><circle cx="12" cy="7.7" r="1.3" fill="currentColor" stroke="none"/><path d="M11 11.5h1.2v5M10.8 16.5h2.8"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.8v14.4a1 1 0 0 0 1.5.86l11.6-7.2a1 1 0 0 0 0-1.72L8.5 3.94A1 1 0 0 0 7 4.8z" fill="currentColor"/></symbol>
   <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></symbol>
   <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M10 3.5l1.6 4.9a2 2 0 0 0 1.3 1.3l4.9 1.6-4.9 1.6a2 2 0 0 0-1.3 1.3L10 19.1l-1.6-4.9a2 2 0 0 0-1.3-1.3l-4.9-1.6 4.9-1.6a2 2 0 0 0 1.3-1.3z"/><path d="M19 3v4M17 5h4M19 16v4M17 18h4"/></symbol>
@@ -1258,7 +1277,7 @@ body.offline #keepLine { display: none !important; }
         <div><strong></strong><button type="button" aria-label="중간 결과 닫기">×</button></div>
         <div class="shots"></div>
       </aside>
-      <div id="workNote" class="worknote hidden" title="AI가 고치는 동안 이 화면은 자꾸 새로 고쳐져요. 놀고 싶으면 놀기를 눌러요 (마지막으로 다 고친 버전)"><span>AI가 고치는 중이에요</span><button id="workPlay" class="btn btn-sm btn-play"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>놀기</button></div>
+      <div id="workNote" class="worknote hidden" title="AI가 고치는 동안 이 화면은 자꾸 새로 고쳐져요. 놀고 싶으면 놀기를 눌러요 (마지막으로 다 고친 버전)"><span>AI가 고치는 중이에요</span><button id="workPlay" class="btn btn-sm btn-play"><svg class="ic" aria-hidden="true"><use href="#i-portal"/><use href="#i-flash" class="flash"/><use href="#i-glint" class="glint"/></svg>놀기</button></div>
       <!-- 🎨 재료 상자: 게임에 든 3D · 그림 · 소리 목록 (ui/app/materials/library.js) -->
       <div id="boxLayer" class="boxLayer hidden"><div class="bxhead"><div id="boxChips" class="bxchips"></div><button id="bxMake" class="btn btn-sm" title="새로 만들기" aria-label="새로 만들기"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg><span>새로 만들기</span></button></div><div id="boxList" class="bxlist"></div></div>
       <!-- 🎬 장면만 틀어 보는 동안 게임 위에 놓이는 줄 (ui/app/materials/scenes.js) -->
@@ -1333,7 +1352,7 @@ body.offline #keepLine { display: none !important; }
     <button id="pvPad" class="btn btn-sm touchonly" title="게임 위에 조이스틱 · 버튼 보이기"></button>
     <button id="pvFull" class="btn btn-sm" aria-label="전체 화면"><svg class="ic" aria-hidden="true"><use href="#i-expand"/></svg><span class="bl">전체 화면</span></button>
   </div>
-  <div id="pvFresh" class="pvfresh hidden"><span id="pvFreshText">AI가 다 고쳤어요!</span><button id="pvRestart" class="btn btn-sm btn-play"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg><span id="pvRestartText">고친 게임으로 다시 놀기</span></button></div>
+  <div id="pvFresh" class="pvfresh hidden"><span id="pvFreshText">AI가 다 고쳤어요!</span><button id="pvRestart" class="btn btn-sm btn-play"><svg class="ic" aria-hidden="true"><use href="#i-portal"/><use href="#i-flash" class="flash"/><use href="#i-glint" class="glint"/></svg><span id="pvRestartText">고친 게임으로 다시 놀기</span></button></div>
 </section>
 
 <div id="modal" class="modal hidden">
@@ -1344,7 +1363,7 @@ body.offline #keepLine { display: none !important; }
 <div id="zoom" class="zoom hidden"><img id="zoomImg" alt=""></div>
 <div id="askBox" class="ask hidden"></div>
 
-<script>window.GB_BUILD = 'cdaeca74699a';</script>
+<script>window.GB_BUILD = '2cd251a78030';</script>
 <script>
 // 공방과 이야기하는 길.
 // - 이 PC(아빠 화면): 공방 서버에 바로 묻는다. 그리고 "아이 접속"을 열면 멀리 있는 아이의 요청을 대신 서버에 전해 준다 (중계).
@@ -2406,7 +2425,7 @@ window.GBKeys = (function () {
 (() => {
   // ui/app/core/environment.js
   var $ = (id) => document.getElementById(id);
-  var ic = (name) => `<svg class="ic" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+  var ic = (name) => name === "portal" ? '<svg class="ic" aria-hidden="true"><use href="#i-portal"/><use href="#i-flash" class="flash"/><use href="#i-glint" class="glint"/></svg>' : `<svg class="ic" aria-hidden="true"><use href="#i-${name}"/></svg>`;
   var bare = (t) => String(t).replace(/^[\p{Extended_Pictographic}\uFE0F\u200D\s]+/u, "");
   var net = window.GBNet.api;
   var host = window.GBNet.host;
@@ -3840,10 +3859,10 @@ window.GBKeys = (function () {
   var bindActs = (root, name, move = leave) => root.querySelectorAll("[data-act]").forEach((b) => {
     b.onclick = () => move(hashOf({ play: "play", make: "make", info: "game" }[b.dataset.act], name));
   });
-  var actsHtml = (p, size = "") => (p.hasGame ? `<button class="btn${size} btn-play" data-act="play">${ic("play")}놀기</button>` : "") + (canFix() ? `<button class="btn${size}${p.hasGame ? "" : " btn-play"}" data-act="make">${p.hasGame ? `${ic("wrench")}고치기` : "이어서 만들기"}</button>` : "");
+  var actsHtml = (p, size = "") => (p.hasGame ? `<button class="btn${size} btn-play" data-act="play">${ic("portal")}놀기</button>` : "") + (canFix() ? `<button class="btn${size}${p.hasGame ? "" : " btn-play"}" data-act="make">${p.hasGame ? `${ic("wrench")}고치기` : "이어서 만들기"}</button>` : "");
   function gameTile(p, c, r, i, hero) {
     const act = p.hasGame ? "play" : "make", small = (icon, a, say) => `<button class="btn btn-sm" data-act="${a}" title="${say}" aria-label="${esc(titleOf(p))} ${say}">${ic(icon)}${a === "info" ? "소개" : say}</button>`;
-    const btns = hero ? `<div class="hbtns">${actsHtml(p, " btn-xl")}${canFix() ? `<button class="btn btn-xl" data-act="info" title="게임 소개" aria-label="${esc(titleOf(p))} 소개">${ic("book")}소개</button>` : ""}</div>` : canFix() ? `<div class="cvacts">${p.hasGame ? small("wrench", "make", "고치기") : ""}${small("book", "info", "게임 소개")}</div>` : "";
+    const btns = hero ? `<div class="hbtns">${actsHtml(p, " btn-xl")}${canFix() ? `<button class="btn btn-xl" data-act="info" title="게임 소개" aria-label="${esc(titleOf(p))} 소개">${ic("info")}소개</button>` : ""}</div>` : canFix() ? `<div class="cvacts">${p.hasGame ? small("wrench", "make", "고치기") : ""}${small("info", "info", "게임 소개")}</div>` : "";
     const st = `--c:${c};--r:${r};--i:${i}`;
     return coverHtml(p, {
       cls: hero ? "hero" : "",
@@ -4002,7 +4021,7 @@ window.GBKeys = (function () {
       return `<div class="grow"><button class="gtile" data-p="${name}" title="${say}">${im}
       <span class="tx"><b><span>${say}</span>${badges(p)}${p.origin ? `<span class="badge">${ic("flask")}실험</span>` : n ? `<span class="badge" title="실험 ${n}개">${ic("flask")}${n}</span>` : ""}</b><i class="sub">${esc(sub)}</i><i class="why">${esc(p.intro || "아직 소개가 없어요.")}</i></span>
       <span class="c">${esc(playedWhen(p, s))}</span><span class="c">${s.ms >= 6e4 ? playText(s.ms) : "–"}</span><span class="c made">${esc(dayText(s.made))}</span></button>
-    <div class="racts">${p.hasGame ? `<button class="btn btn-sm btn-play rplay" data-go="play" title="바로 놀기" aria-label="${say} 바로 놀기">${ic("play")}<span>놀기</span></button>` : ""}${canFix() ? `<button class="btn btn-sm btn-icon rfix" data-go="make" title="${p.hasGame ? "고치기" : "이어서 만들기"}" aria-label="${say} ${p.hasGame ? "고치기" : "이어서 만들기"}">${ic("wrench")}</button>` : ""}</div></div>`;
+    <div class="racts">${p.hasGame ? `<button class="btn btn-sm btn-play rplay" data-go="play" title="바로 놀기" aria-label="${say} 바로 놀기">${ic("portal")}<span>놀기</span></button>` : ""}${canFix() ? `<button class="btn btn-sm btn-icon rfix" data-go="make" title="${p.hasGame ? "고치기" : "이어서 만들기"}" aria-label="${say} ${p.hasGame ? "고치기" : "이어서 만들기"}">${ic("wrench")}</button>` : ""}</div></div>`;
     return `<button class="gtile" data-p="${name}" title="${say}">${im}<b>${say}</b><i>${esc(sub)}</i>${p.hasGame ? "" : '<span class="mark wip">만드는 중</span>'}${p.origin ? `<span class="mark">${ic("flask")}</span>` : n ? `<span class="mark" title="실험 ${n}개">${ic("flask")}${n}</span>` : ""}</button>`;
   }
   function drawTiles() {
@@ -4065,7 +4084,7 @@ window.GBKeys = (function () {
     <p class="intro">${esc(p.intro || "아직 소개가 없어요.")}</p>
     <div class="gacts">${actsHtml(p, " btn-lg")}</div>
     ${exps.length ? `<h4>이 게임의 실험 ${exps.length}개</h4><div class="dexps">${exps.map((x) => `<button class="xchip" data-n="${esc(x.name)}">${ic("flask")}${esc(x.origin.idea || x.name)}</button>`).join("")}</div>` : ""}
-    <div class="btns">${canFix() ? `<button class="btn" data-act="info">${ic("book")}게임 소개</button>` : ""}<button class="btn" id="closeM">닫기</button></div></div>`);
+    <div class="btns">${canFix() ? `<button class="btn" data-act="info">${ic("info")}게임 소개</button>` : ""}<button class="btn" id="closeM">닫기</button></div></div>`);
     if (!inSheet()) history.pushState({ gbSheet: 1 }, "");
     const box2 = $("modalBody");
     hydrate(box2);
@@ -7511,7 +7530,7 @@ ${input.value}` : t;
       p.controls.split(" · ").map((s) => s.trim().replace(/ /g, " ")).join(" · ")
     )}</p>`}
       <div class="dbtns">
-        ${p.hasGame ? `<button class="btn btn-xl btn-play" id="dPlay">${ic("play")}놀기</button>` : ""}
+        ${p.hasGame ? `<button class="btn btn-xl btn-play" id="dPlay">${ic("portal")}놀기</button>` : ""}
         <button class="btn btn-xl${p.hasGame ? "" : " btn-play"}" id="dMake">${p.hasGame ? `${ic("wrench")}고치기` : "이어서 만들기"}</button>
         <button class="btn btn-xl btn-icon" id="dMore" title="더 보기" aria-label="더 보기" aria-haspopup="menu">${ic("more")}</button>
       </div>
@@ -7815,7 +7834,7 @@ ${input.value}` : t;
       const p = list.find((x) => x.name === name);
       if (state.project !== name || document.body.dataset.view !== "make") return;
       popMenu($("moreBtn"), [
-        { icon: "book", text: "게임 소개 보기", run: () => go(hashOf("game", name)) },
+        { icon: "info", text: "게임 소개 보기", run: () => go(hashOf("game", name)) },
         p?.hasGame && !p.origin && { icon: "flask", text: "실험해 보기", run: () => newExperiment(name) },
         p?.hasGame && !phone.matches && { icon: "download", text: "파일로 내려받기", run: () => getVersion(name) },
         state.usage?.base && {
@@ -8071,7 +8090,7 @@ ${input.value}` : t;
       dockTimer = null;
       box2.className = "dock ready";
       const first = s.fresh.first;
-      box2.innerHTML = `<span class="rt"><b>${first ? "다 만들었어요!" : "다 고쳤어요!"}</b><small>v${s.fresh.v} 저장됨</small></span><button class="btn btn-play" id="readyPlay">${ic("play")}${first ? "놀아 보기" : "해 보기"}</button>`;
+      box2.innerHTML = `<span class="rt"><b>${first ? "다 만들었어요!" : "다 고쳤어요!"}</b><small>v${s.fresh.v} 저장됨</small></span><button class="btn btn-play" id="readyPlay">${ic("portal")}${first ? "놀아 보기" : "해 보기"}</button>`;
       $("readyPlay").onclick = () => {
         state.freshSeen = freshKey;
         drawDock();
