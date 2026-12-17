@@ -1,7 +1,7 @@
 {
-  "name": "우리 집 게임 공방",
-  "short_name": "게임 공방",
-  "description": "아빠 컴퓨터의 게임 공방에 들어가서 게임을 만들고 노는 앱",
+  "name": "marucade",
+  "short_name": "marucade",
+  "description": "가족, 친구와 함께 게임을 만들고 즐기는 앱",
   "lang": "ko",
   "start_url": "./",
   "scope": "./",

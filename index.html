@@ -4,13 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <meta name="theme-color" content="#f5f6f5">
-<title>게임 공방</title>
+<title>marucade</title>
 <!-- 화면 색: 밝게 · 어둡게. 처음에는 이 기기의 설정을 따르고, 고르면 기억한다 (고르기는 ui/app/core/environment.js 의 setTheme). 화면이 그려지기 전에 정해야 번쩍이지 않는다 -->
 <script>
 (function () {
+  // 이전 설정을 한 번 이어받고 이후에 사용자가 지운 설정은 되살리지 않는다.
+  try {
+    if (!localStorage.getItem('marucade.migrated')) {
+      var keys = 'theme name myName code cid trusted hostCode ice full touch layout2 barTip pad played sort times view keys hintSeen setup nick lastRoom';
+      keys.split(' ').forEach(function (key) {
+        var value = localStorage.getItem('gongbang.' + key);
+        if (value !== null && localStorage.getItem('marucade.' + key) === null)
+          localStorage.setItem('marucade.' + key, value);
+      });
+      localStorage.setItem('marucade.migrated', '1');
+    }
+  } catch (e) { /* 저장소를 사용할 수 없는 경우에도 화면은 연다. */ }
   var dark = matchMedia('(prefers-color-scheme: dark)');
   window.GBTheme = {
-    now: function () { try { return localStorage.getItem('gongbang.theme') || 'auto'; } catch (e) { return 'auto'; } },
+    now: function () { try { return localStorage.getItem('marucade.theme') || 'auto'; } catch (e) { return 'auto'; } },
     draw: function () {
       var t = window.GBTheme.now(), d = t === 'dark' || (t !== 'light' && dark.matches), m = document.querySelector('meta[name=theme-color]');
       document.documentElement.dataset.theme = d ? 'dark' : 'light';
@@ -25,7 +37,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Black+Han+Sans&family=East+Sea+Dokdo&family=Gugi&family=Song+Myung&display=swap">
 <style>
-/* ───────── 우리 집 게임 공방 ─────────
+/* ───────── marucade ─────────
    색 정하기
    · 바탕은 색이 없는 회색 (초록 기운만 아주 조금). 화면의 색은 게임 표지가 낸다
    · 강조색은 초록 하나. 그 화면에서 가장 중요한 버튼 하나와, 켜짐 · 지금 같은 작은 표시에만 쓴다
@@ -316,12 +328,15 @@ body.dragging iframe { pointer-events: none; }
 .compose .btn-icon { --b: transparent; --b-hi: var(--well); --rim: transparent; --edge-h: 0px; --ink: var(--dim); --h: 40px; --fs: var(--fs-lg); }
 .compose .btn-icon:hover { color: var(--text); }
 .compose .btn.mic span { display: none; }
+@container (min-width: 420px) {
+  .compose .btn.mic { width: auto; padding: 0 8px; gap: 6px; }
+  .compose .btn.mic span { display: inline; font-size: var(--fs-sm); white-space: nowrap; }
+}
 .compose .btn.mic.on { --b: var(--tint); --b-hi: var(--tint); --ink: var(--tint-ink); animation: pulse 1.2s ease-in-out infinite; } /* 듣는 중 */
 #stopBtn { margin-right: 8px; }
 @container (max-width: 330px) { .compose .row:has(#stopBtn:not(.hidden)) .btn:not(.btn-icon) { --px: 11px; --fs: var(--fs-md); } .compose .row:has(#stopBtn:not(.hidden)) .btn-icon { --h: 34px; } }
 /* 보고 있는 재료의 이름과 누른 번호가 말하는 칸 위에 붙는다 (ui/app/materials/inspector.js drawAbout) */
 .talk.on { border-top: 1px solid var(--line); background: var(--page); }
-.talk.on #pointBtn { display: none; } /* 이미 무엇을 고칠지 골랐다 */
 .about { display: grid; grid-template-columns: minmax(0, 1fr); gap: 7px; padding: 11px 16px 2px; max-height: 34vh; overflow-y: auto; }
 .abchip { justify-self: start; display: flex; align-items: center; gap: 6px; max-width: 100%; min-height: 34px; padding: 0 4px 0 12px; border-radius: 10px; background: var(--tint); color: var(--tint-ink); font-size: var(--fs-md); white-space: nowrap; }
 .abchip b { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
@@ -367,7 +382,11 @@ body.dragging iframe { pointer-events: none; }
 .worknote { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 2; display: flex; align-items: center; gap: 12px; max-width: calc(100% - 20px); padding: 6px 7px 8px 16px; border-radius: 12px; background: rgba(16, 18, 19, .9); color: var(--text); font-size: var(--fs-sm); font-weight: 650; }
 .worknote span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .worknote .btn { --h: 32px; flex: none; }
-.stage.botting .worknote { display: none; }
+#workShots { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); z-index: 2; max-width: 94%; width: max-content; background: rgba(16,18,19,.93); color: white; padding: 4px 10px 10px; border-radius: 12px; font-size: var(--fs-sm); }
+#workShots > div { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+#workShots button { background: transparent; color: inherit; border: none; cursor: pointer; font-size: 22px; padding: 0 6px; }
+#workShots img { min-width: 0; max-width: 180px; height: min(20vh, 150px); object-fit: contain; cursor: zoom-in; border-radius: 6px; }
+.stage.botting #workShots, .stage.botting .worknote { display: none; }
 /* 클로드가 혼자 보는 안 보이는 화면: 게임만 화면 가득 */
 body.eyes .stage { position: fixed; inset: 0; z-index: 2147483000; }
 body.eyes .stage::after { display: none; }
@@ -493,7 +512,13 @@ body.eyes > :not(main), body.eyes main > :not(#playCol), body.eyes .stage > :not
 .lookTop .looktabs { margin-left: auto; overflow-x: auto; scrollbar-width: none; }
 .lookBack { display: flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 10px; border-radius: var(--r-sm); background: none; color: var(--dim); font-size: var(--fs-md); font-weight: 700; white-space: nowrap; }
 .lookBack:hover { background: var(--well); color: var(--text); }
-[data-what=screen] .lookBack { background: var(--cap); color: var(--text); box-shadow: 0 0 0 1px var(--line), 0 2px 0 var(--cap-edge); }
+[data-what=screen] .lookTop { background: var(--tint); border-bottom: 1px solid var(--line); gap: 12px; }
+[data-what=screen] .lookBack { background: var(--acc); color: var(--acc-ink); min-height: 40px; padding: 0 16px; font-weight: 800; }
+[data-what=screen] .lookBack:hover { filter: brightness(1.08); }
+[data-what=screen] #lookTitle { color: var(--tint-ink); font-size: var(--fs-lg); }
+#modelBtn { --b: var(--cap); --rim: var(--line); }
+#modelBtn .bl { max-width: 13em; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 1100px) { header .meter .bar, #modelBtn .bl { display: none; } }
 .lookName { width: 32px; height: 32px; display: grid; place-items: center; padding: 0; border-radius: var(--r-sm); background: none; color: var(--dim); font-size: 15px; }
 .lookName:hover { background: var(--well); color: var(--text); }
 .lookLayer:not([data-what=model]) #lookTurn, .lookLayer:not([data-what=model], [data-what=art]) #lookClips, .lookLayer:not([data-what=pic], [data-what=art]) #picBar, .lookLayer:not([data-what=sound]) #sndBar { display: none; }
@@ -781,6 +806,7 @@ body[data-view=home] #glow { opacity: 1; }
 /* ── 창 ── */
 .modal { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; background: var(--scrim); animation: fadeIn .15s ease both; }
 .modal .card { width: min(540px, 92vw); max-height: 88vh; overflow: auto; padding: 26px 28px; border-radius: 20px; background: var(--surf); box-shadow: 0 0 0 1px var(--line), var(--shade); animation: popIn .22s var(--ease) both; }
+.undoHeading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .modal h3 { margin: 0 0 12px; font-weight: 800; font-size: var(--fs-3xl); letter-spacing: -.035em; line-height: 1.25; }
 .modal .new { display: flex; gap: 10px; margin-top: 16px; }
 .modal .new input { height: 50px; }
@@ -1132,17 +1158,18 @@ body.offline #keepLine { display: none !important; }
      처음 화면에서는 왼쪽에 공방 이름, 오른쪽에 지금 누가 무엇을 고치는지 · 톱니 -->
 <header>
   <button id="homeBtn" class="btn btn-icon" title="처음 화면으로" aria-label="처음 화면으로"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg></button>
-  <div class="brand">우리 집 게임 공방</div>
+  <div class="brand">marucade</div>
   <div id="ptitle" class="ptitle"></div>
   <span id="pver" class="pver makeonly"></span>
   <div class="spacer"></div>
   <div id="nowWho" class="nowwho" aria-live="polite"></div>
-  <div id="meter" class="meter makeonly" title="오늘 쓴 클로드 사용료 / 하루 예산">
+  <div id="meter" class="meter makeonly" title="오늘 쓴 AI 사용료 / 하루 예산">
     <span id="meterText">—</span>
     <div class="bar"><div id="meterBar"></div></div>
   </div>
   <button id="expBtn" class="btn btn-make makeonly hidden"></button>
-  <button id="undoBtn" class="btn makeonly" title="아까 모습으로 돌아가기"><svg class="ic" aria-hidden="true"><use href="#i-undo"/></svg><span class="bl">되돌리기</span></button>
+  <button id="modelBtn" class="btn makeonly hidden" aria-haspopup="dialog" aria-label="AI 모델 변경"><svg class="ic" aria-hidden="true"><use href="#i-sparkle"/></svg><span class="bl">AI 모델</span></button>
+  <button id="undoBtn" class="btn makeonly" aria-label="이전 버전으로 복원" title="저장된 버전 목록에서 이전 버전으로 복원하기"><svg class="ic" aria-hidden="true"><use href="#i-undo"/></svg><span class="bl">이전 버전</span></button>
   <button id="moreBtn" class="btn btn-icon makeonly" title="더 보기: 게임 소개 · 만드는 모델 · 실험 · 내려받기 · 지우기" aria-label="더 보기" aria-haspopup="menu"><svg class="ic" aria-hidden="true"><use href="#i-more"/></svg></button>
   <div class="sep makeonly dadonly"></div>
   <button id="hostBtn" class="btn dadonly" title="멀리 있는 아이가 들어오게 하기"><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg><span class="bl">아이 접속</span></button>
@@ -1175,7 +1202,7 @@ body.offline #keepLine { display: none !important; }
 
 <main>
   <section id="chatCol" class="col">
-    <button class="strip" data-col="chat" title="펼치기"><span class="vt">클로드와 이야기</span><span class="ping"></span></button>
+    <button class="strip" data-col="chat" title="펼치기"><span class="vt">AI와 이야기</span><span class="ping"></span></button>
     <div class="colhead"><h2 id="status" class="status idle"><span class="dot"></span><span id="statusText">네 차례예요</span></h2><button class="fold" data-col="chat" title="접기" aria-label="이야기 칸 접기"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button></div>
     <div id="chat" class="scroll"></div>
     <div id="dock" class="dock hidden" aria-live="polite"></div>
@@ -1186,8 +1213,7 @@ body.offline #keepLine { display: none !important; }
     <div class="compose">
       <textarea id="input" rows="3" placeholder="만들고 싶은 게임을 말해 줘!"></textarea>
       <div class="row">
-        <button id="micBtn" class="btn btn-icon mic" title="말로 쓰기 (말한 것이 글자로 바뀌어요)" aria-label="말로 쓰기"><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg><span>말로 쓰기</span></button>
-        <button id="pointBtn" class="btn btn-icon" title="게임을 멈추고 고치고 싶은 곳 누르기" aria-label="게임을 멈추고 고치고 싶은 곳 누르기"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg></button>
+        <button id="micBtn" class="btn btn-icon mic" title="말하면 채팅창에 글로 입력돼요. 확인한 뒤 보내기를 누르세요." aria-label="음성 입력" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg><span>음성 입력</span></button>
         <button id="fileBtn" class="btn btn-icon" title="파일 올리기 (그림 · 소리 · 3D 모델)" aria-label="파일 올리기"><svg class="ic" aria-hidden="true"><use href="#i-clip"/></svg></button>
         <input type="file" id="fileIn" class="hidden" multiple accept="image/png,image/jpeg,image/gif,image/webp,audio/*,.mp3,.ogg,.wav,.m4a,.glb">
         <div class="spacer"></div>
@@ -1207,7 +1233,7 @@ body.offline #keepLine { display: none !important; }
         <button id="midGame" aria-pressed="true">게임</button><button id="midBox" aria-pressed="false" title="게임에 든 3D · 그림 · 소리를 하나씩 보고 고쳐요">재료 상자<span class="ping"></span></button>
       </div>
       <div class="spacer"></div>
-      <label class="toggle gameonly" title="클로드가 다 고치면 게임을 저절로 새로 열어요"><input type="checkbox" id="autoReload" checked>저절로</label>
+      <label class="toggle gameonly" title="AI가 파일을 수정하면 미리보기를 자동으로 다시 불러와요"><input type="checkbox" id="autoReload" checked>자동 새로고침</label>
       <button id="pointBtn2" class="btn btn-sm gameonly" title="게임을 멈추고, 고치고 싶은 곳을 눌러요"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg><span class="bt">가리키기</span></button>
       <button id="reloadBtn" class="btn btn-sm gameonly" title="게임을 처음부터 새로 불러오기"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg><span class="bt">새로 고침</span></button>
       <button id="openBtn" class="btn btn-sm" title="이 칸을 화면 가득"><svg class="ic" aria-hidden="true"><use href="#i-expand"/></svg><span class="bt">크게</span></button>
@@ -1216,12 +1242,16 @@ body.offline #keepLine { display: none !important; }
     <div class="stage">
       <iframe id="preview" title="게임 미리보기" allow="autoplay; fullscreen; microphone; gamepad"></iframe>
       <div id="pload" class="pload hidden"></div>
-      <div id="botLayer" class="botLayer hidden" title="클로드가 게임을 해 보는 중이에요. 끝나면 다시 할 수 있어요.">
-        <div class="botTop"><span class="botDot"></span>클로드가 직접 해 보는 중 <span id="botCount"></span></div>
+      <div id="botLayer" class="botLayer hidden" title="AI가 게임을 해 보는 중이에요. 끝나면 다시 할 수 있어요.">
+        <div class="botTop"><span class="botDot"></span>AI가 직접 해 보는 중 <span id="botCount"></span></div>
         <div id="botCursor" class="botCursor"></div>
         <div id="botSay" class="botSay"></div>
       </div>
-      <div id="workNote" class="worknote hidden" title="클로드가 고치는 동안 이 화면은 자꾸 새로 고쳐져요. 놀고 싶으면 놀기를 눌러요 (마지막으로 다 고친 버전)"><span>클로드가 고치는 중이에요</span><button id="workPlay" class="btn btn-sm btn-play"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>놀기</button></div>
+      <aside id="workShots" class="hidden" aria-label="작업 중간 결과">
+        <div><strong></strong><button type="button" aria-label="중간 결과 닫기">×</button></div>
+        <div class="shots"></div>
+      </aside>
+      <div id="workNote" class="worknote hidden" title="AI가 고치는 동안 이 화면은 자꾸 새로 고쳐져요. 놀고 싶으면 놀기를 눌러요 (마지막으로 다 고친 버전)"><span>AI가 고치는 중이에요</span><button id="workPlay" class="btn btn-sm btn-play"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg>놀기</button></div>
       <!-- 🎨 재료 상자: 게임에 든 3D · 그림 · 소리 목록 (ui/app/materials/library.js) -->
       <div id="boxLayer" class="boxLayer hidden"><div class="bxhead"><div id="boxChips" class="bxchips"></div><button id="bxMake" class="btn btn-sm" title="새로 만들기" aria-label="새로 만들기"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg><span>새로 만들기</span></button></div><div id="boxList" class="bxlist"></div></div>
       <!-- 🎬 장면만 틀어 보는 동안 게임 위에 놓이는 줄 (ui/app/materials/scenes.js) -->
@@ -1257,8 +1287,8 @@ body.offline #keepLine { display: none !important; }
   <div class="split" id="split2" title="끌어서 크기 조절 · 두 번 누르면 처음 크기"></div>
 
   <section id="feedCol" class="col">
-    <button class="strip" data-col="feed" title="펼치기"><span class="vt">클로드가 하는 일</span><span class="ping"></span></button>
-    <div class="colhead"><h2>클로드가 하는 일</h2><button class="fold" data-col="feed" title="접기" aria-label="하는 일 칸 접기"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button></div>
+    <button class="strip" data-col="feed" title="펼치기"><span class="vt">AI가 하는 일</span><span class="ping"></span></button>
+    <div class="colhead"><h2>AI가 하는 일</h2><button class="fold" data-col="feed" title="접기" aria-label="하는 일 칸 접기"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button></div>
     <div id="feed" class="scroll"></div>
   </section>
 </main>
@@ -1296,7 +1326,7 @@ body.offline #keepLine { display: none !important; }
     <button id="pvPad" class="btn btn-sm touchonly" title="게임 위에 조이스틱 · 버튼 보이기"></button>
     <button id="pvFull" class="btn btn-sm" aria-label="전체 화면"><svg class="ic" aria-hidden="true"><use href="#i-expand"/></svg><span class="bl">전체 화면</span></button>
   </div>
-  <div id="pvFresh" class="pvfresh hidden"><span id="pvFreshText">클로드가 다 고쳤어요!</span><button id="pvRestart" class="btn btn-sm btn-play"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg><span id="pvRestartText">고친 게임으로 다시 놀기</span></button></div>
+  <div id="pvFresh" class="pvfresh hidden"><span id="pvFreshText">AI가 다 고쳤어요!</span><button id="pvRestart" class="btn btn-sm btn-play"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg><span id="pvRestartText">고친 게임으로 다시 놀기</span></button></div>
 </section>
 
 <div id="modal" class="modal hidden">
@@ -1307,14 +1337,15 @@ body.offline #keepLine { display: none !important; }
 <div id="zoom" class="zoom hidden"><img id="zoomImg" alt=""></div>
 <div id="askBox" class="ask hidden"></div>
 
-<script>window.GB_BUILD = '530fedc5a355';</script>
+<script>window.GB_BUILD = '1c32471e8d7c';</script>
 <script>
 // 공방과 이야기하는 길.
 // - 이 PC(아빠 화면): 공방 서버에 바로 묻는다. 그리고 "아이 접속"을 열면 멀리 있는 아이의 요청을 대신 서버에 전해 준다 (중계).
-// - 멀리 있는 아이(게임공방 접속.html): YAJA처럼 PeerJS 방 코드로 아빠 화면에 붙어서, 모든 요청을 그 통로로 보낸다.
+// - 멀리 있는 아이(marucade 접속.html): YAJA처럼 PeerJS 방 코드로 아빠 화면에 붙어서, 모든 요청을 그 통로로 보낸다.
 // 아빠 화면이 허락한 사람만, 정해진 요청만 지나갈 수 있다 (아빠 메뉴·설정은 안 됨).
 (function () {
   'use strict';
+  // 이미 배포한 접속 파일과 같은 PeerJS 방과 탭 채널을 사용한다.
   const PREFIX = 'gongbang-family-';
   const PEER_JS = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
   const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -1344,15 +1375,15 @@ body.offline #keepLine { display: none !important; }
   // 중계 서버(Cloudflare TURN): 회사 · 학교 와이파이처럼 두 쪽이 직접 이어지지 않을 때 대신 이어 준다.
   // 키는 아빠 컴퓨터에만 있고, 아이에게는 하루짜리 통행증(iceServers)만 아빠 화면이 뒷길로 건넨다.
   const iceList = (turn) => [{ urls: 'stun:stun.l.google.com:19302' }, ...turn];
-  const saveIce = (ice, exp) => { try { localStorage.setItem('gongbang.ice', JSON.stringify({ ice, exp })); } catch (e) { /* 저장 못 해도 이번에는 쓴다 */ } };
-  const savedIce = () => { try { const v = JSON.parse(localStorage.getItem('gongbang.ice') || 'null'); return v && v.exp - Date.now() > 30 * 60000 && Array.isArray(v.ice) ? iceList(v.ice) : undefined; } catch (e) { return undefined; } };
+  const saveIce = (ice, exp) => { try { localStorage.setItem('marucade.ice', JSON.stringify({ ice, exp })); } catch (e) { /* 저장 못 해도 이번에는 쓴다 */ } };
+  const savedIce = () => { try { const v = JSON.parse(localStorage.getItem('marucade.ice') || 'null'); return v && v.exp - Date.now() > 30 * 60000 && Array.isArray(v.ice) ? iceList(v.ice) : undefined; } catch (e) { return undefined; } };
 
   function remoteClient() {
     let peer = null, conn = null, seq = 0, evCb = null, errCb = null, sub = null;
     const pending = new Map();
     const imgs = new Map();
-    const cid = localStorage.getItem('gongbang.cid') || Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, '0')).join('');
-    localStorage.setItem('gongbang.cid', cid);
+    const cid = localStorage.getItem('marucade.cid') || Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, '0')).join('');
+    localStorage.setItem('marucade.cid', cid);
     const send = (m) => { if (conn && conn.open) conn.send(m); };
     const failAll = (why) => { for (const p of pending.values()) p.rej(new Error(why)); pending.clear(); };
 
@@ -1491,8 +1522,8 @@ body.offline #keepLine { display: none !important; }
     peer: null, code: null, state: 'closed', guests: new Map(),
     onChange: () => {},
     ask: async () => false, // app.js가 "허락할까요?" 창으로 바꿔 끼운다
-    trusted() { try { return JSON.parse(localStorage.getItem('gongbang.trusted') || '{}'); } catch (e) { return {}; } },
-    forget() { localStorage.removeItem('gongbang.trusted'); },
+    trusted() { try { return JSON.parse(localStorage.getItem('marucade.trusted') || '{}'); } catch (e) { return {}; } },
+    forget() { localStorage.removeItem('gongbang.trusted'); localStorage.removeItem('marucade.trusted'); },
     elsewhere: false, // 다른 공방 창이 같은 코드로 이미 켜 두었다
     async open(code, tries = 0) {
       await loadPeerJS();
@@ -1507,7 +1538,7 @@ body.offline #keepLine { display: none !important; }
       host.turnTimer = setInterval(() => host.refreshTurn(), 30 * 60000);
       clearInterval(host.sweeper);
       host.sweeper = setInterval(sweep, HB().tick);
-      peer.on('open', () => { host.state = 'open'; host.elsewhere = false; localStorage.setItem('gongbang.hostCode', host.code); host.onChange(); });
+      peer.on('open', () => { host.state = 'open'; host.elsewhere = false; localStorage.setItem('marucade.hostCode', host.code); host.onChange(); });
       peer.on('connection', (c) => guest(c));
       // 닫는 중인 것이면 다시 잇지 않는다: PeerJS 는 없애기 직전에도 이 소식을 보내서, 바로 이으면 버린 연결이 유령처럼 방을 쥔다
       peer.on('disconnected', () => setTimeout(() => { try { if (host.peer === peer && !peer.destroyed) peer.reconnect(); } catch (e) { /* 다시 시도 */ } }, 0));
@@ -1542,7 +1573,7 @@ body.offline #keepLine { display: none !important; }
       host.peer = null;
       if (peer) { try { peer.destroy(); } catch (e) { /* 이미 닫힘 */ } }
       host.state = 'closed';
-      if (!keepCode) localStorage.removeItem('gongbang.hostCode');
+      if (!keepCode) { localStorage.removeItem('gongbang.hostCode'); localStorage.removeItem('marucade.hostCode'); }
       host.onChange();
     },
   };
@@ -1604,7 +1635,7 @@ body.offline #keepLine { display: none !important; }
         let ok = !!(g.cid && trusted[g.cid]);
         if (!ok) { send({ t: 'wait' }); g.asking = true; ok = await host.ask(g.name); g.asking = false; g.seen = Date.now(); }
         if (!ok) { send({ t: 'denied' }); setTimeout(() => c.close(), 500); return; }
-        if (g.cid) { trusted[g.cid] = g.name; localStorage.setItem('gongbang.trusted', JSON.stringify(trusted)); }
+        if (g.cid) { trusted[g.cid] = g.name; localStorage.setItem('marucade.trusted', JSON.stringify(trusted)); }
         g.ok = true;
         send({ t: 'welcome' });
         host.onChange();
@@ -1644,7 +1675,7 @@ body.offline #keepLine { display: none !important; }
   }
 
   const api = window.GB_REMOTE ? remoteClient() : local;
-  window.GBNet = { api, host: window.GB_REMOTE ? null : host };
+  window.GBNet = { api, savedIce, host: window.GB_REMOTE ? null : host };
 })();
 
 </script>
@@ -1788,8 +1819,8 @@ window.GBKeys = (function () {
   const withMap = (rows, map) => rows.map((r) => ({ ...r, keys: r.keys.map((k) => ({ ...k, code: map[k.slot] || k.slot })) }));
 
   // ── 이 컴퓨터에 적어 둔 내 키: { 게임: { map: { 원래 키: 바꾼 키 } } }, 키를 스스로 저장하는 게임은 { 게임: { list: 지금 키 } } ──
-  const STORE = 'gongbang.keys';
-  const readAll = () => { try { return JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch (e) { return {}; } };
+  const STORE = 'marucade.keys';
+  const readAll = () => { try { return JSON.parse(localStorage.getItem(STORE) ?? localStorage.getItem('gongbang.keys') ?? '{}') || {}; } catch (e) { return {}; } };
   function write(game, v) {
     try {
       const all = readAll();
@@ -1935,7 +1966,7 @@ window.GBKeys = (function () {
 
   // ══ 여기부터는 게임 화면 안에서만 (window.GB_KEYINFO 가 있을 때) ══
   function attach({ game = '', controls = '' }) {
-    const coarse = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches) || (() => { try { return localStorage.getItem('gongbang.touch') === '1'; } catch (e) { return false; } })();
+    const coarse = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches) || (() => { try { return localStorage.getItem('marucade.touch') === '1'; } catch (e) { return false; } })();
     const base = rowsOf(controls), slots = new Set(base.flatMap((r) => r.keys.map((k) => k.slot)));
     let map = goodMap(base, readAll()[game]?.map), back = {};
     const flip = () => { back = Object.fromEntries(Object.entries(map).map(([slot, code]) => [code, slot])); };
@@ -2273,9 +2304,9 @@ window.GBKeys = (function () {
 
     // ── 안내 띠 ──
     // 공방의 ▶ 놀기에서, 이 컴퓨터에서 처음 보는 조작법이면 화면 아래에 앞의 몇 개만 한 줄로. 놀기 칸에만 data-keys 가 있다 (ui/index.html)
-    // (gongbang.keysSeen 은 예전에 저절로 뜨던 큰 창의 기록이라 안 본다: 그 창을 본 게임에도 띠는 한 번 나와야 한다)
+    // (marucade.keysSeen 은 예전에 저절로 뜨던 큰 창의 기록이라 안 본다: 그 창을 본 게임에도 띠는 한 번 나와야 한다)
     // 켠 시간이 아니라 해 본 것으로 끝낸다 (시작 메뉴에 오래 있어도 정작 놀 때 남아 있게): 띠에 적힌 것을 다 한 번씩 해 보면, 아니면 처음 하나를 해 보고 20초 뒤
-    const SEEN = 'gongbang.hintSeen', FEW = 4, LEAST = 4000, MOST = 20000;
+    const SEEN = 'marucade.hintSeen', FEW = 4, LEAST = 4000, MOST = 20000;
     const known = () => { try { return JSON.parse(localStorage.getItem(SEEN) || '{}') || {}; } catch (e) { return {}; } };
     const isMouse = (code) => code.startsWith('Mouse');
     const shown = () => { const all = rows(); return all.length > FEW + 1 ? all.slice(0, FEW) : all; };
@@ -2375,7 +2406,7 @@ window.GBKeys = (function () {
   var REMOTE = net.remote;
   var TOUCH = (() => {
     try {
-      if (localStorage.getItem("gongbang.touch") === "1") return true;
+      if (localStorage.getItem("marucade.touch") === "1") return true;
     } catch (e) {
     }
     return matchMedia("(pointer: coarse)").matches;
@@ -2384,15 +2415,15 @@ window.GBKeys = (function () {
   var APP = !!window.GB_APP;
   var EYES = !REMOTE && new URLSearchParams(location.search).has("eyes");
   var DEV = TOUCH ? "이 휴대폰" : "이 컴퓨터";
-  var OPEN = APP ? "공방 앱을 열면" : "공방 접속 파일을 열면";
-  var myName = () => REMOTE ? localStorage.getItem("gongbang.name") || "아이" : localStorage.getItem("gongbang.myName") || "아빠";
+  var OPEN = APP ? "marucade 앱을 열면" : "공방 접속 파일을 열면";
+  var myName = () => REMOTE ? localStorage.getItem("marucade.name") || "아이" : localStorage.getItem("marucade.myName") || "아빠";
   var THEMES = [
     ["auto", "기기 따라", "device"],
     ["light", "밝게", "sun"],
     ["dark", "어둡게", "moon"]
   ];
   function setTheme(v) {
-    localStorage.setItem("gongbang.theme", v);
+    localStorage.setItem("marucade.theme", v);
     window.GBTheme.draw();
   }
   var chat = $("chat");
@@ -2405,6 +2436,9 @@ window.GBKeys = (function () {
     unsub: null,
     items: /* @__PURE__ */ new Map(),
     working: false,
+    disconnectedWhileWorking: false,
+    completedId: void 0,
+    // 첫 hello 전에는 이전 작업을 모른다
     attach: [],
     reloadTimer: null,
     mode: "real",
@@ -2446,7 +2480,13 @@ window.GBKeys = (function () {
     if (list) out.push(`<ul>${list.join("")}</ul>`);
     return out.join("");
   }
-  var post = (url, body) => net.post(url, body).catch((e) => ({ error: e.message }));
+  var post = (url, body) => {
+    if (url === "/api/message" && !body.requestId) {
+      const bytes = crypto.getRandomValues(new Uint8Array(16));
+      body = { ...body, requestId: Array.from(bytes, (v) => v.toString(16).padStart(2, "0")).join("") };
+    }
+    return net.post(url, body).catch((e) => ({ error: e.message }));
+  };
   var sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   var enc = encodeURIComponent;
   var pinned = /* @__PURE__ */ new Map([
@@ -2491,14 +2531,14 @@ window.GBKeys = (function () {
   var askFull = () => document.documentElement.requestFullscreen({ navigationUI: "hide" }).catch(() => {
   });
   function goFull(e) {
-    if (!FULLAPP || document.fullscreenElement || localStorage.getItem("gongbang.full") === "0") return;
+    if (!FULLAPP || document.fullscreenElement || localStorage.getItem("marucade.full") === "0") return;
     if (e?.target?.closest?.("a[href], input[type=file], #fileBtn")) return;
     askFull();
   }
   function toggleFull(e) {
     e?.stopPropagation();
     const on = !!document.fullscreenElement;
-    localStorage.setItem("gongbang.full", on ? "0" : "1");
+    localStorage.setItem("marucade.full", on ? "0" : "1");
     if (on) document.exitFullscreen().catch(() => {
     });
     else askFull();
@@ -2677,7 +2717,7 @@ window.GBKeys = (function () {
 
   // ui/app/home/presentation.js
   var thumbHtml = (p) => p.b64 ? `<img src="data:image/jpeg;base64,${p.b64}" alt="">` : p.thumb ? `<img data-src="/gb-files/${enc(p.name)}/thumb.jpg?t=${p.thumb}" alt="">` : `<span class="ph">${ic("image")}</span>`;
-  var badges = (p) => (p.kept ? `<span class="badge" title="${DEV}에 받아 둔 버전 — 공방에 들어올 때마다 마지막으로 고친 버전으로 바뀌어요">v${p.kept} 받아 둠</span>` : p.version ? `<span class="badge" title="지금 버전 — 클로드가 고칠 때마다 번호가 올라가요${p.versionSaved ? " (파일로도 받아 두었어요)" : ""}">v${p.version}</span>` : "") + (p.hasGame ? "" : '<span class="badge wip">만드는 중</span>');
+  var badges = (p) => (p.kept ? `<span class="badge" title="${DEV}에 받아 둔 버전 — 공방에 들어올 때마다 마지막으로 고친 버전으로 바뀌어요">v${p.kept} 받아 둠</span>` : p.version ? `<span class="badge" title="지금 버전 — AI가 고칠 때마다 번호가 올라가요${p.versionSaved ? " (파일로도 받아 두었어요)" : ""}">v${p.version}</span>` : "") + (p.hasGame ? "" : '<span class="badge wip">만드는 중</span>');
   function jo(word, a, b) {
     const c = String(word).trim().slice(-1), code = c.charCodeAt(0);
     if (code >= 44032 && code <= 55203) return (code - 44032) % 28 ? a : b;
@@ -2986,25 +3026,36 @@ window.GBKeys = (function () {
   var fileStore = /* @__PURE__ */ (() => {
     const mem = /* @__PURE__ */ new Map(), memGames = /* @__PURE__ */ new Map();
     let dbp = null;
-    const open = () => dbp || (dbp = new Promise((res) => {
+    async function databaseName() {
+      const old = "gongbang-files";
       try {
-        const rq = indexedDB.open("gongbang-files", 2);
-        rq.onupgradeneeded = () => {
-          const db = rq.result;
-          if (!db.objectStoreNames.contains("meta")) db.createObjectStore("meta", { keyPath: "key" });
-          if (!db.objectStoreNames.contains("data")) db.createObjectStore("data");
-          if (!db.objectStoreNames.contains("games")) db.createObjectStore("games", { keyPath: "name" });
-        };
-        rq.onsuccess = () => res(rq.result);
-        rq.onerror = () => {
-          rq.error && console.warn("게임 파일 저장소를 못 열었어요:", rq.error);
-          res(null);
-        };
-        rq.onblocked = () => res(null);
-      } catch (e) {
-        res(null);
+        const names = (await indexedDB.databases()).map((db) => db.name);
+        return names.includes(old) && !names.includes("marucade-files") ? old : "marucade-files";
+      } catch {
+        return old;
       }
-    }));
+    }
+    const open = () => dbp || (dbp = databaseName().then(
+      (name) => new Promise((res) => {
+        try {
+          const rq = indexedDB.open(name, 2);
+          rq.onupgradeneeded = () => {
+            const db = rq.result;
+            if (!db.objectStoreNames.contains("meta")) db.createObjectStore("meta", { keyPath: "key" });
+            if (!db.objectStoreNames.contains("data")) db.createObjectStore("data");
+            if (!db.objectStoreNames.contains("games")) db.createObjectStore("games", { keyPath: "name" });
+          };
+          rq.onsuccess = () => res(rq.result);
+          rq.onerror = () => {
+            rq.error && console.warn("게임 파일 저장소를 못 열었어요:", rq.error);
+            res(null);
+          };
+          rq.onblocked = () => res(null);
+        } catch (e) {
+          res(null);
+        }
+      })
+    ));
     const req = (r) => new Promise((res, rej) => {
       r.onsuccess = () => res(r.result);
       r.onerror = () => rej(r.error);
@@ -3149,7 +3200,7 @@ window.GBKeys = (function () {
     };
     return store;
   })();
-  var keeper = { busy: false, again: false, fg: 0, now: "", timer: 0 };
+  var keeper = { busy: false, again: false, fg: 0, now: "", timer: 0, failed: [] };
   var keepSoon = (ms = 1500) => {
     if (!REMOTE) return;
     clearTimeout(keeper.timer);
@@ -3163,7 +3214,9 @@ window.GBKeys = (function () {
     }
     keeper.busy = true;
     try {
-      const { projects: list = [], shell } = await net.get("/api/projects");
+      const { projects: list, shell } = await net.get("/api/projects");
+      if (!Array.isArray(list)) throw new Error("게임 목록을 받지 못했어요");
+      keeper.failed = [];
       const saved = new Map((await fileStore.games()).map((g) => [g.name, g]));
       for (const name of saved.keys()) if (!list.some((p) => p.name === name)) await fileStore.delGame(name);
       const have = await fileStore.has([...saved.values()].flatMap((g) => (g.assets || []).map((a) => a.key)));
@@ -3193,7 +3246,10 @@ window.GBKeys = (function () {
   }
   async function keepOne(p, old) {
     const b = await net.get(`/api/bundle?project=${enc(p.name)}&ready=1`);
-    if (!b || b.error || !b.html) return;
+    if (!b || b.error || !b.html) {
+      keeper.failed.push(p.name);
+      return;
+    }
     const have = await fileStore.has(b.assets.map((a) => a.key));
     const seen = /* @__PURE__ */ new Set();
     const need = b.assets.filter((a) => !have.has(a.key) && !seen.has(a.key) && seen.add(a.key));
@@ -3252,8 +3308,8 @@ window.GBKeys = (function () {
     const el = $("keepLine");
     if (!REMOTE || !el) return;
     const n = (await fileStore.games()).length;
-    el.classList.toggle("hidden", !keeper.now && !n);
-    el.innerHTML = keeper.now ? `<span class="spin"></span><span>아빠 컴퓨터가 꺼져도 놀 수 있게 게임을 받아 두는 중… <small>${esc(keeper.now)}</small></span>` : `<span>게임 <b>${n}개</b>를 ${DEV}에 받아 뒀어요. 아빠 컴퓨터가 꺼져 있어도 ${OPEN} 놀 수 있어요.</span>`;
+    el.classList.toggle("hidden", !keeper.now && !n && !keeper.failed.length);
+    el.innerHTML = keeper.now ? `<span class="spin"></span><span>아빠 컴퓨터가 꺼져도 놀 수 있게 게임을 받아 두는 중… <small>${esc(keeper.now)}</small></span>` : keeper.failed.length ? `<span>완성본을 받지 못했어요 (${esc(keeper.failed.join(", "))}). 전에 받아 둔 게임은 그대로예요.</span>` : `<span>게임 <b>${n}개</b>를 ${DEV}에 받아 뒀어요. 아빠 컴퓨터가 꺼져 있어도 ${OPEN} 놀 수 있어요.</span>`;
   }
 
   // ui/app/editor/errors.js
@@ -3340,9 +3396,9 @@ window.GBKeys = (function () {
   }
 
   // ui/app/player/times.js
-  var SORT_KEY = "gongbang.sort";
-  var TIMES_KEY = "gongbang.times";
-  var VIEW_KEY = "gongbang.view";
+  var SORT_KEY = "marucade.sort";
+  var TIMES_KEY = "marucade.times";
+  var VIEW_KEY = "marucade.view";
   var readTimes = () => {
     try {
       return JSON.parse(localStorage.getItem(TIMES_KEY)) || {};
@@ -3377,14 +3433,14 @@ window.GBKeys = (function () {
   };
   var tipTimer = null;
   function barTip() {
-    const n = +(localStorage.getItem("gongbang.barTip") || 0);
+    const n = +(localStorage.getItem("marucade.barTip") || 0);
     if (TOUCH || n >= 3) return;
-    localStorage.setItem("gongbang.barTip", n + 1);
+    localStorage.setItem("marucade.barTip", n + 1);
     $("pvTip").classList.remove("hidden");
     clearTimeout(tipTimer);
     tipTimer = setTimeout(() => $("pvTip").classList.add("hidden"), 4e3);
   }
-  var padOn = () => localStorage.getItem("gongbang.pad") !== "0";
+  var padOn = () => localStorage.getItem("marucade.pad") !== "0";
   function drawPadBtn() {
     $("pvPad").classList.toggle("on", padOn());
     $("pvPad").innerHTML = `${padOn() ? "버튼 끄기" : "버튼 켜기"}`;
@@ -3438,7 +3494,7 @@ window.GBKeys = (function () {
       } catch (e) {
       }
   }
-  var PLAY_KEY = "gongbang.played";
+  var PLAY_KEY = "marucade.played";
   var IDLE = 5 * 6e4;
   var played = { last: 0, touched: 0, sent: 0, sending: Promise.resolve() };
   var readPlayed = () => {
@@ -3491,6 +3547,7 @@ window.GBKeys = (function () {
   async function startPlay(name) {
     if (playing?.name === name) return;
     const me = playing = { name, at: Date.now() };
+    playFrame.dataset.project = name;
     played.last = played.touched = played.sent = Date.now();
     notePlay(name);
     $("pvSetBtn").classList.add("hidden");
@@ -3508,11 +3565,12 @@ window.GBKeys = (function () {
     });
     pvLoading(OPENING);
     if (!REMOTE) {
-      const r = await net.get(`/api/ready?project=${enc(name)}`).catch(() => ({ id: "now" }));
+      const r = await net.get(`/api/ready?project=${enc(name)}`).catch(() => null);
       if (playing !== me) return;
+      if (!r?.id || r.id === "unavailable") return pvLoading("완성본을 확인할 수 없어요. 공방을 확인해 주세요.");
       me.v = r.v;
       quietLeave(playFrame);
-      playFrame.src = `/ready/${enc(name)}/${enc(r.id || "now")}/index.html`;
+      playFrame.src = `/ready/${enc(name)}/${enc(r.id)}/index.html`;
       opened();
       return;
     }
@@ -3605,7 +3663,7 @@ window.GBKeys = (function () {
     $("pvBar").addEventListener("mouseleave", () => hideSoon(700));
     $("pvMenu").onclick = () => showBar(4e3);
     $("pvPad").onclick = () => {
-      localStorage.setItem("gongbang.pad", padOn() ? "0" : "1");
+      localStorage.setItem("marucade.pad", padOn() ? "0" : "1");
       drawPadBtn();
       showBar(2500);
       if (playing) padTo(playFrame.contentWindow, playing.name);
@@ -3790,7 +3848,7 @@ window.GBKeys = (function () {
       btns
     });
   }
-  var newTile = (c, r) => `<form class="tile tnew" id="newForm" style="--c:${c};--r:${r};--i:2"><h2>새 게임 만들기</h2><p>말하면 클로드가 만들어요</p>
+  var newTile = (c, r) => `<form class="tile tnew" id="newForm" style="--c:${c};--r:${r};--i:2"><h2>새 게임 만들기</h2><p>AI와 만들거나 예제로 시작해요</p>
     <div class="newf"><input type="text" id="newText" maxlength="300" placeholder="어떤 게임을 만들까?" aria-label="어떤 게임을 만들까?" autocomplete="off" enterkeyhint="go"><button class="btn btn-play btn-icon" title="만들기 시작" aria-label="만들기 시작">${ic("send")}</button></div></form>`;
   var DAY = 864e5;
   var dayKey = (t) => {
@@ -3865,7 +3923,7 @@ window.GBKeys = (function () {
       rest = top.slice(first.length);
     } else if (!top.length) {
       html.push(
-        '<div class="tile thello" style="--c:7;--r:2;--pc:2"><h2>첫 게임을<br>만들어 봐요</h2><p>어떤 게임인지 말하면 클로드가 만들고, 다 되면 바로 놀 수 있어요.</p></div>',
+        '<div class="tile thello" style="--c:7;--r:2;--pc:2"><h2>첫 게임을<br>만들어 봐요</h2><p>어떤 게임인지 말하면 AI가 만들고, 다 되면 바로 놀 수 있어요.</p></div>',
         newTile(5, 2)
       );
     } else {
@@ -4348,10 +4406,20 @@ ${input.value}` : t;
       e.preventDefault();
       if (document.body.dataset.view === "make") [...e.dataTransfer?.files || []].forEach(addFile);
     });
+    const mic = $("micBtn");
+    const help = mic.title;
+    function listening(on) {
+      mic.classList.toggle("on", on);
+      mic.setAttribute("aria-pressed", String(on));
+      mic.setAttribute("aria-label", on ? "음성 입력 중지" : "음성 입력");
+      mic.querySelector("span").textContent = on ? "입력 중지" : "음성 입력";
+      mic.title = on ? "다시 누르면 음성 입력이 멈춰요. 글을 확인한 후 보내세요." : help;
+      actions3.drawHint();
+    }
     if (!SR) $("micBtn").classList.add("hidden");
     $("micBtn").onclick = () => {
       if (rec) return stopMic();
-      rec = new SR();
+      const session = rec = new SR();
       rec.lang = "ko-KR";
       rec.interimResults = true;
       rec.continuous = true;
@@ -4363,15 +4431,26 @@ ${input.value}` : t;
         fitInput();
       };
       const off = () => {
+        if (rec !== session) return;
         rec = null;
-        $("micBtn").classList.remove("on");
-        actions3.drawHint();
+        listening(false);
       };
       rec.onend = off;
-      rec.onerror = off;
-      rec.start();
-      $("micBtn").classList.add("on");
-      actions3.drawHint();
+      rec.onerror = ({ error }) => {
+        if (rec !== session) return;
+        off();
+        if (error === "aborted") return;
+        warn(
+          error === "not-allowed" || error === "service-not-allowed" ? "음성 입력을 사용하려면 브라우저에서 마이크 접근을 허용해 주세요." : error === "no-speech" ? "목소리가 들리지 않았어요. 마이크를 누르고 다시 말해 주세요." : "음성 입력을 시작할 수 없어요. 마이크와 인터넷 연결을 확인해 주세요."
+        );
+      };
+      listening(true);
+      try {
+        session.start();
+      } catch {
+        off();
+        warn("음성 입력을 시작하지 못했어요. 잠시 후 다시 시도해 주세요.");
+      }
     };
   }
 
@@ -5839,7 +5918,7 @@ ${input.value}` : t;
   // ui/app/editor/layout.js
   var layout;
   function initLayout({ pausePreview: pausePreview2, resumePreview: resumePreview2, lookHere: lookHere2, shutMid: shutMid2 }) {
-    const KEY = "gongbang.layout2";
+    const KEY = "marucade.layout2";
     const main = document.querySelector("main");
     const cols = { chat: $("chatCol"), play: $("playCol"), feed: $("feedCol") };
     const STRIP = 46, SPLIT = 1;
@@ -6102,6 +6181,12 @@ ${input.value}` : t;
   var lookBlob = (m) => (m.art ? Promise.resolve(m.art) : m.blob ? Promise.resolve(m.blob) : m.file ? matBlob(m.file) : net.blob(m.url)).catch(() => {
     throw new Error(m.file ? "이 재료를 받지 못했어요" : "오래돼서 치웠어요");
   });
+  function cancelPoint() {
+    if (!look.it?.screen || look.sending) return;
+    if (look.pins.some((p) => p.text?.trim()) && !confirm("번호에 적은 설명을 지우고 가리키기를 취소할까요? 채팅 초안은 그대로 남아요."))
+      return;
+    shutLook();
+  }
   function shutLook(quiet = false) {
     if (!look.it) return;
     const screen = look.it.screen;
@@ -6155,7 +6240,7 @@ ${input.value}` : t;
       ok: `이 ${W.n}${jo(W.n, "으", "")}로 정했어요`,
       fix: `말을 보냈어요. ${next}`
     };
-    const say = look.pins.length ? ["", ""] : look.sent ? ["보냈어요!", it0.art ? "클로드가 고치면 여기 모습도 바뀌어요" : next] : d.open ? [d.question || `이 ${W.n} 어때요?`, W.tip] : !lookAsks() ? ["", W.tip] : [answered[d.answer] || `지나간 ${W.n}${jo(W.n, "이에", "예")}요`, d.answer === "fix" ? "" : W.tip];
+    const say = look.pins.length ? ["", ""] : look.sent ? ["보냈어요!", it0.art ? "AI가 고치면 여기 모습도 바뀌어요" : next] : d.open ? [d.question || `이 ${W.n} 어때요?`, W.tip] : !lookAsks() ? ["", W.tip] : [answered[d.answer] || `지나간 ${W.n}${jo(W.n, "이에", "예")}요`, d.answer === "fix" ? "" : W.tip];
     el.innerHTML = (say[0] || say[1] ? `<div class="lq">${esc(say[0])}${say[1] ? `<small>${esc(say[1])}</small>` : ""}</div>` : "") + (d.open ? `<button class="btn btn-play" id="lookOk">${many ? `‘${esc(name)}’ 게임에 넣기` : "게임에 넣기"}</button>` : "");
     if ($("lookOk")) $("lookOk").onclick = () => answerLook("ok");
     okShow();
@@ -6167,7 +6252,7 @@ ${input.value}` : t;
   };
   function drawHint() {
     const it = aboutOn() ? look.it : null;
-    input.placeholder = rec ? "말해 보세요. 말한 것이 글자로 써져요" : it ? look.pins.length ? "더 할 말이 있으면 적어요" : it.mat?.ref ? "어디에 쓸까? 어떻게 바꿀까?" : "어떻게 바꿀까?" : state.working ? "일하는 중에도 말할 수 있어요" : "만들고 싶은 것, 고치고 싶은 것을 말해 줘!";
+    input.placeholder = rec ? "듣고 있어요. 마이크를 다시 누르면 입력이 멈춰요." : it ? look.pins.length ? "더 할 말이 있으면 적어요" : it.mat?.ref ? "어디에 쓸까? 어떻게 바꿀까?" : "어떻게 바꿀까?" : state.working ? "일하는 중에도 말할 수 있어요" : "만들고 싶은 것, 고치고 싶은 것을 말해 줘!";
   }
   function drawAbout() {
     const el = $("about"), on = aboutOn(), d = look.it?.data;
@@ -6180,7 +6265,8 @@ ${input.value}` : t;
       return;
     }
     const at = el.contains(document.activeElement) ? document.activeElement.dataset.k : null;
-    el.innerHTML = `<div class="abchip"><b>${esc(lookName())}</b><span>에 대해</span>${look.it.screen ? "" : `<button id="aboutX" title="다른 이야기 하기" aria-label="다른 이야기 하기">${ic("x")}</button>`}</div>` + look.pins.map(
+    const closeLabel = look.it.screen ? "가리키기 취소" : "다른 이야기 하기";
+    el.innerHTML = `<div class="abchip"><b>${esc(lookName())}</b><span>에 대해</span><button id="aboutX" title="${closeLabel}" aria-label="${closeLabel}">${ic("x")}</button></div>` + look.pins.map(
       (p, k) => `<div class="lpin"><b>${k + 1}</b>${d.what === "sound" ? `<button data-p="${k}" title="여기부터 듣기" aria-label="${k + 1}번부터 듣기">${ic("play")}</button>` : ""}<input data-k="${k}" maxlength="200" value="${esc(p.text)}" placeholder="${d.what === "sound" ? `${p.info.t.toFixed(1)}초: ` : ""}여기를 어떻게 고칠까?" enterkeyhint="next"><button data-x="${k}" aria-label="${k + 1}번 지우기">${ic("x")}</button></div>`
     ).join("");
     const boxes = [...el.querySelectorAll("input"), input];
@@ -6211,6 +6297,7 @@ ${input.value}` : t;
     );
     if ($("aboutX"))
       $("aboutX").onclick = () => {
+        if (look.it?.screen) return cancelPoint();
         dropPins();
         look.off = true;
         drawLookAsk();
@@ -6382,7 +6469,7 @@ ${input.value}` : t;
       $("lookDark").classList.toggle("on", look.dark);
       lookTry("light", { dark: look.dark });
     };
-    $("lookBack").onclick = () => look.it?.screen ? shutLook() : actions6.openBox();
+    $("lookBack").onclick = () => look.it?.screen ? cancelPoint() : actions6.openBox();
     new MutationObserver(placeTalk).observe(document.body, { attributes: true, attributeFilter: ["data-tab"] });
     new MutationObserver(placeTalk).observe($("chatCol"), { attributes: true, attributeFilter: ["class"] });
     document.addEventListener("fullscreenchange", placeTalk);
@@ -6405,7 +6492,12 @@ ${input.value}` : t;
     $("playCol").classList.toggle("boxed", on);
     $("boxLayer").classList.toggle("hidden", !box.on || page || box.hide || !!scene.on);
     lookBox.classList.toggle("hidden", !page);
-    $("lookBack").innerHTML = look.it?.screen ? `${ic("play")}계속하기` : `${ic("left")}재료 상자`;
+    $("lookBack").innerHTML = look.it?.screen ? `${ic("play")}게임 계속하기` : `${ic("left")}재료 상자`;
+    const active = !!look.it?.screen;
+    $("lookBack").title = active ? "가리키기를 끝내고 게임으로 돌아가요 (Esc)" : "재료 상자";
+    $("pointBtn2").setAttribute("aria-label", active ? "가리키기 취소" : "가리키기");
+    $("pointBtn2").querySelector(".bt").textContent = active ? "취소" : "가리키기";
+    $("pointBtn2").title = active ? "가리키기 취소 (Esc)" : "게임을 멈추고, 고치고 싶은 곳을 눌러요";
     drawScene();
     placeTalk();
     if (on) $("midBox").classList.remove("new");
@@ -6762,7 +6854,7 @@ ${input.value}` : t;
   function askTake() {
     askBox({
       title: "캐릭터와 장면 꺼내기",
-      hint: "클로드가 게임을 한 번 손봐요. 게임 모습과 놀이 방법은 그대로예요.",
+      hint: "AI가 게임을 한 번 손봐요. 게임 모습과 놀이 방법은 그대로예요.",
       must: false,
       holder: () => "따로 보고 싶은 장면이 있으면 적어요. 예: 대장이 쓰러지는 장면",
       text: () => "캐릭터와 장면을 재료 상자에 꺼내 줘",
@@ -6780,6 +6872,7 @@ ${input.value}` : t;
   var pointing = false;
   async function pointNow() {
     if (pointing) return;
+    if (look.it?.screen) return cancelPoint();
     if (layout.closed("play")) return layout.open("play");
     layout.tab("play");
     if (look.it) return lookSay(lookOf(look.it.data).tip);
@@ -6787,7 +6880,7 @@ ${input.value}` : t;
       goGame();
       return midSay("고치고 싶은 장면이 나오면 가리키기를 눌러요");
     }
-    if (bot.id) return midSay("클로드가 해 보는 중이에요. 끝나면 눌러요");
+    if (bot.id) return midSay("AI가 해 보는 중이에요. 끝나면 눌러요");
     if (scene.on && scene.now !== "play") return;
     const project = state.project, on = scene.on, secs = scene.t;
     pointing = true;
@@ -6807,7 +6900,7 @@ ${input.value}` : t;
       data: {
         id: "screen",
         what: "screen",
-        title: on ? on.name : "게임을 멈췄어요",
+        title: on ? "일시정지 · " + on.name : "게임 일시정지",
         models: [{ label: "", blob, bytes: 0 }],
         open: false
       }
@@ -6817,7 +6910,7 @@ ${input.value}` : t;
   function initLibrary(handlers) {
     actions7 = handlers;
     $("midGame").onclick = () => {
-      if (look.it?.screen && !scene.on) shutLook();
+      if (look.it?.screen && !scene.on) cancelPoint();
       else if (box.on || look.it) goGame();
     };
     $("midBox").onclick = () => {
@@ -6851,9 +6944,12 @@ ${input.value}` : t;
       x.focus();
       x.select();
     };
-    $("pointBtn").onclick = $("pointBtn2").onclick = pointNow;
+    $("pointBtn2").onclick = pointNow;
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && look.it?.screen && !lookBusy()) shutLook();
+      if (e.key !== "Escape" || e.isComposing || e.repeat || e.defaultPrevented || !look.it?.screen) return;
+      if (!$("modal").classList.contains("hidden") || !$("zoom").classList.contains("hidden") || document.querySelector('[role="menu"]'))
+        return;
+      cancelPoint();
     });
   }
 
@@ -6871,11 +6967,12 @@ ${input.value}` : t;
   }
   var reloading = null;
   var loadSeq = 0;
+  var capturing = 0;
   var behind = "";
   var emptyGame = () => !!docOf(preview)?.querySelector("meta[name=gb-empty]");
   function catchUp() {
     if (!behind || reloading || state.paused) return;
-    if (behind === "auto" && state.working && !emptyGame()) return;
+    if (capturing) return;
     reloadPreview();
   }
   function reloadPreview() {
@@ -6944,9 +7041,14 @@ ${input.value}` : t;
       return;
     }
     behind = now ? "now" : behind || "auto";
-    state.reloadTimer = setTimeout(catchUp, 700);
+    state.reloadTimer = setTimeout(catchUp, behind === "auto" && state.working && !emptyGame() ? 2500 : 700);
+  }
+  function hideShots() {
+    $("workShots").classList.add("hidden");
+    $("workShots").querySelector(".shots").replaceChildren();
   }
   function blankPreview() {
+    hideShots();
     clearTimeout(state.reloadTimer);
     behind = "";
     loadSeq++;
@@ -7052,6 +7154,16 @@ ${input.value}` : t;
   var watching = () => EYES || !document.hidden && document.body.dataset.view === "make" && !(phone.matches && document.body.dataset.tab !== "play");
   async function doCapture(ev) {
     if (ev.pass && !watching()) return post("/api/capture-result", { id: ev.id, away: true });
+    hideShots();
+    capturing++;
+    try {
+      return await captureGame(ev);
+    } finally {
+      capturing--;
+      if (!capturing && behind) scheduleReload(behind === "now");
+    }
+  }
+  async function captureGame(ev) {
     clearTimeout(state.reloadTimer);
     if (ev.look) return post("/api/capture-result", { id: ev.id, ...await lookSheets(ev.look) });
     if (lookAsks() && !look.it.data.open && !box.on && !lookBusy()) shutLook();
@@ -7123,25 +7235,34 @@ ${input.value}` : t;
     });
   }
   function pointName(c) {
-    if (c.kind === "restore") return "되돌리기 하기 전";
+    if (c.kind === "restore") return "이전 버전 복원 전";
     if (c.kind === "origin") return bare(c.label);
     const lb = bare(c.label), said = lb.length > 34 ? lb.slice(0, 34).trimEnd() + "…" : lb;
     return `“${said}” 하기 전`;
   }
   var pointWhen = (c) => `${whenText(c.ts)}${c.count ? "" : " · 아직 빈 게임"}`;
+  function undoHeading(title) {
+    return `<h3 class="undoHeading">${title}<button id="undoClose" class="btn btn-sm">닫기</button></h3>`;
+  }
+  function closeUndo() {
+    if (!$("undoClose") || $("doU")?.disabled || $("modal").classList.contains("hidden")) return;
+    hideModal();
+  }
   async function showUndo() {
     if (!state.project) return;
     const project = state.project;
-    showModal('<h3>되돌리기</h3><p class="hint">불러오는 중…</p>');
+    showModal(undoHeading("이전 버전으로 복원") + '<p class="hint">불러오는 중…</p>');
+    const loadingHeading = $("undoClose");
     let data;
     try {
       data = await net.get(`/api/checkpoints?project=${enc(project)}`);
     } catch (e) {
       data = { error: e.message };
     }
+    if (loadingHeading !== $("undoClose") || $("modal").classList.contains("hidden") || project !== state.project) return;
     if (data.error)
       return showModal(
-        `<h3>되돌리기</h3><p>${esc(data.error)}</p><div class="btns"><button class="btn" id="closeM">닫기</button></div>`,
+        `${undoHeading("이전 버전으로 복원")}<p>${esc(data.error)}</p><div class="btns"><button class="btn" id="closeM">닫기</button></div>`,
         true
       );
     const pts = data.points || [];
@@ -7151,15 +7272,15 @@ ${input.value}` : t;
       ${c.thumb ? `<img data-src="/gb-files/${enc(project)}/cp/${c.thumb}.jpg" alt="">` : `<span class="ph">${ic(c.count ? "image" : "plus")}</span>`}
       ${c.v ? `<span class="vtag" title="이때 게임 버전">v${c.v}</span>` : ""}
       <div class="ct"><b>${esc(pointName(c))}</b><span>${esc(pointWhen(c))}</span></div>
-      ${c.now ? '<span class="nowtag">지금 이 모습</span>' : `<button class="btn btn-sm go" data-id="${esc(c.id)}"${data.working ? " disabled" : ""}>이때로</button>`}
+      ${c.now ? '<span class="nowtag">지금 이 모습</span>' : `<button class="btn btn-sm go" data-id="${esc(c.id)}"${data.working ? " disabled" : ""}>복원</button>`}
     </div>`
     ).join("");
     showModal(
-      `<h3>되돌리기</h3>
-    ${data.now ? `<p class="vnow">${data.held && !data.working ? `지금은 <b>v${data.now}</b>에서 고치다 만 모습이에요.` : `지금은 <b>v${data.now}</b>예요.`} 클로드가 고칠 때마다 번호가 하나씩 올라가요.</p>` : ""}
-    <p class="hint">돌아가고 싶은 때를 골라요. 지금 모습도 남겨 두니까 다시 돌아올 수 있어요.</p>
-    ${data.working ? '<p class="hint">클로드가 일하는 중에는 되돌릴 수 없어요. 멈춘 뒤에 해 봐요.</p>' : ""}
-    <div class="cplist">${rows || '<p class="hint">아직 남은 모습이 없어요. 클로드에게 처음 말하면 그때부터 생겨요.</p>'}</div>
+      `${undoHeading("이전 버전으로 복원")}
+    ${data.now ? `<p class="vnow">${data.held && !data.working ? `지금은 <b>v${data.now}</b>에서 고치다 만 모습이에요.` : `지금은 <b>v${data.now}</b>예요.`} AI가 고칠 때마다 번호가 하나씩 올라가요.</p>` : ""}
+    <p class="hint">복원할 버전을 선택하세요. 현재 버전도 저장되어 다시 불러올 수 있어요.</p>
+    ${data.working ? '<p class="hint">AI가 일하는 중에는 되돌릴 수 없어요. 멈춘 뒤에 해 봐요.</p>' : ""}
+    <div class="cplist">${rows || '<p class="hint">아직 남은 모습이 없어요. AI에게 처음 말하면 그때부터 생겨요.</p>'}</div>
     <div class="btns"><button class="btn" id="closeM">닫기</button></div>`,
       true
     );
@@ -7172,10 +7293,10 @@ ${input.value}` : t;
     );
   }
   function confirmUndo(project, c) {
-    showModal(`<h3>이때로 돌아갈까요?</h3>
+    showModal(`${undoHeading("이 버전으로 복원할까요?")}
     <p>${c.v ? `<span class="vtag">v${c.v}</span> ` : ""}<b>${esc(pointName(c))}</b> <span class="hint">(${esc(pointWhen(c))})</span></p>
     <p class="hint">게임 파일이 그때 모습으로 바뀌어요. 지금 모습도 남겨 둬서 다시 돌아올 수 있어요.</p>
-    <div class="btns"><button class="btn" id="backU">목록</button><button class="btn btn-play" id="doU">돌아가기</button></div>`);
+    <div class="btns"><button class="btn" id="backU">목록</button><button class="btn btn-play" id="doU">이 버전으로 복원</button></div>`);
     $("backU").onclick = showUndo;
     $("doU").onclick = async () => {
       $("doU").disabled = true;
@@ -7190,10 +7311,15 @@ ${input.value}` : t;
     };
   }
   function initPreview() {
+    $("workShots").querySelector("button").onclick = hideShots;
     $("autoReload").addEventListener("change", (e) => {
-      if (!e.target.checked && behind === "auto") behind = "";
+      if (!e.target.checked) {
+        hideShots();
+        if (behind === "auto") behind = "";
+      }
     });
     $("reloadBtn").onclick = () => {
+      hideShots();
       if (look.it?.screen) {
         look.stale = "now";
         shutLook();
@@ -7241,6 +7367,12 @@ ${input.value}` : t;
       };
     }
     $("undoBtn").onclick = showUndo;
+    $("modal").addEventListener("click", (e) => {
+      if (e.target === $("modal") || e.target === $("undoClose")) closeUndo();
+    });
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !e.isComposing && !e.repeat && !e.defaultPrevented) closeUndo();
+    });
   }
   function hasPendingPreview() {
     return !!behind;
@@ -7257,6 +7389,12 @@ ${input.value}` : t;
     $("meter").classList.toggle("over", pct >= 100);
     $("meter").classList.toggle("warn", pct >= 80 && pct < 100);
     $("meter").title = `오늘 $${u.today.toFixed(3)} · 이 게임 누적 $${u.project.toFixed(3)} · ${u.model} (${u.effort})`;
+    const button = $("modelBtn");
+    button.classList.toggle("hidden", !u.base);
+    const label = u.auto && !u.pick ? "자동 선택" : u.model;
+    button.querySelector(".bl").textContent = "AI 모델 · " + label;
+    button.title = "AI 모델 변경 · " + label;
+    button.onclick = pickModel;
     state.usage = u;
   }
   async function setModel(model) {
@@ -7267,11 +7405,11 @@ ${input.value}` : t;
   var modelSay = (r) => `다음 부탁부터 ${r.auto && !r.pick ? "알아서 골라요" : r.model}`;
   function pickModel() {
     const u = state.usage, list = [
-      u.auto ? { key: "", name: "알아서", tag: "추천", hint: "공방이 부탁마다 알맞게 골라요." } : { key: "", name: `기본대로 (${u.base})`, hint: "아빠 메뉴에서 정한 모델이에요." },
+      u.gptMenu ? { key: "", name: "공방 기본값 사용", hint: "현재 기본값은 " + u.base + "입니다." } : u.auto ? { key: "", name: "알아서", tag: "추천", hint: "공방이 부탁마다 알맞게 골라요." } : { key: "", name: `기본대로 (${u.base})`, hint: "아빠 메뉴에서 정한 모델이에요." },
       ...u.models
     ];
     showModal(
-      `<h3>어떤 모델로 만들까요?</h3><p class="hint">이 게임만 바뀌어요. 다음 부탁부터 그 모델이 만들어요.</p>
+      `<h3>AI 모델 변경</h3><p class="hint">이 게임에만 적용돼요. 다음 요청부터 선택한 모델을 사용해요.</p>
     <div class="mpick">${list.map((m) => `<label><input type="radio" name="gmodel" value="${m.key}"${m.key === (u.pick || "") ? " checked" : ""}><span><b>${esc(m.name)}${m.tag ? `<i>${esc(m.tag)}</i>` : ""}</b><small>${esc(m.hint)}</small></span></label>`).join("")}</div>
     <p class="hint" id="pickSay"></p><div class="btns"><button class="btn" id="closeM">닫기</button></div>`,
       true
@@ -7305,8 +7443,8 @@ ${input.value}` : t;
     keepSoon(1500);
     drawShelf(projects, false);
   }
-  async function makeGame(name, text) {
-    const r = await post("/api/projects", { name });
+  async function makeGame(name, text, sample = false) {
+    const r = await post("/api/projects", sample ? { name, template: sample } : { name });
     if (r.error) {
       alert(r.error);
       return false;
@@ -7325,16 +7463,23 @@ ${input.value}` : t;
   function newGame(text = "") {
     showModal(
       `<h3>${text ? "게임 이름을 지어 줘요" : "새 게임 만들기"}</h3>
-    ${text ? `<p class="hint">${esc(text)}</p>` : '<p class="hint">이름을 정하면 바로 클로드와 만들기 시작!</p>'}
+    ${text ? `<p class="hint">${esc(text)}</p>` : '<p class="hint">이름을 정한 뒤 AI와 함께 게임을 만들어요.</p>'}
+    ${text ? "" : '<label class="hint"><input type="checkbox" id="sdkStar"> 별빛 탐험 예제로 시작하기 · SDK 체험</label><br><label class="hint"><input type="checkbox" id="sdkTeam"> 별빛 원정대 · 2~4인 협동 게임</label>'}
     <div class="new"><input type="text" id="newName" maxlength="40" placeholder="예: 괴물 학교 탈출"><button class="btn btn-play" id="newBtn">만들기</button></div>
     <div class="btns"><button class="btn" id="closeM">닫기</button></div>`,
       true
     );
     const create = () => {
-      const name = $("newName").value.trim();
-      if (name) makeGame(name, text);
+      const sample = $("sdkTeam")?.checked ? "sdk-team" : $("sdkStar")?.checked ? "sdk-star" : false;
+      const name = $("newName").value.trim() || (sample === "sdk-team" ? "별빛 원정대" : sample ? "별빛 탐험" : "");
+      if (name) makeGame(name, text, sample);
       else $("newName").focus();
     };
+    if ($("sdkStar"))
+      $("sdkStar").onchange = $("sdkTeam").onchange = (event) => {
+        if (event.target.checked) $(event.target.id === "sdkTeam" ? "sdkStar" : "sdkTeam").checked = false;
+        $("newName").placeholder = $("sdkTeam").checked ? "별빛 원정대" : $("sdkStar").checked ? "별빛 탐험" : "예: 괴물 학교 탈출";
+      };
     $("newBtn").onclick = create;
     $("newName").onkeydown = (e) => {
       if (e.key === "Enter" && !e.isComposing) create();
@@ -7355,7 +7500,7 @@ ${input.value}` : t;
       <label for="eCtl">조작법</label><textarea id="eCtl" rows="5" maxlength="400" placeholder="예: ←→ 이동 · Space 점프 · Z 공격 · 마우스로 보기">${esc(p.controls)}</textarea>
       <p class="muted small">"키 하는 일"을 · 로 이어서 쓰면 키보드 · 마우스 그림으로 보여요.</p>
       <div class="dbtns"><button class="btn btn-lg btn-play" id="eSave">저장</button><button class="btn btn-lg" id="eCancel">취소</button></div>` : `
-      <p class="intro${p.intro ? "" : " muted"}">${esc(p.intro || '아직 소개가 없어요. 만들기 화면에서 클로드에게 "소개 써 줘"라고 말해도 돼요.')}</p>
+      <p class="intro${p.intro ? "" : " muted"}">${esc(p.intro || '아직 소개가 없어요. 만들기 화면에서 AI에게 "소개 써 줘"라고 말해도 돼요.')}</p>
       ${keysPic || !p.controls ? "" : `<p class="intro ctl">${esc(
       p.controls.split(" · ").map((s) => s.trim().replace(/ /g, " ")).join(" · ")
     )}</p>`}
@@ -7364,7 +7509,7 @@ ${input.value}` : t;
         <button class="btn btn-xl${p.hasGame ? "" : " btn-play"}" id="dMake">${p.hasGame ? "고치기" : "이어서 만들기"}</button>
         <button class="btn btn-xl btn-icon" id="dMore" title="더 보기" aria-label="더 보기" aria-haspopup="menu">${ic("more")}</button>
       </div>
-      ${p.hasGame ? "" : '<p class="muted small">아직 할 수 있는 게임이 없어요. 클로드와 마저 만들어 봐요.</p>'}`;
+      ${p.hasGame ? "" : '<p class="muted small">아직 할 수 있는 게임이 없어요. AI와 마저 만들어 봐요.</p>'}`;
     const exps = editing ? "" : expBox(p) + expList(p);
     d.innerHTML = `<div class="dwrap"><div class="dleft"><div class="dthumb">${coverHtml(p, { act: p.hasGame && !editing ? "play" : "" })}${editing ? "" : '<button class="btn btn-sm" id="dCard">표지 바꾸기</button>'}</div>${keysPic ? `<div class="dkeys"><h3>조작법 <small>놀다가 F1 을 누르면 키를 바꿀 수 있어요</small></h3>${keysPic}</div>` : ""}</div>
       <div class="dright"><div class="dinfo"><h1>${esc(titleOf(p))}</h1><div class="gmeta">${badges(p)}<span>${esc(agoText(p.updated))} 고쳤어요</span></div>${info}</div>
@@ -7476,21 +7621,21 @@ ${input.value}` : t;
       );
     const parent2 = c.parent;
     let say, can = false;
-    if (c.working) say = "클로드가 이 실험을 고치는 중이에요. 다 고친 뒤에 넣어요.";
+    if (c.working) say = "AI가 이 실험을 고치는 중이에요. 다 고친 뒤에 넣어요.";
     else if (c.parentWorking)
-      say = `클로드가 본 게임 '${parent2}'${jo(parent2, "을", "를")} 고치는 중이에요. 다 고친 뒤에 넣어요.`;
-    else if (!c.changed) say = "이 실험은 아직 바뀐 게 없어요. 클로드와 고쳐 본 뒤에 넣어요.";
+      say = `AI가 본 게임 '${parent2}'${jo(parent2, "을", "를")} 고치는 중이에요. 다 고친 뒤에 넣어요.`;
+    else if (!c.changed) say = "이 실험은 아직 바뀐 게 없어요. AI와 고쳐 본 뒤에 넣어요.";
     else {
       can = true;
       if (!c.clash.length)
         say = c.now === c.from ? "본 게임은 그대로라서 바로 넣을 수 있어요. 넣으면 본 게임의 새 버전이 돼요." : `본 게임도 그사이 바뀌었지만 (v${c.from} → v${c.now}) 겹치는 곳이 없어서 바로 넣을 수 있어요.`;
       else
-        say = `본 게임도 그사이 바뀌었어요 (v${c.from} → v${c.now}). 두 쪽이 모두 고친 파일(${c.clash.join(", ")})은 클로드가 합쳐요. 합치는 모습은 본 게임 만들기 화면에서 볼 수 있어요.`;
+        say = `본 게임도 그사이 바뀌었어요 (v${c.from} → v${c.now}). 두 쪽이 모두 고친 파일(${c.clash.join(", ")})은 AI가 합쳐요. 합치는 모습은 본 게임 만들기 화면에서 볼 수 있어요.`;
     }
     showModal(
       `<h3>'${esc(idea)}'${jo(idea, "을", "를")} 본 게임 '${esc(parent2)}'에 넣을까요?</h3>
     <p class="hint">${esc(say)}</p>
-    ${can ? '<p class="hint">넣은 뒤 이 실험은 휴지통으로 가요. 마음이 바뀌면 본 게임의 되돌리기에서 넣기 전으로 돌아갈 수 있어요.</p>' : ""}
+    ${can ? '<p class="hint">넣은 뒤 이 실험은 휴지통으로 가요. 마음이 바뀌면 본 게임의 ‘이전 버전’에서 넣기 전으로 돌아갈 수 있어요.</p>' : ""}
     <div class="btns"><button class="btn" id="closeM">${can ? "그만두기" : "닫기"}</button>${can ? '<button class="btn btn-play" id="adoptGo">넣기</button>' : ""}</div>`,
       true
     );
@@ -7507,7 +7652,7 @@ ${input.value}` : t;
       forgetProject(name);
       go(hashOf("make", r.parent));
       showModal(
-        r.claude ? `<h3>클로드가 합치는 중이에요</h3><p class="hint">겹치지 않는 곳은 바로 넣었고, 두 쪽이 모두 고친 파일(${esc(r.clash.join(", "))})은 클로드가 합치고 있어요. 다 되면 놀기로 해 봐요.</p>${close()}` : `<h3>넣었어요!</h3><p class="hint">'${esc(parent2)}'${r.v ? ` v${r.v}` : ""}에 '${esc(idea)}'${jo(idea, "이", "가")} 들어갔어요. 놀기로 해 봐요.</p>${close()}`,
+        r.claude ? `<h3>AI가 합치는 중이에요</h3><p class="hint">겹치지 않는 곳은 바로 넣었고, 두 쪽이 모두 고친 파일(${esc(r.clash.join(", "))})은 AI가 합치고 있어요. 다 되면 놀기로 해 봐요.</p>${close()}` : `<h3>넣었어요!</h3><p class="hint">'${esc(parent2)}'${r.v ? ` v${r.v}` : ""}에 '${esc(idea)}'${jo(idea, "이", "가")} 들어갔어요. 놀기로 해 봐요.</p>${close()}`,
         true
       );
       setTimeout(() => {
@@ -7682,6 +7827,42 @@ ${input.value}` : t;
     };
   }
 
+  // packages/editor/session.mjs
+  function subscribeProject(net2, state2, handle2, offline) {
+    if (state2.unsub) state2.unsub();
+    const project = state2.project;
+    let active = true;
+    const unsubscribe = net2.events(
+      project,
+      (ev) => {
+        if (active && project === state2.project && (!ev.project || ev.project === project)) handle2(ev);
+      },
+      () => {
+        if (active && project === state2.project) offline();
+      }
+    );
+    state2.unsub = () => {
+      active = false;
+      unsubscribe?.();
+    };
+  }
+  function transition(previous, s, hello = false, at = Date.now()) {
+    const state2 = {
+      working: previous.working,
+      completedId: previous.completedId,
+      disconnectedWhileWorking: previous.disconnectedWhileWorking,
+      st: previous.st
+    };
+    if (s.state === "offline" && state2.working) state2.disconnectedWhileWorking = true;
+    const missed = hello && s.state === "idle" && (state2.disconnectedWhileWorking || s.completedId !== void 0 && state2.completedId !== void 0 && s.completedId !== state2.completedId);
+    if (s.state !== "offline") state2.disconnectedWhileWorking = false;
+    if (s.completedId !== void 0) state2.completedId = s.completedId;
+    const finished = s.state === "idle" && (state2.working || missed), did = (x) => (x?.steps || []).filter((y) => y.state === "done").length, grew = did(s) > did(state2.st);
+    state2.working = s.state === "working" || s.state === "stopping";
+    state2.st = { ...s, at };
+    return { next: state2, finished, missed, grew };
+  }
+
   // ui/app/editor/workspace.js
   function switchDraft(from, to) {
     if (from === to) return;
@@ -7699,8 +7880,12 @@ ${input.value}` : t;
   }
   function openProject(name) {
     switchDraft(state.project, name);
+    state.working = false;
+    state.st = null;
+    state.disconnectedWhileWorking = false;
+    state.completedId = void 0;
     state.project = name;
-    document.title = `${name} 만들기 — 게임 공방`;
+    document.title = `${name} 만들기 — marucade`;
     chat.innerHTML = '<div class="empty wait"><span class="ring"></span>이야기 불러오는 중…</div>';
     feed.innerHTML = "";
     shutMid();
@@ -7713,12 +7898,12 @@ ${input.value}` : t;
     drawExpBtn();
   }
   function connect() {
-    if (state.unsub) state.unsub();
-    state.unsub = net.events(state.project, handle, () => setStatus({ state: "offline" }));
+    subscribeProject(net, state, handle, () => setStatus({ state: "offline" }));
   }
   function handle(ev) {
     switch (ev.type) {
       case "hello":
+        hideShots();
         chat.innerHTML = "";
         feed.innerHTML = "";
         state.items.clear();
@@ -7726,10 +7911,10 @@ ${input.value}` : t;
         for (const el of [chat, feed]) pinned.set(el, false);
         ev.items.forEach((it) => render(it));
         if (!ev.items.length) {
-          chat.innerHTML = '<div class="empty" id="hi">어떤 게임을<br>만들고 싶어요?<small>아래에 쓰거나, 마이크를 눌러 말해요.</small></div>';
-          feed.innerHTML = '<div class="empty" id="hi2">클로드가 일을 시작하면<br>여기에 무엇을 하는지 보여요.</div>';
+          chat.innerHTML = '<div class="empty" id="hi">어떤 게임을<br>만들고 싶어요?<small>아래에 입력하고 보내기를 누르세요.</small></div>';
+          feed.innerHTML = '<div class="empty" id="hi2">AI가 일을 시작하면<br>여기에 무엇을 하는지 보여요.</div>';
         }
-        setStatus(ev.status);
+        setStatus(ev.status, true);
         setUsage(ev.usage);
         lookBack();
         for (const el of [chat, feed]) {
@@ -7741,6 +7926,7 @@ ${input.value}` : t;
         $("hi")?.remove();
         $("hi2")?.remove();
         render(ev.item);
+        showShots(ev.item);
         if (ev.item.kind === "look") {
           lookHere();
           layout.ping("play");
@@ -7752,6 +7938,7 @@ ${input.value}` : t;
         if (it) {
           Object.assign(it.data, ev.patch);
           update(it);
+          if (ev.patch.images) showShots(it.data);
           if (it.data.kind === "look") lookPatched(it);
         }
         break;
@@ -7809,28 +7996,27 @@ ${input.value}` : t;
       }
     }
   }
-  function setStatus(s) {
+  function setStatus(s, hello = false) {
     const el = $("status");
-    const was = state.working, did = (x) => (x?.steps || []).filter((y) => y.state === "done").length, grew = did(s) > did(state.st);
-    state.working = s.state === "working" || s.state === "stopping";
-    state.st = { ...s, at: Date.now() };
+    const { next, finished, missed, grew } = transition(state, s, hello);
+    Object.assign(state, next);
     drawDock();
+    if (!state.working) hideShots();
     $("workNote").classList.toggle("hidden", !state.working);
-    if (behind && (s.state === "idle" || state.working && state.first && grew))
+    if (missed && $("autoReload").checked) scheduleReload();
+    else if (behind && (s.state === "idle" || state.working && state.first && grew))
       scheduleReload(state.working || behind === "now");
-    if (was && !state.working) {
+    if (finished) {
       keepSoon(3e3);
       replaceProjects([]);
       drawExpBtn();
-    }
-    if (was && !state.working) {
       boxChanged();
       if (lookAsks() && !look.it.data.open && !box.on && !lookBusy()) shutLook();
     }
-    if (was && !state.working && s.fresh && playing?.name === state.project) {
+    if (finished && s.fresh && playing?.name === state.project) {
       clearTimeout(playing.hide);
       playing.told = 0;
-      $("pvFreshText").textContent = s.fresh.first ? "클로드가 게임을 다 만들었어요!" : "클로드가 다 고쳤어요!";
+      $("pvFreshText").textContent = s.fresh.first ? "AI가 게임을 다 만들었어요!" : "AI가 다 고쳤어요!";
       $("pvRestartText").textContent = s.fresh.first ? "만든 게임으로 놀기" : "고친 게임으로 다시 놀기";
       $("pvFresh").classList.remove("hidden");
     }
@@ -7910,7 +8096,7 @@ ${input.value}` : t;
     box2.innerHTML = `<div class="dnow"><span class="ring"></span><span class="dl">${esc(label)}</span><span class="dt">${clock(pms)}</span></div>` + (hint ? `<div class="dhint">${esc(hint)}</div>` : "") + (steps.length ? stepList(steps) : "") + `<div class="dfoot">${steps.length ? `<b>${done}/${steps.length}단계</b> · ` : ""}시작한 지 ${longTime((s.runMs || 0) + gone)}</div>`;
     if (!dockTimer) dockTimer = setInterval(drawDock, 1e3);
   }
-  var readTag = (d) => d.read === false ? '<div class="tag wait">아직 안 읽었어요</div>' : d.read === true ? `<div class="tag read">${ic("check")}클로드가 읽었어요</div>` : d.read === "lost" ? '<div class="tag lost">못 전했어요. 다시 보내 줘요</div>' : "";
+  var readTag = (d) => d.read === false ? '<div class="tag wait">아직 안 읽었어요</div>' : d.read === true ? `<div class="tag read">${ic("check")}AI가 읽었어요</div>` : d.read === "lost" ? '<div class="tag lost">못 전했어요. 다시 보내 줘요</div>' : "";
   var timeOf = (ts) => ts ? `<time title="${esc(new Date(ts).toLocaleString("ko-KR", { dateStyle: "full", timeStyle: "short" }))}">${new Date(ts).toLocaleTimeString("ko-KR", { hour: "numeric", minute: "2-digit" })}</time>` : "";
   function dayLine(ts) {
     const day = ts ? new Date(ts).toLocaleDateString("ko-KR", { month: "long", day: "numeric", weekday: "long" }) : "";
@@ -7992,7 +8178,7 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
         }
         case "claude":
           el.className = "msg claude";
-          el.innerHTML = `<div class="who">클로드${timeOf(d.ts)}</div><div class="bubble">${md(d.text)}${d.sources?.length ? `<div class="srcs"><b>본 곳</b>${placeList(d.sources).join("")}</div>` : ""}</div>${d.dad ? `<details class="dadpre"><summary>아빠용</summary>${esc(d.dad)}</details>` : ""}`;
+          el.innerHTML = `<div class="who">AI${timeOf(d.ts)}</div><div class="bubble">${md(d.text)}${d.sources?.length ? `<div class="srcs"><b>본 곳</b>${placeList(d.sources).join("")}</div>` : ""}</div>${d.dad ? `<details class="dadpre"><summary>아빠용</summary>${esc(d.dad)}</details>` : ""}`;
           break;
         case "note":
           if (d.review?.issues?.length) {
@@ -8000,7 +8186,7 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
             break;
           }
           el.className = "note";
-          el.textContent = bare(d.text);
+          el.textContent = bare(d.text).replaceAll("클로드", "AI");
           break;
         case "steps": {
           const n = d.steps.filter((x) => x.state === "done").length;
@@ -8040,21 +8226,34 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
           el.className = `f tool ${d.state}`;
           const why = d.state === "error" ? d.why || d.detail : "";
           const chars = d.state === "writing" && d.chars ? `<div class="live">${d.chars.toLocaleString("ko-KR")} 글자 받는 중…</div>` : "";
-          el.innerHTML = `<div class="t">${esc(bare(d.title))}</div>` + (d.detail ? `<div class="d"${why ? ` title="${esc(why)}"` : ""}>${esc(why && !d.why ? "괜찮아요. 클로드가 까닭을 보고 다시 해 봐요." : d.detail)}</div>` : "") + (d.found?.length ? `<details class="found"${el.querySelector(".found")?.open ? " open" : ""}><summary>글 ${d.found.length}개를 봤어요</summary><ul>${placeList(
+          el.innerHTML = `<div class="t">${esc(bare(d.title))}</div>` + (d.detail ? `<div class="d"${why ? ` title="${esc(why)}"` : ""}>${esc(why && !d.why ? "괜찮아요. AI가 까닭을 보고 다시 해 봐요." : d.detail)}</div>` : "") + (d.found?.length ? `<details class="found"${el.querySelector(".found")?.open ? " open" : ""}><summary>글 ${d.found.length}개를 봤어요</summary><ul>${placeList(
             d.found
           ).map((p) => `<li>${p}</li>`).join("")}</ul></details>` : "") + chars + (d.live ? `<div class="live">${esc(d.live)}</div>` : "") + (d.images?.length ? `<div class="imgs">${d.images.map((u) => `<img data-src="${esc(u)}" alt="">`).join("")}</div>` : "");
           break;
         }
       }
-      el.querySelectorAll("img[data-src]").forEach((im) => {
-        im.onclick = () => {
-          $("zoomImg").src = im.src;
-          $("zoom").classList.remove("hidden");
-        };
-        im.onload = () => follow(where);
-        net.imgSrc(im.dataset.src).then((s) => {
-          if (s) im.src = s;
-        });
+      loadImages(el, where);
+    });
+  }
+  function showShots(d) {
+    if (!state.working || state.paused || !$("autoReload").checked || d.kind !== "tool" || !d.images?.length) return;
+    const blender = d.name === "run_blender";
+    if (!blender && !(d.background && ["look_at_game", "play_game"].includes(d.name))) return;
+    const panel = $("workShots");
+    panel.querySelector("strong").textContent = blender ? "블렌더 미리보기" : "별도 화면에서 확인한 모습";
+    panel.querySelector(".shots").innerHTML = d.images.slice(-3).map((url, i) => `<img data-src="${esc(url)}" alt="중간 결과 ${i + 1}">`).join("");
+    loadImages(panel);
+    panel.classList.remove("hidden");
+  }
+  function loadImages(el, where) {
+    el.querySelectorAll("img[data-src]").forEach((im) => {
+      im.onclick = () => {
+        $("zoomImg").src = im.src;
+        $("zoom").classList.remove("hidden");
+      };
+      if (where) im.onload = () => follow(where);
+      net.imgSrc(im.dataset.src).then((s) => {
+        if (s) im.src = s;
       });
     });
   }
@@ -8104,21 +8303,28 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
       <div class="seg" id="dadTheme">${THEMES.map(([v, t2, i]) => `<button type="button" data-v="${v}" aria-pressed="${GBTheme.now() === v}">${ic(i)}${t2}</button>`).join("")}</div>
       <div class="hint">이 기기에서 보이는 색만 바뀌어요. 아이는 처음 화면 오른쪽 위에서 골라요.</div></div>
     <div class="field"><label class="h">누가 만들까요?</label>
-      <div class="radio"><label><input type="radio" name="mode" value="real" ${s2.mode === "real" ? "checked" : ""}> 진짜 클로드</label>
+      <div class="radio"><label><input type="radio" name="mode" value="real" ${s2.mode === "real" ? "checked" : ""}> ${esc({ anthropic: "Claude", openai: "OpenAI", gemini: "Gemini" }[s2.provider] || "Claude")} API</label>
       <label><input type="radio" name="mode" value="fake" ${s2.mode === "fake" ? "checked" : ""}> 연습용 가짜 (돈 안 듦)</label></div>
       <div class="hint">연습용 가짜는 정해진 대본대로만 움직여요. 화면·블렌더·미리보기를 시험할 때 써요.</div></div>
     <div class="field"><label class="h" id="mpickH">어떤 모델로 만들까요?</label>
       <div class="mpick" role="radiogroup" aria-labelledby="mpickH">${(s2.models || []).map((m) => `<label><input type="radio" name="model" value="${m.key}" ${m.key === s2.model ? "checked" : ""}><span><b>${esc(m.name)}${m.tag ? `<i>${esc(m.tag)}</i>` : ""}</b><small>${esc(m.hint)}</small></span></label>`).join("")}</div>
       <div class="hint">모든 게임의 기본이에요. 게임 하나만 다르게 하려면 그 게임의 고치기 화면 ⋯ 에서 골라요 (아이도 고를 수 있어요). 다음 부탁부터 바뀌어요.${s2.own?.length ? `<br>따로 고른 게임: ${s2.own.map((g) => `<b>${esc(g.name)}</b> ${esc(g.model)}`).join(" · ")}` : ""}</div></div>
     <div class="field"><label class="h" for="effort">얼마나 꼼꼼하게?</label>
-      <select id="effort"><option value="low">가볍게 (빠르고 싸요)</option><option value="medium">보통 (추천)</option><option value="high">꼼꼼하게 (느리고 비싸요)</option></select></div>
+      <select id="effort" ${s2.provider && s2.provider !== "anthropic" ? "disabled" : ""}><option value="low">가볍게 (빠르고 싸요)</option><option value="medium">보통 (추천)</option><option value="high">꼼꼼하게 (느리고 비싸요)</option></select></div>
     <div class="field"><label class="h" for="budget">하루 예산 (달러)</label>
       <input type="number" id="budget" min="0" max="100" step="0.5" value="${s2.dailyBudget}">
-      <div class="hint">진짜 클로드가 하루에 이만큼 쓰면 그날은 멈춰요. Console의 월 한도와는 따로 걸리는 안전장치예요.</div></div>
-    ${!("searchOff" in s2) ? "" : `<div class="field"><label class="h">인터넷 검색</label>
+      <div class="hint">공방 전체의 추정 비용과 예약액을 합쳐 한도에 도달하면 다음 호출을 멈춰요. 진행 중인 호출로 한도를 넘을 수 있어요.</div></div>
+    <div class="field"><label class="h" for="monthlyBudget">월 예산 (달러, 비우면 제한 없음)</label>
+      <input type="number" id="monthlyBudget" min="0" step="0.01" value="${s2.monthlyBudget ?? ""}">
+      <div class="hint">이번 달 추정 USD ${(s2.spending?.monthly ?? 0).toFixed(4)} · 예약 USD ${(s2.spending?.monthlyHeld ?? 0).toFixed(4)}
+      ${(s2.pendingCalls ?? []).map(
+        (row) => `<p>${esc(row.project)} · ${esc(row.model)} · ${esc(new Date(row.at).toLocaleString())} · 예약 USD ${row.amount.toFixed(4)}
+      ${row.active ? "진행 중" : '<button class="btn" data-reconcile="' + esc(row.id) + '">미확정 비용 입력</button>'}</p>`
+      ).join("")}</div></div>
+    ${s2.provider && s2.provider !== "anthropic" ? '<div class="hint">이 공급자에서는 웹 검색과 꼼꼼함 설정을 지원하지 않아요.</div>' : !("searchOff" in s2) ? "" : `<div class="field"><label class="h">인터넷 검색</label>
       <div class="radio"><label><input type="radio" name="search" value="on" ${s2.search !== false ? "checked" : ""}> 켜기</label>
       <label><input type="radio" name="search" value="off" ${s2.search === false ? "checked" : ""}> 끄기</label></div>
-      <div class="hint">${s2.searchOff ? "클로드 계정에서 웹 검색이 막혀 있어요. Console → Settings → Capabilities 에서 켠 뒤, 여기서 껐다가 다시 켜 주세요." : `클로드가 "조사해 줘" 같은 부탁에 글을 찾아봐요. 한 번에 $0.01 + 찾은 글을 읽는 값이 들어요.${s2.searches ? ` 오늘 ${s2.searches}번 했어요.` : ""}`}</div></div>`}
+      <div class="hint">${s2.searchOff ? "클로드 계정에서 웹 검색이 막혀 있어요. Console → Settings → Capabilities 에서 켠 뒤, 여기서 껐다가 다시 켜 주세요." : `AI가 "조사해 줘" 같은 부탁에 글을 찾아봐요. 한 번에 $0.01 + 찾은 글을 읽는 값이 들어요.${s2.searches ? ` 오늘 ${s2.searches}번 했어요.` : ""}`}</div></div>`}
     ${!s2.backupLast ? "" : `<div class="field"><label class="h">게임 백업</label>
       <div class="radio"><label><input type="radio" name="backup" value="on" ${s2.backup !== false ? "checked" : ""}> 저절로 (켤 때 · 다 고쳤을 때)</label>
       <label><input type="radio" name="backup" value="off" ${s2.backup === false ? "checked" : ""}> 직접 할 때만</label></div>
@@ -8138,7 +8344,7 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
     };
     $("myName").onchange = () => {
       const nm = $("myName").value.replace(/[<>\[\]]/g, "").trim().slice(0, 20) || "아빠";
-      localStorage.setItem("gongbang.myName", nm);
+      localStorage.setItem("marucade.myName", nm);
       $("myName").value = nm;
       saved("저장했어요");
     };
@@ -8153,16 +8359,30 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
         mode: document.querySelector("input[name=mode]:checked").value,
         model: document.querySelector("input[name=model]:checked")?.value,
         effort: $("effort").value,
-        search: document.querySelector("input[name=search]:checked")?.value !== "off",
+        search: s.provider && s.provider !== "anthropic" ? s.search : document.querySelector("input[name=search]:checked")?.value !== "off",
         ...$("dadBody").querySelector("input[name=backup]") && {
           backup: $("dadBody").querySelector("input[name=backup]:checked").value === "on"
         },
+        monthlyBudget: $("monthlyBudget").value === "" ? null : Number($("monthlyBudget").value),
         dailyBudget: Number($("budget").value)
       });
       saved(r.error || "저장했어요");
       if (state.project) connect();
     };
-    $("effort").onchange = $("budget").onchange = save;
+    for (const b of $("dadBody").querySelectorAll("[data-reconcile]")) {
+      b.onclick = async () => {
+        const value = prompt(
+          "공급자에서 확인한 이 호출의 비용(달러)을 입력하세요. 과금되지 않았다면 0을 입력하세요. 확인 전에는 취소하세요."
+        );
+        if (!value?.trim()) return;
+        const cost = Number(value);
+        if (!Number.isFinite(cost) || cost < 0) return saved("금액을 확인해 주세요.");
+        const result = await post("/api/usage/resolve", { id: b.dataset.reconcile, cost });
+        if (result.error) return saved(result.error);
+        await dadBasic();
+      };
+    }
+    $("monthlyBudget").onchange = $("effort").onchange = $("budget").onchange = save;
     document.querySelectorAll("input[name=mode], input[name=model], input[name=search], input[name=backup]").forEach((el) => {
       el.onchange = save;
     });
@@ -8249,6 +8469,9 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
   var EFFORT = { low: "가볍게", medium: "보통", high: "꼼꼼" };
   var ENDS = {
     done: "끝냄",
+    draft: "초안 유지",
+    quality_failed: "검사 실패",
+    repair_failed: "편집 반복 실패",
     stopped: "멈춤",
     budget: "예산 다 씀",
     refusal: "거절",
@@ -8258,7 +8481,7 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
     net_error: "연결 끊김",
     crash: "공방 문제"
   };
-  var reqSumText = (s) => `부탁 ${s.n}번 · 모두 ${money(s.cost)} · 한 번에 평균 ${money(s.avgCost)} (가운데 ${money(s.medCost)}, 가장 큰 ${money(s.maxCost)}) · 평균 ${s.avgCalls.toFixed(1)}단계 · 평균 ${dur(s.avgMs)}${s.undone ? ` · 되돌림 ${s.undone}` : ""}${s.complained ? ` · 다시 해 달라 ${s.complained}` : ""}${s.broke ? ` · 게임 오류 ${s.broke}` : ""}${s.janky ? ` · 멈칫 ${s.janky}` : ""}`;
+  var reqSumText = (s) => `부탁 ${s.n}번 · 모두 ${money(s.cost)} · 한 번에 평균 ${money(s.avgCost)} (가운데 ${money(s.medCost)}, 가장 큰 ${money(s.maxCost)}) · 평균 ${s.avgCalls.toFixed(1)}단계 · 평균 ${dur(s.avgMs)}${s.undone ? ` · 되돌림 ${s.undone}` : ""}${s.complained ? ` · 다시 해 달라 ${s.complained}` : ""}${s.broke ? ` · 게임 오류 ${s.broke}` : ""}${s.janky ? ` · 멈칫 ${s.janky}` : ""}` + (s.quality?.builds ? ` · 변경 ${s.quality.builds}건 중 완료 ${Math.round(100 * s.quality.passed / s.quality.builds)}% · 검사 차단 ${s.quality.blocked}건` + (s.quality.passed ? ` · 완료 후 불만 신호 ${Math.round(100 * s.quality.reports / s.quality.passed)}%` : "") + ` · 초안 재작업 ${money(s.quality.recovery)}` : "");
   async function showRequests(project = "", days = "7") {
     const seq = viewSeq;
     const [list, r] = await Promise.all([
@@ -8284,10 +8507,10 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
       return `<tr class="${x.mode === "fake" ? "fake" : ""}">
       <td class="nw">${esc(when)}</td><td class="nm">${esc(sayName(x.project, list.projects))}</td>
       <td class="rq" title="${esc((x.who || []).join(", "))}: ${esc(x.text)}">${esc(x.text || "")}${x.kidDuring ? ` <small>+${x.kidDuring}</small>` : ""}${x.parts?.length ? `<small class="pt">부품: ${esc(x.parts.map((p) => p + (x.partsEdited?.includes(p) ? "(고침)" : x.partsGot?.includes(p) ? "(새로)" : "")).join(" · "))}</small>` : ""}</td>
-      <td class="nw">${esc(modelName(x.model))}<small>${esc({ big: "공들여", up: "한 단계 위" }[x.way] || EFFORT[x.effort] || x.effort || "")}</small></td>
+      <td class="nw">${esc(modelName(x.model))}${x.modelCalls?.length ? `<details><summary>호출별 비용</summary>${x.modelCalls.map((c) => `<small>${esc({ pick: "선택", plan: "기획", build: "제작", review: "검토" }[c.task] || "작업")} · ${esc(c.provider)} / ${esc(c.id)} · ${Number(c.cost).toFixed(6)}</small>`).join("")}</details>` : ""}<small>${esc({ big: "공들여", up: "한 단계 위" }[x.way] || EFFORT[x.effort] || x.effort || "")}</small></td>
       <td class="num" title="${esc(tools)}">${x.calls}${x.retries ? `<small>재시도 ${x.retries}</small>` : ""}</td>
       <td class="num" title="입력 ${tok.input} · 출력 ${tok.output} · 캐시 읽기 ${tok.cacheRead} · 캐시 쓰기 ${tok.cacheWrite} · 가장 긴 입력 ${x.ctxMax}">${x.mode === "fake" ? "–" : money(x.cost)}</td>
-      <td class="num" title="클로드 ${dur(x.modelMs)} · 도구 ${dur(x.toolMs)}${x.cpu != null ? ` · 컴퓨터 CPU ${x.cpu}%` : ""}">${dur(x.ms)}</td>
+      <td class="num" title="AI ${dur(x.modelMs)} · 도구 ${dur(x.toolMs)}${x.cpu != null ? ` · 컴퓨터 CPU ${x.cpu}%` : ""}">${dur(x.ms)}</td>
       <td class="num">${b.runs ? `${b.runs}번 · ${dur(b.ms)}${b.cpu != null ? `<small>CPU ${b.cpu}%</small>` : ""}` : "–"}</td>
       <td class="nw" title="${esc(x.error || "")}${x.verBefore != null ? ` v${x.verBefore}→v${x.verAfter ?? "?"}` : ""}${x.filesChanged != null ? ` · 바뀐 파일 ${x.filesChanged}` : ""}"><span class="${x.end === "done" ? "end" : "end bad"}">${esc(label)}</span>${[
         undo && ["되돌림", ""],
@@ -8300,11 +8523,11 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
     <div class="rfilter"><select id="rProj"><option value="">모든 게임</option>${(list.projects || []).map((p) => `<option value="${esc(p.name)}">${esc(titleOf(p))}</option>`).join("")}</select>
       <select id="rDays"><option value="7">최근 7일</option><option value="30">최근 30일</option><option value="0">전체</option></select>
       <a class="btn" href="/api/requests.csv${project ? `?project=${encodeURIComponent(project)}` : ""}" download>${ic("download")}엑셀로 받기</a></div>
-    <div class="rsum">${r.error ? esc(r.error) : s.n ? reqSumText(s) : "이 기간에 진짜 클로드에게 한 부탁이 없어요."}</div>
+    <div class="rsum">${r.error ? esc(r.error) : s.n ? reqSumText(s) : "이 기간에 진짜 AI에게 한 부탁이 없어요."}</div>
     <div class="rwrap"><table class="rtable"><thead><tr><th>언제</th><th>게임</th><th>부탁</th><th>모델</th><th class="num">단계</th><th class="num">비용</th><th class="num">걸린 시간</th><th class="num">블렌더</th><th>결과</th></tr></thead>
       <tbody>${(r.items || []).map(row).join("") || '<tr><td colspan="9" class="empty">아직 기록이 없어요.</td></tr>'}</tbody></table></div>
-    <p class="hint">한 줄 = 아이가 한 번 부탁해서 클로드가 일을 마칠 때까지. 단계는 클로드를 부른 횟수예요. 칸에 마우스를 올리면 토큰·도구·CPU가 보여요.
-      게임 오류와 멈칫(화면이 0.15초 넘게 멈춤)은 클로드가 해 볼 때 나온 것이고, 다시 해 달라는 끝나고 바로 "안 돼" 같은 말을 한 것(어림짐작)이에요. 회색 줄은 연습용이라 합계에 안 들어가요.</p>`;
+    <p class="hint">한 줄 = 아이가 한 번 부탁해서 AI가 일을 마칠 때까지. 단계는 AI를 부른 횟수예요. 칸에 마우스를 올리면 토큰·도구·CPU가 보여요.
+      게임 오류와 멈칫(화면이 0.15초 넘게 멈춤)은 AI가 해 볼 때 나온 것이고, 다시 해 달라는 끝나고 바로 "안 돼" 같은 말을 한 것(어림짐작)이에요. 회색 줄은 연습용이라 합계에 안 들어가요.</p>`;
     $("rProj").value = project;
     $("rDays").value = days;
     $("rProj").onchange = $("rDays").onchange = () => showRequests($("rProj").value, $("rDays").value);
@@ -8350,11 +8573,11 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
   var APP_URL = "https://haninsuk.github.io/gongbang/";
   function showHost() {
     const guests = [...host.guests.values()].filter((g) => g.ok);
-    const file = "게임공방 접속.html";
+    const file = "marucade 접속.html";
     const body = host.state === "open" ? `
       <p>아이에게 이 <b>코드</b>를 알려 주세요:</p>
       <div class="bigcode">${esc(host.code)}</div>
-      <p class="hint">아이가 컴퓨터나 휴대폰에서 아래 <b>공방 앱 주소</b>를 크롬이나 엣지로 열고 이름과 코드를 넣으면, 여기서 허락할 수 있어요. 한 번 허락한 기기는 다음부터 바로 들어와요.<br>
+      <p class="hint">아이가 컴퓨터나 휴대폰에서 아래 <b>marucade 앱 주소</b>를 크롬이나 엣지로 열고 이름과 코드를 넣으면, 여기서 허락할 수 있어요. 한 번 허락한 기기는 다음부터 바로 들어와요.<br>
       <b>이 공방 화면(탭)을 닫으면 아이 연결도 끊겨요.</b> 컴퓨터가 잠들지 않게 해 주세요.</p>
       <div class="field"><label class="h">지금 들어온 사람</label><div class="hint">${guests.length ? guests.map((g) => `• ${esc(g.name)}${g.project ? ` — ${esc(sayName(g.project))}` : ""}`).join("<br>") : "아직 없어요"}</div></div>` : host.state === "opening" ? host.elsewhere ? "<p>공방을 연 <b>다른 창이나 탭</b>에서 이미 켜져 있어요. 그 창을 닫으면 잠시 뒤 여기서 같은 코드로 이어서 켜져요.</p>" : "<p>켜는 중…</p>" : `<p>멀리 있는 아이가 아빠 컴퓨터의 공방에 들어와서 같이 만들 수 있게 해요. YAJA처럼 <b>방 코드</b>로 연결되고, 아빠가 허락한 사람만 들어와요.</p>
       <p class="hint">아이는 아빠 메뉴를 쓸 수 없어요. 사용료는 아빠 계정에서 나가고 하루 예산이 그대로 적용돼요.</p>`;
@@ -8449,7 +8672,7 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
       });
       host.onChange = drawHost;
       $("hostBtn").onclick = showHost;
-      const code = localStorage.getItem("gongbang.hostCode");
+      const code = localStorage.getItem("marucade.hostCode");
       if (code) host.open(code).catch(() => {
       });
     }
@@ -8496,19 +8719,19 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
       return;
     }
     if (installed || hasApp) {
-      bar.innerHTML = `<span class="itxt"><b>${installed ? "설치했어요!" : `${DEV}에 공방 앱이 설치돼 있어요`}</b><span>${PLACE}의 <b>게임 공방</b> 아이콘으로 열면 ${TOUCH ? "화면 가득" : "주소창 없는 창으로"} 열려요.</span></span>`;
+      bar.innerHTML = `<span class="itxt"><b>${installed ? "설치했어요!" : `${DEV}에 marucade 앱이 설치돼 있어요`}</b><span>${PLACE}의 <b>marucade</b> 아이콘으로 열면 ${TOUCH ? "화면 가득" : "주소창 없는 창으로"} 열려요.</span></span>`;
       return;
     }
-    bar.innerHTML = `<span class="itxt"><b>공방을 앱으로 설치해요</b><span>${TOUCH ? "홈 화면에 아이콘이 생겨요. 한 번 누르면 화면 가득 열려요." : "바탕화면 · 시작 메뉴에 아이콘이 생겨요. 주소창 없는 창으로 바로 열려요."}</span></span>
+    bar.innerHTML = `<span class="itxt"><b>marucade 앱 설치해요</b><span>${TOUCH ? "홈 화면에 아이콘이 생겨요. 한 번 누르면 화면 가득 열려요." : "바탕화면 · 시작 메뉴에 아이콘이 생겨요. 주소창 없는 창으로 바로 열려요."}</span></span>
     <button class="btn btn-lg" id="installGo">${ic("download")}앱 설치</button>`;
     $("installGo").onclick = installNow;
   }
   function howToInstall() {
     const way = IOS ? "사파리 아래쪽의 <b>공유 버튼</b>(네모에서 위로 나가는 화살표)을 누르고 <b>홈 화면에 추가</b>를 눌러요." : SAMSUNG ? "아래쪽 <b>≡ 메뉴</b> → <b>현재 페이지 추가</b> → <b>홈 화면</b>을 눌러요." : TOUCH ? "크롬 오른쪽 위 <b>⋮</b> → <b>앱 설치</b> (또는 <b>홈 화면에 추가</b>)를 눌러요." : EDGE ? "엣지 오른쪽 위 <b>…</b> → <b>앱</b> → <b>이 사이트를 앱으로 설치</b>를 눌러요. 주소창 오른쪽 끝의 설치 아이콘을 눌러도 돼요." : "크롬 주소창 오른쪽 끝의 <b>설치 아이콘</b>(화면에 아래 화살표)을 누르거나, <b>⋮</b> → <b>전송, 저장, 공유</b> → <b>앱 설치</b>를 눌러요.";
     showModal(
-      `<h3>공방을 앱으로 설치하기</h3>
+      `<h3>marucade 앱 설치하기</h3>
     <p class="hint">${way}</p>
-    <p class="hint">이미 설치했다면 ${PLACE}의 <b>게임 공방</b> 아이콘으로 열면 돼요.</p>
+    <p class="hint">이미 설치했다면 ${PLACE}의 <b>marucade</b> 아이콘으로 열면 돼요.</p>
     ${IOS ? "" : '<p class="hint">이 화면을 한 번 누르고 30초쯤 있으면, 브라우저가 준비를 마쳐서 다음에는 이 버튼으로 바로 설치 창이 열려요.</p>'}
     <div class="btns"><button class="btn btn-make" id="closeM">알겠어요</button></div>`,
       true
@@ -8564,8 +8787,8 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
     if (!$("cGo")) {
       $("connectBox").innerHTML = `<div class="cstate"><span class="cplug"></span><span id="cMsg" aria-live="polite"></span></div>
       <div class="crow">
-        <label class="cf"><span>내 이름 (별명)</span><input type="text" id="cName" maxlength="20" value="${esc(localStorage.getItem("gongbang.name") || "")}"></label>
-        <label class="cf code"><span>공방 코드</span><input type="text" id="cCode" class="codein" maxlength="8" value="${esc(localStorage.getItem("gongbang.code") || "")}"></label>
+        <label class="cf"><span>내 이름 (별명)</span><input type="text" id="cName" maxlength="20" value="${esc(localStorage.getItem("marucade.name") || "")}"></label>
+        <label class="cf code"><span>공방 코드</span><input type="text" id="cCode" class="codein" maxlength="8" value="${esc(localStorage.getItem("marucade.code") || "")}"></label>
         <button class="btn btn-lg btn-play" id="cGo">들어가기</button>
       </div>
       <p class="hint">아빠 컴퓨터에서 "아이 접속"을 열면 코드가 나와요. 들어가면 새 게임을 만들고 고칠 수 있어요.</p>`;
@@ -8610,8 +8833,8 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
       $("cMsg").textContent = code ? "공방 코드가 너무 짧아요. 아빠가 알려 준 글자를 모두 넣어 줘." : '공방 코드를 넣어 줘. 아빠 컴퓨터에서 "아이 접속"을 누르면 나오는 글자예요.';
       return $("cCode").focus();
     }
-    localStorage.setItem("gongbang.name", name);
-    localStorage.setItem("gongbang.code", code);
+    localStorage.setItem("marucade.name", name);
+    localStorage.setItem("marucade.code", code);
     $("cGo").disabled = true;
     $("connectBox").classList.add("busy");
     $("cMsg").textContent = "연결하는 중…";
@@ -8676,7 +8899,7 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
       await sleep(Math.min(15e3, 3e3 + i * 2e3));
       if (gen !== connGen) return;
       try {
-        await net.connect(localStorage.getItem("gongbang.code"), localStorage.getItem("gongbang.name") || "아이");
+        await net.connect(localStorage.getItem("marucade.code"), localStorage.getItem("marucade.name") || "아이");
         if (gen !== connGen) return;
         net.onState = onRemoteState;
         reconnecting = false;
@@ -8708,7 +8931,7 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
     if (REMOTE) {
       drawConnect();
       start();
-      if (localStorage.getItem("gongbang.name") && (localStorage.getItem("gongbang.code") || "").length >= 4)
+      if (localStorage.getItem("marucade.name") && (localStorage.getItem("marucade.code") || "").length >= 4)
         connectNow();
       else ($("cName").value ? $("cCode") : $("cName")).focus();
       setInterval(() => keepSoon(0), 3 * 60 * 1e3);
@@ -8724,7 +8947,7 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
     $("playView").classList.toggle("hidden", view !== "play");
     $("dadView").classList.toggle("hidden", view !== "dad");
     $("ptitle").textContent = title || "";
-    if (view !== "make") document.title = title ? `${title} — 게임 공방` : "우리 집 게임 공방";
+    if (view !== "make") document.title = title ? `${title} — marucade` : "marucade";
     if (view !== "make") shutMid();
     if (view === "make" && !layout.closed("play")) {
       if (!lookHere()) resumePreview();
@@ -8826,8 +9049,8 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
   function openRec(it = null) {
     const mat = it?.mat || null, proj = state.project, file = mat ? mat.files[look.m] || mat.files[0] : null;
     const name = mat ? `‘${mat.name}’${mat.files.length > 1 ? ` ${look.m + 1}번` : ""}` : "";
-    const hint = mat ? `${name} 소리가 녹음한 소리로 바뀌어요. 되돌리기로 돌아갈 수 있어요.` : it ? "클로드가 이 소리를 게임에 넣어 줘요." : "";
-    const doneSay = () => mat ? "게임에 넣기" : it ? "이 소리로 하기" : $("mkText").value.trim() ? "보내기" : "상자에 넣기";
+    const hint = mat ? `${name} 소리를 이 녹음으로 교체해요. ‘이전 버전’에서 복원할 수 있어요.` : it ? "AI가 이 소리를 게임에 넣어 줘요." : "";
+    const doneSay = () => mat ? "게임에 넣기" : it ? "이 소리로 하기" : $("mkText").value.trim() ? "보내기" : "재료 상자에 저장";
     stopSound();
     if ($("playCol").querySelector(".stage") === document.fullscreenElement) document.exitFullscreen().catch(() => {
     });
@@ -8836,8 +9059,8 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
     <div class="rcbox"><canvas id="rcWave"></canvas><div id="rcCount" class="rccount"></div>
       <div class="rcbar"><button id="rcGo" class="btn btn-danger"><i></i><span>녹음하기</span></button><button id="rcPlay" class="btn hidden">${ic("play")}듣기</button><span id="rcTime"></span></div></div>
     <p class="hint" id="rcSay" role="status"></p>
-    ${it ? "" : '<textarea id="mkText" rows="2" maxlength="400" placeholder="어디에 쓸까? 예: 손전등을 켤 때 (비워 두면 상자에만 넣어요)" aria-label="어디에 쓸까"></textarea>'}
-    <div class="btns"><button class="btn" id="closeM">닫기</button><button class="btn btn-play" id="rcDone" disabled>${mat ? "게임에 넣기" : it ? "이 소리로 하기" : "상자에 넣기"}</button></div>`,
+    ${it ? "" : '<textarea id="mkText" rows="2" maxlength="400" placeholder="소리를 쓸 장면을 적어 주세요. 비워 두면 재료 상자에만 저장해요." aria-label="어디에 쓸까"></textarea>'}
+    <div class="btns"><button class="btn" id="closeM">닫기</button><button class="btn btn-play" id="rcDone" disabled>${mat ? "게임에 넣기" : it ? "이 소리로 하기" : "재료 상자에 저장"}</button></div>`,
       true
     );
     const cv = $("rcWave"), g = cv.getContext("2d"), PAD = 16;
@@ -8858,7 +9081,7 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
     const say = (t) => {
       $("rcSay").textContent = t;
     };
-    const START = "딸깍, 쿵, 으르렁… 무슨 소리든 20초까지 녹음해요. 누르면 셋을 세고 시작해요.";
+    const START = "게임에 쓸 소리를 최대 20초간 녹음해요. 녹음하기를 누르면 카운트다운 후 시작해요.";
     function letGo() {
       rc.stream?.getTracks().forEach((t) => t.stop());
       rc.stream = null;
@@ -8927,7 +9150,7 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
       $("rcGo").classList.toggle("rcOn", on);
       $("rcGo").classList.toggle("btn-danger", on || !got);
       $("rcGo").disabled = rc.state === "wait" || rc.sending;
-      $("rcGo").querySelector("span").textContent = on ? "멈추기" : got ? "다시 녹음" : "녹음하기";
+      $("rcGo").querySelector("span").textContent = on ? "녹음 중지" : got ? "다시 녹음" : "녹음하기";
       $("rcPlay").classList.toggle("hidden", !got);
       $("rcPlay").innerHTML = rc.pos ? `${ic("pause")}멈추기` : `${ic("play")}듣기`;
       $("rcDone").disabled = !got || rc.sending;
@@ -8979,7 +9202,7 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
       rc.mr.onerror = () => fail("녹음이 끊겼어요. 다시 해 주세요");
       rc.mr.start();
       Object.assign(rc, { state: "rec", live: [], buf: null, peaks: null, t0: performance.now() });
-      say("녹음하고 있어요. 다 되면 멈추기를 눌러요");
+      say("녹음 중이에요. 녹음 중지를 누르면 들어 볼 수 있어요.");
       buttons();
       tick();
     }
@@ -9129,7 +9352,7 @@ ${where}`;
   }
 
   // ui/app/updates.js
-  var FRESH = "gongbang.fresh";
+  var FRESH = "marucade.fresh";
   var lastFresh = (() => {
     try {
       return JSON.parse(sessionStorage.getItem(FRESH)) || {};
@@ -9144,7 +9367,7 @@ ${where}`;
   var inRoom = () => host ? [...host.guests.values()] : [];
   var kidBusy = () => inRoom().some((g) => !g.ok || Date.now() - (g.did || 0) < 3e4);
   var unsent = () => !!(input.value.trim() || state.attach.length || drafts.size || rec || $("newText")?.value.trim());
-  var typingCode = () => !!$("cGo") && ($("cGo").disabled || $("cName").value.trim() !== (localStorage.getItem("gongbang.name") || "") || $("cCode").value.trim() !== (localStorage.getItem("gongbang.code") || ""));
+  var typingCode = () => !!$("cGo") && ($("cGo").disabled || $("cName").value.trim() !== (localStorage.getItem("marucade.name") || "") || $("cCode").value.trim() !== (localStorage.getItem("marucade.code") || ""));
   async function lookNew() {
     if (!CAN_FRESH || !atHome()) return drawNew();
     if (!newer && Date.now() - lookedAt > 15e3) {
