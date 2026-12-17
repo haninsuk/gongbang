@@ -17,6 +17,7 @@
   "related_applications": [
     {
       "platform": "webapp",
+      "id": "https://haninsuk.github.io/gongbang/",
       "url": "./manifest.webmanifest"
     }
   ]

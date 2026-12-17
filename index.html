@@ -1407,7 +1407,7 @@ body:not([data-view=make],[data-view=home]) #setBtn { display: none; }
 <div id="zoom" class="zoom hidden"><img id="zoomImg" alt=""></div>
 <div id="askBox" class="ask hidden"></div>
 
-<script>window.GB_BUILD = '71f9960a9492';</script>
+<script>window.GB_BUILD = 'c1fd011c37c1';</script>
 <script>
 // 공방과 이야기하는 길.
 // - 이 PC(아빠 화면): 공방 서버에 바로 묻는다. 그리고 "아이 접속"을 열면 멀리 있는 아이의 요청을 대신 서버에 전해 준다 (중계).
@@ -8795,7 +8795,7 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
   var actions9;
   var IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
   var SAMSUNG = /SamsungBrowser/i.test(navigator.userAgent);
-  var EDGE = /Edg\//.test(navigator.userAgent);
+  var manualInstall = IOS || SAMSUNG;
   var PLACE = TOUCH ? "홈 화면" : "바탕화면 · 시작 메뉴";
   var UA = navigator.userAgent;
   var KAKAO = /KAKAOTALK/i.test(UA);
@@ -8811,9 +8811,12 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
   function drawInstall() {
     const bar = $("installBar");
     if (!bar) return;
-    const show2 = APP && !standalone();
+    const show2 = APP && !standalone() && !installed && !hasApp && (INAPP || manualInstall || !!window.GB_INSTALL);
     bar.classList.toggle("hidden", !show2);
-    if (!show2) return;
+    if (!show2) {
+      bar.replaceChildren();
+      return;
+    }
     if (INAPP) {
       const href = outHref();
       bar.innerHTML = `<span class="itxt"><b>${INAPP} 안에서는 앱을 설치할 수 없어요</b><span>${OUT}에서 열면 설치할 수 있어요. 버튼이 안 되면 ${menuWay()}를 눌러요.</span></span>
@@ -8831,21 +8834,16 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
       };
       return;
     }
-    if (installed || hasApp) {
-      bar.innerHTML = `<span class="itxt"><b>${installed ? "설치했어요!" : `${DEV}에 marucade 앱이 설치돼 있어요`}</b><span>${PLACE}의 <b>marucade</b> 아이콘으로 열면 ${TOUCH ? "화면 가득" : "주소창 없는 창으로"} 열려요.</span></span>`;
-      return;
-    }
     bar.innerHTML = `<span class="itxt"><b>marucade 앱 설치해요</b><span>${TOUCH ? "홈 화면에 아이콘이 생겨요. 한 번 누르면 화면 가득 열려요." : "바탕화면 · 시작 메뉴에 아이콘이 생겨요. 주소창 없는 창으로 바로 열려요."}</span></span>
     <button class="btn btn-lg" id="installGo">${ic("download")}앱 설치</button>`;
     $("installGo").onclick = installNow;
   }
   function howToInstall() {
-    const way = IOS ? "사파리 아래쪽의 <b>공유 버튼</b>(네모에서 위로 나가는 화살표)을 누르고 <b>홈 화면에 추가</b>를 눌러요." : SAMSUNG ? "아래쪽 <b>≡ 메뉴</b> → <b>현재 페이지 추가</b> → <b>홈 화면</b>을 눌러요." : TOUCH ? "크롬 오른쪽 위 <b>⋮</b> → <b>앱 설치</b> (또는 <b>홈 화면에 추가</b>)를 눌러요." : EDGE ? "엣지 오른쪽 위 <b>…</b> → <b>앱</b> → <b>이 사이트를 앱으로 설치</b>를 눌러요. 주소창 오른쪽 끝의 설치 아이콘을 눌러도 돼요." : "크롬 주소창 오른쪽 끝의 <b>설치 아이콘</b>(화면에 아래 화살표)을 누르거나, <b>⋮</b> → <b>전송, 저장, 공유</b> → <b>앱 설치</b>를 눌러요.";
+    const way = IOS ? "사파리 아래쪽의 <b>공유 버튼</b>(네모에서 위로 나가는 화살표)을 누르고 <b>홈 화면에 추가</b>를 눌러요." : "아래쪽 <b>≡ 메뉴</b> → <b>현재 페이지 추가</b> → <b>홈 화면</b>을 눌러요.";
     showModal(
       `<h3>marucade 앱 설치하기</h3>
     <p class="hint">${way}</p>
     <p class="hint">이미 설치했다면 ${PLACE}의 <b>marucade</b> 아이콘으로 열면 돼요.</p>
-    ${IOS ? "" : '<p class="hint">이 화면을 한 번 누르고 30초쯤 있으면, 브라우저가 준비를 마쳐서 다음에는 이 버튼으로 바로 설치 창이 열려요.</p>'}
     <div class="btns"><button class="btn btn-make" id="closeM">알겠어요</button></div>`,
       true
     );
@@ -8860,16 +8858,18 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
     const ev = window.GB_INSTALL;
     if (!ev) {
       if (INAPP) howToOpenOut();
-      else howToInstall();
+      else if (manualInstall) howToInstall();
+      else drawInstall();
       return;
     }
     window.GB_INSTALL = null;
+    drawInstall();
     try {
       await ev.prompt();
       const r = await ev.userChoice;
       if (r && r.outcome === "accepted") installed = true;
     } catch (e) {
-      howToInstall();
+      if (manualInstall && !installed && !hasApp) howToInstall();
     }
     drawInstall();
   }
@@ -9031,6 +9031,7 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
   function initConnection(handlers) {
     actions9 = handlers;
     addEventListener("gb-install", () => {
+      installed = false;
       hasApp = false;
       drawInstall();
     });
