@@ -665,6 +665,7 @@ body[data-view=home] #glow { opacity: 1; }
 @media (min-width: 761px) { #homeView { scrollbar-gutter: stable; padding-right: calc(var(--side) - 12px); } } /* 스크롤 막대가 있어도 없어도 맨 위 줄과 오른쪽 끝이 맞게 */
 .bento { --row: clamp(196px, calc((100dvh - var(--hh) - 82px) / 3), 300px); display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-auto-rows: var(--row); gap: 14px; }
 .bento > * { grid-column: span var(--c, 3); grid-row: span var(--r, 1); min-width: 0; animation: rise .45s var(--ease) both; animation-delay: calc(var(--i, 0) * 35ms); }
+.bento.shown > * { animation: none; }
 .bento .hero { --tall: 34cqh; }
 .hero .cvt { left: 42px; bottom: 124px; }
 .cover.hero[data-at=top] .cvt { left: 42px; }
@@ -1411,7 +1412,7 @@ body:not([data-view=make],[data-view=home]) #setBtn { display: none; }
 <div id="zoom" class="zoom hidden"><img id="zoomImg" alt=""></div>
 <div id="askBox" class="ask hidden"></div>
 
-<script>window.GB_BUILD = 'a5016208afca';</script>
+<script>window.GB_BUILD = '3771766f4df8';</script>
 <script>
 // 공방과 이야기하는 길.
 // - 이 PC(아빠 화면): 공방 서버에 바로 묻는다. 그리고 "아이 접속"을 열면 멀리 있는 아이의 요청을 대신 서버에 전해 준다 (중계).
@@ -3102,14 +3103,14 @@ window.GBKeys = (function () {
   }
   async function drawGlow(p) {
     const box2 = $("glow"), im = p && $("bento").querySelector(".hero .cvgo img"), theme = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
-    const key2 = im ? `${p.name}|${p.thumb || p.b64?.length}|${theme}` : "";
+    const key2 = im ? `${p.name}|${p.thumb || p.thumbT || p.b64?.length}|${theme}` : "";
     glow.p = p;
     if (key2 === glow.key) return;
     glow.key = key2;
     let cv = null;
     if (key2) {
       try {
-        if (!im.naturalWidth)
+        if (!im.naturalWidth || im.dataset.src && im.src.startsWith("data:"))
           await new Promise((ok, no) => {
             im.addEventListener("load", ok, { once: true });
             im.addEventListener("error", no, { once: true });
@@ -4009,7 +4010,56 @@ window.GBKeys = (function () {
     return `<div class="tile tnews" style="--c:${c};--pc:2;--i:${i}"><h2>${ic("wrench")}${/전$/.test(when) ? `${when}에` : /일$/.test(when) ? `${when}에` : when} 바뀐 것</h2>
     <ul>${same.map((p) => `<li><button data-n="${esc(p.name)}"><span class="newsPic">${p.thumb || p.b64 ? thumbHtml(p) : ic("portal")}</span><span><b>${esc(titleOf(p))}</b><small>${esc(newsText(p.news.note))}</small></span>${ic("right")}</button></li>`).join("")}</ul></div>`;
   }
+  function updateCard(current, next) {
+    if (current.isEqualNode(next)) return;
+    if (current.nodeName !== next.nodeName || current.nodeType !== Node.ELEMENT_NODE) {
+      current.replaceWith(next);
+      return;
+    }
+    for (const name of current.getAttributeNames()) {
+      if (name === "src" && next.matches("img[data-src]")) continue;
+      if (!next.hasAttribute(name)) current.removeAttribute(name);
+    }
+    for (const { name, value } of next.attributes) {
+      if (current.getAttribute(name) !== value) current.setAttribute(name, value);
+    }
+    const old = [...current.childNodes], fresh = [...next.childNodes];
+    fresh.forEach((node, i) => old[i] ? updateCard(old[i], node) : current.append(node));
+    old.slice(fresh.length).forEach((node) => node.remove());
+  }
+  function renderCards(box2, html, joining) {
+    if (!joining) {
+      box2.innerHTML = html;
+      return;
+    }
+    const template = document.createElement("template");
+    template.innerHTML = html;
+    const game = (el) => el.dataset.p ?? el.querySelector(".gtile")?.dataset.p;
+    const cards = new Map([...box2.children].map((el) => [game(el), el]));
+    let cursor = box2.firstElementChild;
+    for (const next of [...template.content.children]) {
+      const name = game(next);
+      const current = name && cards.get(name);
+      const el = current?.tagName === next.tagName ? current : next;
+      if (el === current) updateCard(current, next);
+      if (cursor !== el) box2.insertBefore(el, cursor);
+      cursor = el.nextElementSibling;
+    }
+    while (cursor) {
+      const rest = cursor.nextElementSibling;
+      cursor.remove();
+      cursor = rest;
+    }
+  }
   function drawShelf(list, offline) {
+    const joining = shelf.offline && !offline;
+    if (joining) {
+      const saved = new Map(shelf.list.map((p) => [p.name, p]));
+      list = list.map((p) => {
+        const prior = saved.get(p.name);
+        return prior?.b64 && p.thumb && prior.thumbT === p.thumb ? { ...p, b64: prior.b64 } : p;
+      });
+    }
     Object.assign(shelf, { list, offline, times: offline ? readTimes() : {} });
     if (!offline) noteTimes();
     const keep = $("newText")?.value || "";
@@ -4066,7 +4116,8 @@ window.GBKeys = (function () {
     const spans = ROWS[`${Math.min(5, rest.length)}${extra.length}`] || [];
     rest.slice(0, 5).forEach((p, i) => add(p, spans[i], 1));
     extra.forEach((f, i) => html.push(f(list, spans[Math.min(5, rest.length) + i], html.length)));
-    box2.innerHTML = html.join("");
+    if (box2.querySelector(".cover")) box2.classList.add("shown");
+    renderCards(box2, html.join(""), joining);
     const small = [...box2.querySelectorAll(".cover:not(.hero)")], tall = small.length > 2 ? 1 : 0;
     if (tall) small[0].style.setProperty("--pr", 2);
     if ((small.length - tall * 3) % 2) small.at(-1).style.setProperty("--pc", 2);
@@ -4088,7 +4139,7 @@ window.GBKeys = (function () {
     drawGlow(top[0]);
     $("homeView").classList.toggle("many", many);
     $("shelf").classList.toggle("hidden", !many);
-    if (many) drawTiles();
+    if (many) drawTiles(joining);
     else $("gFind").value = "";
     drawNow();
   }
@@ -4122,7 +4173,7 @@ window.GBKeys = (function () {
     <div class="racts">${p.hasGame ? `<button class="btn btn-sm btn-play rplay" data-go="play" title="바로 놀기" aria-label="${say} 바로 놀기">${ic("portal")}<span>놀기</span></button>` : ""}${canFix() ? `<button class="btn btn-sm btn-icon rfix" data-go="make" title="${p.hasGame ? "고치기" : "이어서 만들기"}" aria-label="${say} ${p.hasGame ? "고치기" : "이어서 만들기"}">${ic("wrench")}</button>` : ""}</div></div>`;
     return `<button class="gtile" data-p="${name}" title="${say}">${im}<b>${say}</b><i>${esc(sub)}</i>${p.hasGame ? "" : '<span class="mark wip">만드는 중</span>'}${p.origin ? `<span class="mark">${ic("flask")}</span>` : n ? `<span class="mark" title="실험 ${n}개">${ic("flask")}${n}</span>` : ""}</button>`;
   }
-  function drawTiles() {
+  function drawTiles(joining = false) {
     const q = $("gFind").value.trim(), how = sortNow(), view = viewNow(), grid = $("gameGrid");
     const all = headsOf(shelf.list), byName = (a, b) => titleOf(a).localeCompare(titleOf(b), "ko");
     const rows = all.filter((p) => sounds(p.name, q) || sounds(titleOf(p), q) || expsOf(p).some((x) => sounds(x.name, q))).map((p) => ({ p, s: statOf(p) }));
@@ -4136,7 +4187,8 @@ window.GBKeys = (function () {
     $("gSort").classList.toggle("hidden", folded);
     grid.classList.toggle("finding", !!q);
     grid.classList.toggle("list", view === "list");
-    grid.innerHTML = (view === "list" && rows.length ? '<div class="ghead" aria-hidden="true"><span>게임</span><span>마지막으로</span><span>논 시간</span><span class="made">만든 날</span></div>' : "") + rows.slice(0, folded && !q ? few : void 0).map(({ p, s }) => tileHtml(p, s, view, how)).join("") + (canFold && !q ? `<button class="btn morebtn" id="gMore" aria-expanded="${!folded}">${folded ? `모든 게임 ${rows.length}개 보기${ic("down")}` : `접기${ic("up")}`}</button>` : "") || `<div class="noGames"><b>그런 이름의 게임이 없어요</b><span>'${esc(q)}'</span><button class="btn" id="gClear">모든 게임 보기</button></div>`;
+    const html = (view === "list" && rows.length ? '<div class="ghead" aria-hidden="true"><span>게임</span><span>마지막으로</span><span>논 시간</span><span class="made">만든 날</span></div>' : "") + rows.slice(0, folded && !q ? few : void 0).map(({ p, s }) => tileHtml(p, s, view, how)).join("") + (canFold && !q ? `<button class="btn morebtn" id="gMore" aria-expanded="${!folded}">${folded ? `모든 게임 ${rows.length}개 보기${ic("down")}` : `접기${ic("up")}`}</button>` : "") || `<div class="noGames"><b>그런 이름의 게임이 없어요</b><span>'${esc(q)}'</span><button class="btn" id="gClear">모든 게임 보기</button></div>`;
+    renderCards(grid, html, joining);
     if ($("gClear"))
       $("gClear").onclick = () => {
         $("gFind").value = "";
@@ -4219,7 +4271,7 @@ window.GBKeys = (function () {
         drawTiles();
       };
     });
-    $("gFind").oninput = drawTiles;
+    $("gFind").oninput = () => drawTiles();
     $("gFind").onkeydown = (e) => {
       if (e.key !== "Enter" || e.isComposing) return;
       e.preventDefault();
@@ -8930,6 +8982,7 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
         name: g.name,
         hasGame: true,
         b64: g.thumb,
+        thumbT: g.thumbT,
         kept: g.v,
         intro: g.intro,
         origin: g.origin,
