@@ -919,6 +919,9 @@ body[data-view=home] #glow { opacity: 1; }
 
 /* ── 아이 화면: 들어가기 · 앱 설치 · 받아 둔 게임 ── */
 body:not(.offline) #connectBox, body:not(.offline) #offFoot { display: none; }
+body.autoJoining #connectBox, body.autoJoining #offFoot, body.autoJoining .offlineEmpty,
+body:not(.offline) .offlineEmpty, body:not([data-view=home]) #joinStatus, #joinStatus:empty { display: none; }
+#joinStatus { color: var(--dim); font-size: var(--fs-sm); font-weight: 600; white-space: nowrap; }
 body.offline #keepLine { display: none !important; }
 .connectbox { margin-bottom: 14px; padding: 24px 26px; border-radius: 18px; background: var(--surf); box-shadow: inset 0 0 0 1px var(--line); }
 .connectbox .cstate { display: flex; align-items: center; gap: 12px; font-weight: 750; font-size: var(--fs-lg); letter-spacing: -.025em; line-height: 1.45; }
@@ -1232,6 +1235,7 @@ body:not([data-view=make],[data-view=home]) #setBtn { display: none; }
   <div id="ptitle" class="ptitle"></div>
   <span id="pver" class="pver makeonly"></span>
   <div class="spacer"></div>
+  <div id="joinStatus" role="status"></div>
   <div id="nowWho" class="nowwho" aria-live="polite"></div>
   <div id="meter" class="meter makeonly" title="오늘 쓴 AI 사용료 / 하루 예산">
     <span id="meterText">—</span>
@@ -1407,7 +1411,7 @@ body:not([data-view=make],[data-view=home]) #setBtn { display: none; }
 <div id="zoom" class="zoom hidden"><img id="zoomImg" alt=""></div>
 <div id="askBox" class="ask hidden"></div>
 
-<script>window.GB_BUILD = '4c22b480629a';</script>
+<script>window.GB_BUILD = 'a5016208afca';</script>
 <script>
 // 공방과 이야기하는 길.
 // - 이 PC(아빠 화면): 공방 서버에 바로 묻는다. 그리고 "아이 접속"을 열면 멀리 있는 아이의 요청을 대신 서버에 전해 준다 (중계).
@@ -4018,7 +4022,7 @@ window.GBKeys = (function () {
     if (offline) {
       if (!top.length)
         html.push(
-          `<div class="tile thello" style="--c:12;--pc:2"><h2>아직 받아 둔 게임이 없어요</h2><p>위에 이름과 공방 코드를 넣고 들어가면 우리 집 게임이 보이고, ${DEV}에도 받아 둬요.</p></div>`
+          `<div class="tile thello offlineEmpty" style="--c:12;--pc:2"><h2>아직 받아 둔 게임이 없어요</h2><p>위에 이름과 공방 코드를 넣고 들어가면 우리 집 게임이 보이고, ${DEV}에도 받아 둬요.</p></div>`
         );
       const first = [
         [],
@@ -8904,7 +8908,7 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
         <button class="btn btn-lg btn-play" id="cGo">들어가기</button>
       </div>
       <p class="hint">아빠 컴퓨터에서 "아이 접속"을 열면 코드가 나와요. 들어가면 새 게임을 만들고 고칠 수 있어요.</p>`;
-      $("cGo").onclick = connectNow;
+      $("cGo").onclick = () => connectNow();
       $("cName").onkeydown = (e) => {
         if (e.key === "Enter") $("cCode").focus();
       };
@@ -8938,7 +8942,8 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
     ${inDownloads() ? '<p class="cmove"><b>아빠에게</b>: 이 접속 파일이 지금 <b>다운로드</b> 폴더에 있어요. 바탕화면으로 옮겨 두면, 다음부터 아이가 바탕화면에서 두 번 눌러 바로 열 수 있어요.</p>' : ""}`;
     await drawStore();
   }
-  async function connectNow() {
+  async function connectNow(automatic = false) {
+    if ($("cGo").disabled) return;
     const name = $("cName").value.trim() || "아이";
     const code = $("cCode").value.trim().toUpperCase();
     if (code.length < 4) {
@@ -8949,11 +8954,17 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
     localStorage.setItem("marucade.code", code);
     $("cGo").disabled = true;
     $("connectBox").classList.add("busy");
-    $("cMsg").textContent = "연결하는 중…";
+    const delay = automatic ? setTimeout(() => {
+      $("joinStatus").textContent = "연결 중…";
+    }, 1500) : null;
+    if (!automatic) $("cMsg").textContent = "연결하는 중…";
     connGen++;
     reconnecting = false;
     net.onState = (st) => {
-      if (st === "waiting") $("cMsg").textContent = '아빠가 허락하기를 기다리는 중… 아빠 화면에 "허락" 버튼이 떠요.';
+      if (st !== "waiting") return;
+      clearTimeout(delay);
+      if (automatic) $("joinStatus").textContent = "승인 대기 중";
+      else $("cMsg").textContent = '아빠가 허락하기를 기다리는 중… 아빠 화면에 "허락" 버튼이 떠요.';
     };
     try {
       await net.connect(code, name);
@@ -8963,11 +8974,15 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
       const n = (await fileStore.games()).length;
       $("cMsg").textContent = e.message + (n ? " 그동안 아래 받아 둔 게임으로 놀 수 있어요." : "");
     } finally {
+      clearTimeout(delay);
+      $("joinStatus").textContent = "";
+      document.body.classList.remove("autoJoining");
       $("cGo").disabled = false;
       $("connectBox").classList.remove("busy");
     }
   }
   function cameOnline() {
+    document.body.classList.remove("offline");
     $("cMsg").textContent = "";
     keepSoon(2e3);
     sendPlayed();
@@ -9043,9 +9058,10 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
     checkHasApp();
     if (REMOTE) {
       drawConnect();
+      const automatic = !!$("cName").value.trim() && $("cCode").value.trim().length >= 4;
+      document.body.classList.toggle("autoJoining", automatic);
       start();
-      if (localStorage.getItem("marucade.name") && (localStorage.getItem("marucade.code") || "").length >= 4)
-        connectNow();
+      if (automatic) connectNow(true);
       else ($("cName").value ? $("cCode") : $("cName")).focus();
       setInterval(() => keepSoon(0), 3 * 60 * 1e3);
     } else start();
