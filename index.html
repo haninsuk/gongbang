@@ -1350,7 +1350,7 @@ body:not([data-view=make],[data-view=home]) #setBtn { display: none; }
       <button class="fold" data-col="play" title="접기" aria-label="게임 칸 접기"><svg class="ic" aria-hidden="true"><use href="#i-minus"/></svg></button>
     </div>
     <div class="stage">
-      <iframe id="preview" title="게임 미리보기" allow="autoplay; fullscreen; microphone; gamepad"></iframe>
+      <iframe id="preview" aria-label="게임 미리보기" allow="autoplay; fullscreen; microphone; gamepad"></iframe>
       <div id="pload" class="pload hidden"></div>
       <div id="botLayer" class="botLayer hidden" title="AI가 게임을 해 보는 중이에요. 끝나면 다시 할 수 있어요.">
         <div class="botTop"><span class="botDot"></span>AI가 직접 해 보는 중 <span id="botCount"></span></div>
@@ -1421,7 +1421,7 @@ body:not([data-view=make],[data-view=home]) #setBtn { display: none; }
 
 <!-- 게임 놀기: 게임만 화면 가득. 맨 위 줄은 처음에도 숨어 있고, 마우스를 맨 위로 올릴 때만 나온다 -->
 <section id="playView" class="playview hidden">
-  <iframe id="playFrame" data-keys="first" title="게임" allow="autoplay; fullscreen; microphone; gamepad"></iframe>
+  <iframe id="playFrame" data-keys="first" aria-label="게임" allow="autoplay; fullscreen; microphone; gamepad"></iframe>
   <div id="pvload" class="pload hidden"></div>
   <div id="pvEdge" class="pvedge"></div>
   <div id="pvTip" class="pvtip hidden">마우스를 화면 맨 위로 올리면 <b>나가기</b>가 나와요</div>
@@ -1447,7 +1447,7 @@ body:not([data-view=make],[data-view=home]) #setBtn { display: none; }
 <div id="zoom" class="zoom hidden"><img id="zoomImg" alt=""></div>
 <div id="askBox" class="ask hidden"></div>
 
-<script>window.GB_BUILD = '3e46da4e26b0';</script>
+<script>window.GB_BUILD = '9f718581be19';</script>
 <script>
 // 공방과 이야기하는 길.
 // - 이 PC(아빠 화면): 공방 서버에 바로 묻는다. 그리고 "아이 접속"을 열면 멀리 있는 아이의 요청을 대신 서버에 전해 준다 (중계).
