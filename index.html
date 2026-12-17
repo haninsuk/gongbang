@@ -873,6 +873,13 @@ body[data-view=home] #glow { opacity: 1; }
 .modal .new { display: flex; gap: 10px; margin-top: 16px; }
 .modal .new input { height: 50px; }
 .modal .new .btn { --h: 50px; }
+.newGameHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: -6px -8px 16px 0; }
+.newGameHead h3 { margin: 0; }
+.newGameHead .btn { flex: none; }
+.newIdea { overflow-wrap: anywhere; }
+.newNameLabel { font-weight: 700; }
+.newNameLabel + .new { margin-top: 8px; }
+.newNameLabel + .new input { min-width: 0; flex: 1; }
 :is(.modal, .dadbody) :is(input[type=text], input[type=password], input[type=number], select) { flex: 1; padding: 11px 14px; }
 :is(.modal, .dadbody) .field { margin: 18px 0; }
 :is(.modal, .dadbody) .field label.h { display: block; font-weight: 750; margin-bottom: 7px; }
@@ -1440,7 +1447,7 @@ body:not([data-view=make],[data-view=home]) #setBtn { display: none; }
 <div id="zoom" class="zoom hidden"><img id="zoomImg" alt=""></div>
 <div id="askBox" class="ask hidden"></div>
 
-<script>window.GB_BUILD = '4e3a2d7ada0d';</script>
+<script>window.GB_BUILD = 'e52e98b0aaf8';</script>
 <script>
 // 공방과 이야기하는 길.
 // - 이 PC(아빠 화면): 공방 서버에 바로 묻는다. 그리고 "아이 접속"을 열면 멀리 있는 아이의 요청을 대신 서버에 전해 준다 (중계).
@@ -4016,8 +4023,8 @@ window.GBKeys = (function () {
       btns
     });
   }
-  var newTile = (c, r) => `<form class="tile tnew" id="newForm" style="--c:${c};--r:${r};--i:2"><h2><label for="newText">${ic("plus")}새 게임 만들기</label></h2><p>AI와 만들거나 예제로 시작해요</p>
-    <div class="newf"><input type="text" id="newText" maxlength="300" placeholder="어떤 게임을 만들까?" aria-label="어떤 게임을 만들까?" autocomplete="off" enterkeyhint="go"><button class="btn btn-play btn-icon" title="만들기 시작" aria-label="만들기 시작">${ic("send")}</button></div></form>`;
+  var newTile = (c, r) => `<form class="tile tnew" id="newForm" style="--c:${c};--r:${r};--i:2"><h2><label for="newText">${ic("plus")}새 게임 만들기</label></h2><p>이름을 정하고 AI와 함께 만들어요</p>
+    <div class="newf"><input type="text" id="newText" maxlength="300" placeholder="게임 이름을 입력하세요" aria-label="게임 이름" autocomplete="off" enterkeyhint="go"><button class="btn btn-play btn-icon" title="만들기 시작" aria-label="만들기 시작">${ic("send")}</button></div></form>`;
   var DAY = 864e5;
   var dayKey = (t) => {
     const d = new Date(t), two = (n) => String(n).padStart(2, "0");
@@ -7661,8 +7668,8 @@ ${input.value}` : t;
     keepSoon(1500);
     drawShelf(projects, false);
   }
-  async function makeGame(name, text, sample = false) {
-    const r = await post("/api/projects", sample ? { name, template: sample } : { name });
+  async function makeGame(name, text) {
+    const r = await post("/api/projects", { name });
     if (r.error) {
       alert(r.error);
       return false;
@@ -7675,29 +7682,23 @@ ${input.value}` : t;
   }
   function startNew(text) {
     const s = text.replace(/\s+/g, " ").trim();
-    if (s && s.length <= 16 && !/[.!?]|(해|줘|요|어|게임|싶어|만들자)$/.test(s)) return makeGame(s);
+    if (s && s.length <= 40) return makeGame(s);
     newGame(s);
   }
   function newGame(text = "") {
     showModal(
-      `<h3>${text ? "게임 이름을 지어 줘요" : "새 게임 만들기"}</h3>
-    ${text ? `<p class="hint">${esc(text)}</p>` : '<p class="hint">이름을 정한 뒤 AI와 함께 게임을 만들어요.</p>'}
-    ${text ? "" : '<label class="hint"><input type="checkbox" id="sdkStar"> 별빛 탐험 예제로 시작하기 · SDK 체험</label><br><label class="hint"><input type="checkbox" id="sdkTeam"> 별빛 원정대 · 2~4인 협동 게임</label>'}
-    <div class="new"><input type="text" id="newName" maxlength="40" placeholder="예: 괴물 학교 탈출"><button class="btn btn-play" id="newBtn">만들기</button></div>
-    <div class="btns"><button class="btn" id="closeM">닫기</button></div>`,
+      `<div class="newGameHead"><h3>${text ? "게임 이름 정하기" : "새 게임 만들기"}</h3>
+      <button class="btn btn-icon btn-ghost" id="closeM" aria-label="닫기" title="닫기">${ic("x")}</button></div>
+    ${text ? `<p class="hint newIdea">${esc(text)}</p>` : ""}
+    <label class="newNameLabel" for="newName">게임 이름</label>
+    <div class="new"><input type="text" id="newName" maxlength="40" placeholder="예: 괴물 학교 탈출"><button class="btn btn-play" id="newBtn">만들기</button></div>`,
       true
     );
     const create = () => {
-      const sample = $("sdkTeam")?.checked ? "sdk-team" : $("sdkStar")?.checked ? "sdk-star" : false;
-      const name = $("newName").value.trim() || (sample === "sdk-team" ? "별빛 원정대" : sample ? "별빛 탐험" : "");
-      if (name) makeGame(name, text, sample);
+      const name = $("newName").value.trim();
+      if (name) makeGame(name, text);
       else $("newName").focus();
     };
-    if ($("sdkStar"))
-      $("sdkStar").onchange = $("sdkTeam").onchange = (event) => {
-        if (event.target.checked) $(event.target.id === "sdkTeam" ? "sdkStar" : "sdkTeam").checked = false;
-        $("newName").placeholder = $("sdkTeam").checked ? "별빛 원정대" : $("sdkStar").checked ? "별빛 탐험" : "예: 괴물 학교 탈출";
-      };
     $("newBtn").onclick = create;
     $("newName").onkeydown = (e) => {
       if (e.key === "Enter" && !e.isComposing) create();
