@@ -515,7 +515,7 @@ body.eyes > :not(main), body.eyes main > :not(#playCol), body.eyes .stage > :not
 [data-what=screen] .lookTop { background: var(--tint); border-bottom: 1px solid var(--line); gap: 12px; }
 [data-what=screen] .lookBack { background: var(--acc); color: var(--acc-ink); min-height: 40px; padding: 0 16px; font-weight: 800; }
 [data-what=screen] .lookBack:hover { filter: brightness(1.08); }
-[data-what=screen] #lookTitle { color: var(--tint-ink); font-size: var(--fs-lg); }
+[data-what=screen] #lookTitle { white-space: normal; color: var(--tint-ink); font-size: var(--fs-lg); }
 #modelBtn { --b: var(--cap); --rim: var(--line); }
 #modelBtn .bl { max-width: 13em; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 1100px) { header .meter .bar, #modelBtn .bl { display: none; } }
@@ -631,6 +631,8 @@ button.cvgo:is(:hover, :focus-visible, :active) img, .cover:has(.hbtns):hover .c
 .cvtag .ic { width: 14px; height: 14px; }
 .cover[data-at=top] .cvtag { top: auto; bottom: 14px; }
 .cvacts { position: absolute; z-index: 2; right: 12px; top: 12px; display: flex; gap: 8px; opacity: 0; transform: translateY(4px); transition: opacity .15s, transform .15s var(--ease); }
+.cvacts .btn { --px: 9px; gap: 5px; }
+@container (max-width: 200px) { .cvacts { flex-direction: column; gap: 5px; } }
 .cover[data-at=top] .cvacts { top: auto; bottom: 16px; }
 .cover:hover .cvacts, .cvacts:focus-within { opacity: 1; transform: none; }
 .cover .btn:not(.btn-play) { --b: #fff; --b-hi: #f1f3f1; --ink: #161a18; --edge: #b9c0bb; --rim: transparent; }
@@ -1012,8 +1014,7 @@ body.offline #keepLine { display: none !important; }
   .hero .cvt[data-f=brush] { left: 0 !important; }
   .hbtns { left: 14px; right: 14px; bottom: 18px; gap: 10px; }
   .hbtns .btn { --h: 54px; flex: 1; --px: 0; }
-  .hbtns .btn-play { flex: 1.6; }
-  .hbtns .btn-icon { flex: none; }
+  .hbtns .btn-play { flex: 1; }
   .tile { padding: 18px 20px; }
   .tile h2 { font-size: var(--fs-2xl); }
   .tnew p { display: none; }
@@ -1089,6 +1090,12 @@ body.offline #keepLine { display: none !important; }
   .grow .sub { display: block; }
   .racts { right: 0; }
   .racts .rplay { width: var(--h); padding: 0; }
+}
+
+@container (max-width: 515px) {
+  .hbtns { left: 12px; right: 12px; gap: 6px; }
+  .hbtns .btn { flex: 1; --px: 0; --fs: clamp(14px, 4.6cqw, 18px); gap: 4px; }
+  .hbtns .ic { width: 1.1em; height: 1.1em; }
 }
 
 </style>
@@ -1234,7 +1241,7 @@ body.offline #keepLine { display: none !important; }
       </div>
       <div class="spacer"></div>
       <label class="toggle gameonly" title="AI가 파일을 수정하면 미리보기를 자동으로 다시 불러와요"><input type="checkbox" id="autoReload" checked>자동 새로고침</label>
-      <button id="pointBtn2" class="btn btn-sm gameonly" title="게임을 멈추고, 고치고 싶은 곳을 눌러요"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg><span class="bt">가리키기</span></button>
+      <button id="pointBtn2" class="btn btn-sm gameonly" aria-label="가리키기" title="고칠 곳을 표시할 수 있도록 화면을 잠시 멈춰요"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg><span class="bt">가리키기</span></button>
       <button id="reloadBtn" class="btn btn-sm gameonly" title="게임을 처음부터 새로 불러오기"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg><span class="bt">새로 고침</span></button>
       <button id="openBtn" class="btn btn-sm" title="이 칸을 화면 가득"><svg class="ic" aria-hidden="true"><use href="#i-expand"/></svg><span class="bt">크게</span></button>
       <button class="fold" data-col="play" title="접기" aria-label="게임 칸 접기"><svg class="ic" aria-hidden="true"><use href="#i-minus"/></svg></button>
@@ -1337,7 +1344,7 @@ body.offline #keepLine { display: none !important; }
 <div id="zoom" class="zoom hidden"><img id="zoomImg" alt=""></div>
 <div id="askBox" class="ask hidden"></div>
 
-<script>window.GB_BUILD = '1c32471e8d7c';</script>
+<script>window.GB_BUILD = 'cdaeca74699a';</script>
 <script>
 // 공방과 이야기하는 길.
 // - 이 PC(아빠 화면): 공방 서버에 바로 묻는다. 그리고 "아이 접속"을 열면 멀리 있는 아이의 요청을 대신 서버에 전해 준다 (중계).
@@ -3833,10 +3840,10 @@ window.GBKeys = (function () {
   var bindActs = (root, name, move = leave) => root.querySelectorAll("[data-act]").forEach((b) => {
     b.onclick = () => move(hashOf({ play: "play", make: "make", info: "game" }[b.dataset.act], name));
   });
-  var actsHtml = (p, size = "") => (p.hasGame ? `<button class="btn${size} btn-play" data-act="play">${ic("play")}놀기</button>` : "") + (canFix() ? `<button class="btn${size}${p.hasGame ? "" : " btn-play"}" data-act="make">${p.hasGame ? "고치기" : "이어서 만들기"}</button>` : "");
+  var actsHtml = (p, size = "") => (p.hasGame ? `<button class="btn${size} btn-play" data-act="play">${ic("play")}놀기</button>` : "") + (canFix() ? `<button class="btn${size}${p.hasGame ? "" : " btn-play"}" data-act="make">${p.hasGame ? `${ic("wrench")}고치기` : "이어서 만들기"}</button>` : "");
   function gameTile(p, c, r, i, hero) {
-    const act = p.hasGame ? "play" : "make", small = (icon, a, say) => `<button class="btn btn-icon btn-sm" data-act="${a}" title="${say}" aria-label="${esc(titleOf(p))} ${say}">${ic(icon)}</button>`;
-    const btns = hero ? `<div class="hbtns">${actsHtml(p, " btn-xl")}${canFix() ? `<button class="btn btn-xl btn-icon" data-act="info" title="게임 소개" aria-label="${esc(titleOf(p))} 소개">${ic("book")}</button>` : ""}</div>` : canFix() ? `<div class="cvacts">${p.hasGame ? small("wrench", "make", "고치기") : ""}${small("book", "info", "게임 소개")}</div>` : "";
+    const act = p.hasGame ? "play" : "make", small = (icon, a, say) => `<button class="btn btn-sm" data-act="${a}" title="${say}" aria-label="${esc(titleOf(p))} ${say}">${ic(icon)}${a === "info" ? "소개" : say}</button>`;
+    const btns = hero ? `<div class="hbtns">${actsHtml(p, " btn-xl")}${canFix() ? `<button class="btn btn-xl" data-act="info" title="게임 소개" aria-label="${esc(titleOf(p))} 소개">${ic("book")}소개</button>` : ""}</div>` : canFix() ? `<div class="cvacts">${p.hasGame ? small("wrench", "make", "고치기") : ""}${small("book", "info", "게임 소개")}</div>` : "";
     const st = `--c:${c};--r:${r};--i:${i}`;
     return coverHtml(p, {
       cls: hero ? "hero" : "",
@@ -4058,7 +4065,7 @@ window.GBKeys = (function () {
     <p class="intro">${esc(p.intro || "아직 소개가 없어요.")}</p>
     <div class="gacts">${actsHtml(p, " btn-lg")}</div>
     ${exps.length ? `<h4>이 게임의 실험 ${exps.length}개</h4><div class="dexps">${exps.map((x) => `<button class="xchip" data-n="${esc(x.name)}">${ic("flask")}${esc(x.origin.idea || x.name)}</button>`).join("")}</div>` : ""}
-    <div class="btns">${canFix() ? `<button class="btn" data-act="info">게임 소개</button>` : ""}<button class="btn" id="closeM">닫기</button></div></div>`);
+    <div class="btns">${canFix() ? `<button class="btn" data-act="info">${ic("book")}게임 소개</button>` : ""}<button class="btn" id="closeM">닫기</button></div></div>`);
     if (!inSheet()) history.pushState({ gbSheet: 1 }, "");
     const box2 = $("modalBody");
     hydrate(box2);
@@ -6069,7 +6076,7 @@ ${input.value}` : t;
     art: { ic: "people", n: "모습", go: "보기", tip: "동작을 골라 보고, 고칠 곳을 눌러서 말해 줘요" },
     pic: { ic: "image", n: "그림", go: "크게 보기", tip: "고칠 곳을 눌러서 말해 줘요" },
     sound: { ic: "sound", n: "소리", go: "들어 보기", tip: "물결에서 고칠 때를 눌러서 말해 줘요" },
-    screen: { ic: "pin", n: "화면", go: "보기", tip: "고칠 곳을 눌러서 말해 줘요" }
+    screen: { ic: "pin", n: "화면", go: "보기", tip: "표시하기 쉽도록 화면을 잠시 멈췄어요. 여러 곳을 고를 수 있어요." }
   };
   var lookOf = (d) => LOOK[d?.what || "model"];
   var lookNamed = (d) => d.title.endsWith(lookOf(d).n) ? d.title : `${d.title} ${lookOf(d).n}`;
@@ -6265,6 +6272,7 @@ ${input.value}` : t;
       return;
     }
     const at = el.contains(document.activeElement) ? document.activeElement.dataset.k : null;
+    if (look.it.screen) $("lookTitle").textContent = look.pins.length ? "번호별로 수정할 내용을 적어 주세요" : d.title;
     const closeLabel = look.it.screen ? "가리키기 취소" : "다른 이야기 하기";
     el.innerHTML = `<div class="abchip"><b>${esc(lookName())}</b><span>에 대해</span><button id="aboutX" title="${closeLabel}" aria-label="${closeLabel}">${ic("x")}</button></div>` + look.pins.map(
       (p, k) => `<div class="lpin"><b>${k + 1}</b>${d.what === "sound" ? `<button data-p="${k}" title="여기부터 듣기" aria-label="${k + 1}번부터 듣기">${ic("play")}</button>` : ""}<input data-k="${k}" maxlength="200" value="${esc(p.text)}" placeholder="${d.what === "sound" ? `${p.info.t.toFixed(1)}초: ` : ""}여기를 어떻게 고칠까?" enterkeyhint="next"><button data-x="${k}" aria-label="${k + 1}번 지우기">${ic("x")}</button></div>`
@@ -6492,12 +6500,10 @@ ${input.value}` : t;
     $("playCol").classList.toggle("boxed", on);
     $("boxLayer").classList.toggle("hidden", !box.on || page || box.hide || !!scene.on);
     lookBox.classList.toggle("hidden", !page);
-    $("lookBack").innerHTML = look.it?.screen ? `${ic("play")}게임 계속하기` : `${ic("left")}재료 상자`;
+    $("lookBack").innerHTML = look.it?.screen ? `${ic("x")}가리키기 취소` : `${ic("left")}재료 상자`;
     const active = !!look.it?.screen;
-    $("lookBack").title = active ? "가리키기를 끝내고 게임으로 돌아가요 (Esc)" : "재료 상자";
-    $("pointBtn2").setAttribute("aria-label", active ? "가리키기 취소" : "가리키기");
-    $("pointBtn2").querySelector(".bt").textContent = active ? "취소" : "가리키기";
-    $("pointBtn2").title = active ? "가리키기 취소 (Esc)" : "게임을 멈추고, 고치고 싶은 곳을 눌러요";
+    $("lookBack").title = active ? "가리키기를 취소하고 게임으로 돌아가요 (Esc)" : "재료 상자";
+    $("pointBtn2").classList.toggle("hidden", active);
     drawScene();
     placeTalk();
     if (on) $("midBox").classList.remove("new");
@@ -6900,7 +6906,7 @@ ${input.value}` : t;
       data: {
         id: "screen",
         what: "screen",
-        title: on ? "일시정지 · " + on.name : "게임 일시정지",
+        title: "고칠 곳을 눌러 표시하세요",
         models: [{ label: "", blob, bytes: 0 }],
         open: false
       }
@@ -7506,7 +7512,7 @@ ${input.value}` : t;
     )}</p>`}
       <div class="dbtns">
         ${p.hasGame ? `<button class="btn btn-xl btn-play" id="dPlay">${ic("play")}놀기</button>` : ""}
-        <button class="btn btn-xl${p.hasGame ? "" : " btn-play"}" id="dMake">${p.hasGame ? "고치기" : "이어서 만들기"}</button>
+        <button class="btn btn-xl${p.hasGame ? "" : " btn-play"}" id="dMake">${p.hasGame ? `${ic("wrench")}고치기` : "이어서 만들기"}</button>
         <button class="btn btn-xl btn-icon" id="dMore" title="더 보기" aria-label="더 보기" aria-haspopup="menu">${ic("more")}</button>
       </div>
       ${p.hasGame ? "" : '<p class="muted small">아직 할 수 있는 게임이 없어요. AI와 마저 만들어 봐요.</p>'}`;
