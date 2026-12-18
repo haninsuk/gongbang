@@ -1151,6 +1151,17 @@ body.offline #keepLine { display: none !important; }
   .pvbar b { font-size: var(--fs-base); max-width: 26vw; overflow: hidden; text-overflow: ellipsis; }
   .pvfam { flex: 1 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 }
+/* 좁은 휴대폰에서도 전체 화면을 비롯한 게임 메뉴가 옆으로 잘리지 않게 한다. */
+@media (max-width: 540px) {
+  body.touch .pvbar { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; height: auto; padding-block: 8px; }
+  body.touch .pvbar .btn { --px: 8px; --h: 44px; }
+  body.touch #pvName { max-width: none; }
+  body.touch #pvFull { grid-area: 1 / 3; }
+  body.touch #pvFull .bl { display: inline; }
+  body.touch #pvSetBtn { grid-area: 2 / 1; }
+  body.touch #pvPad { grid-area: 2 / 3; }
+  body.touch .pvfam { grid-area: 2 / 2; }
+}
 @media (max-height: 500px) { /* 휴대폰 가로: 높이가 낮으니 입력 칸과 버튼을 한 줄로 (대화가 보이는 자리를 넓게) */
   .colhead, .playbar { height: 40px; }
   .compose { display: flex; align-items: flex-end; gap: 6px; padding: 4px 6px 7px 8px; }
@@ -1453,7 +1464,7 @@ body:not([data-view=make],[data-view=home]) #setBtn { display: none; }
 <div id="zoom" class="zoom hidden"><img id="zoomImg" alt=""></div>
 <div id="askBox" class="ask hidden"></div>
 
-<script>window.GB_BUILD = 'b5f7f8f8e80f';
+<script>window.GB_BUILD = 'ca0f95a14eb7';
 window.MaruText = { escapeHtml: function escapeHtml(value) {
   return String(value ?? '').replace(
     /[&<>"']/g,
@@ -3766,9 +3777,6 @@ window.GBKeys = (function () {
     drawFamily(name, me);
     hideBar();
     barTip();
-    if (TOUCH && !document.fullscreenElement && $("playView").requestFullscreen)
-      $("playView").requestFullscreen({ navigationUI: "hide" }).catch(() => {
-      });
     playFrame.addEventListener("load", () => playFrame.focus(), { once: true });
     const was = docOf(playFrame), opened = () => painted(playFrame, was, () => playing === me).then(() => {
       if (playing === me) pvLoading("");
@@ -3933,11 +3941,13 @@ window.GBKeys = (function () {
       playing = null;
       startPlay(name);
     };
+    $("pvFull").classList.toggle("hidden", !document.fullscreenEnabled || !$("playView").requestFullscreen);
     $("pvFull").onclick = (e) => {
       if (FULLAPP) toggleFull(e);
-      else if (document.fullscreenElement) document.exitFullscreen();
+      else if (document.fullscreenElement) document.exitFullscreen().catch(() => {
+      });
       else
-        $("playView").requestFullscreen().then(() => playFrame.focus()).catch(() => {
+        $("playView").requestFullscreen(TOUCH ? { navigationUI: "hide" } : void 0).then(() => playFrame.focus()).catch(() => {
         });
     };
   }
