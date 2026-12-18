@@ -96,10 +96,10 @@ input[type=checkbox], input[type=radio] { accent-color: var(--acc); }
 .hidden { display: none !important; }
 .spacer { flex: 1; }
 /* 글 쓰는 칸은 어디서나 같은 모양: 바탕보다 조금 들어간 칸, 고르면 초록 테두리 */
-:is(.modal, .dadbody, .connectbox) :is(input[type=text], input[type=password], input[type=number], select), .dinfo textarea, #mkText, .shelftools input, .lookTop b input, .lpin input {
+:is(.modal, .dadbody, .connectbox) :is(input[type=text], input[type=password], input[type=number], select), .dinfo textarea, .memoryPanel textarea, #mkText, .shelftools input, .lookTop b input, .lpin input {
   border: 0; border-radius: var(--r-md); background: var(--well); color: var(--text); font: inherit; outline: 0; box-shadow: inset 0 0 0 1px var(--line);
 }
-:is(.modal, .dadbody, .connectbox) :is(input[type=text], input[type=password], input[type=number], select):focus, .dinfo textarea:focus, #mkText:focus, .shelftools input:focus, .lookTop b input, .lpin input:focus { box-shadow: inset 0 0 0 2px var(--acc); }
+:is(.modal, .dadbody, .connectbox) :is(input[type=text], input[type=password], input[type=number], select):focus, .dinfo textarea:focus, .memoryPanel textarea:focus, #mkText:focus, .shelftools input:focus, .lookTop b input, .lpin input:focus { box-shadow: inset 0 0 0 2px var(--acc); }
 option { background: var(--surf); color: var(--text); }
 
 /* ── 맨 위 줄 ── */
@@ -1104,6 +1104,17 @@ body.offline #keepLine { display: none !important; }
 .dadbody h2 small { font-size: var(--fs-sm); font-weight: 600; letter-spacing: 0; color: var(--dim); }
 .dadbody .field { max-width: 600px; margin: 0; padding: 22px 0; border-top: 1px solid var(--line); }
 .dadbody .field input[type=number] { width: 140px; }
+.memoryToggle { margin-top: 14px; align-items: center; }
+.memoryToggle a { color: var(--tint-ink); font-size: var(--fs-sm); }
+.dadbody .memoryPanel { max-width: 740px; }
+.memoryPick { display: grid; grid-template-columns: minmax(0, 2fr) minmax(110px, 1fr); gap: 12px; margin-top: 22px; }
+.memoryPick > label:only-child { grid-column: 1 / -1; }
+.memoryPanel label { display: grid; min-width: 0; gap: 7px; font-weight: 700; }
+.memoryPanel select { width: 100%; min-width: 0; }
+#memoryStatus { padding: 14px 0 18px; color: var(--tint-ink); font-size: var(--fs-sm); }
+.memoryPanel textarea { padding: 10px 14px; line-height: 1.5; font-weight: 450; font-size: var(--fs-base); resize: vertical; width: 100%; margin-bottom: 16px; }
+.memoryActions { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+#memoryClear { margin-left: auto; }
 .dadbody > p.hint { margin: 18px 0 0; }
 .ptgames { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 0 44px; }
 .ptgames section { border-top: 1px solid var(--line); padding: 18px 0 22px; }
@@ -1113,6 +1124,12 @@ body.offline #keepLine { display: none !important; }
 .rfilter { display: flex; gap: 10px; margin-bottom: 14px; }
 .rfilter select { flex: 0 1 220px; }
 .rsum { line-height: 1.6; margin-bottom: 18px; }
+.cacheReport { margin: 0 0 24px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--surf); }
+.cacheReport h3 { margin: 0; }
+.cacheReport dl { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,145px),1fr)); gap: 14px; margin: 14px 0; }
+.cacheReport dt { color: var(--dim); font-size: var(--fs-sm); }
+.cacheReport dd { margin: 4px 0 0; font-variant-numeric: tabular-nums; font-size: 1.15em; font-weight: 750; overflow-wrap: anywhere; }
+.cacheReport .hint { margin: 4px 0 0; }
 .rwrap { max-height: 60vh; overflow: auto; border-block: 1px solid var(--line); }
 .rtable { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
 .rtable th { position: sticky; top: 0; background: var(--surf); box-shadow: 0 1px 0 var(--line); text-align: left; font-weight: 650; color: var(--dim); padding: 9px 10px; white-space: nowrap; }
@@ -1592,7 +1609,7 @@ body:not([data-view=make],[data-view=home]) #setBtn { display: none; }
 <div id="zoom" class="zoom hidden"><img id="zoomImg" alt=""></div>
 <div id="askBox" class="ask hidden"></div>
 
-<script>window.GB_BUILD = '21cb44a75622';
+<script>window.GB_BUILD = '4c22383f13cd';
 window.MaruText = { escapeHtml: function escapeHtml(value) {
   return String(value ?? '').replace(
     /[&<>"']/g,
@@ -4683,22 +4700,37 @@ window.GBKeys = (function () {
     };
     return match[1] + (ending[match[2]] || "해") + " 줘";
   }
+  function checkedChoices(text2, choices) {
+    if (!Array.isArray(choices) || choices.length < 2 || choices.length > 4 || new Set(choices).size !== choices.length)
+      return null;
+    let start2 = 0;
+    for (const label of choices) {
+      if (typeof label !== "string" || label !== label.trim() || !/^[가-힣a-zA-Z0-9][가-힣a-zA-Z0-9 .+()_-]{0,39}$/.test(label))
+        return null;
+      const at = text2.indexOf(label, start2);
+      if (at < 0) return null;
+      start2 = at + label.length;
+    }
+    return choices;
+  }
   function textQuestion(item) {
     const text2 = item.text?.trim();
     if (!text2 || /```|~~~/.test(text2)) return null;
+    const recovered = checkedChoices(text2, item.recovered);
+    if (recovered) return { item, text: text2, choices: recovered };
     const lines = text2.split(/\r?\n/).filter((line) => line.trim());
     const numbered = lines.map(
-      (line) => line.trim().replaceAll("**", "").match(/^([1-4])[.)]\s*(.{1,100})$/)
+      (line) => line.trim().replaceAll("**", "").match(/^([1-4A-D])[.)]\s*(.{1,100})$/)
     );
     const start2 = numbered.findIndex(Boolean);
     if (start2 >= 0) {
       const rows = numbered.filter(Boolean);
-      if (rows.length < 2 || rows.length > 4 || rows.some((r, i) => numbered[start2 + i] !== r || Number(r[1]) !== i + 1))
+      if (rows.length < 2 || rows.length > 4 || rows.some((r, i) => numbered[start2 + i] !== r || r[1] !== (/\d/.test(rows[0][1]) ? "1234" : "ABCD")[i]))
         return null;
       const after = lines.slice(start2 + rows.length);
       if (after.length > 1) return null;
       const prompt2 = [lines[start2 - 1], after[0]].filter(Boolean).join(" ").trim().replaceAll("**", "");
-      if (!/(어떤|어느|무엇|뭘|어떻게|고르|골라|고를|선택|원하|좋을까|좋아[요?]).*(?:[?？]|주세요[.!]?|세요[.!]?|줘[.!]?)$/.test(
+      if (!/(어떤|어느|무엇|뭘|어떻게|고르|골라|고를|선택|원하|좋을까|좋아(?:요)?).*(?:[?？]|주세요[.!]?|세요[.!]?|줘[.!]?)$/.test(
         prompt2
       ))
         return null;
@@ -4709,6 +4741,12 @@ window.GBKeys = (function () {
     const last = lines.at(-1).trim().replaceAll("**", "");
     if (!/[?？]$/.test(last)) return null;
     let choices;
+    const either = last.match(
+      /^([^,?？]{1,26}?)(?:이|가)\s*좋아(?:요)?[,?？]\s*(?:아니면\s*)?([^,?？]{1,26}?)(?:이|가)\s*좋아(?:요)?[?？]$/
+    ) || last.match(
+      /^([^,?？]{1,26}?)(?:과|와| 또는| 아니면| 혹은)\s+([^,?？]{1,26}?)\s+중(?:에서)?\s*(?:어떤|어느|무엇|뭘|뭐|하나|고를).*[?？]$/
+    );
+    if (either && either[1] !== either[2]) return { item, text: text2, choices: either.slice(1) };
     const pair = last.match(
       /^([^,?？]{1,32}?)(?:으로|로)?\s*(?:할까요|할까)[,?？]\s*(?:아니면\s*)?([^,?？]{1,32}?)(?:으로|로)?\s*(?:할까요|할까)[?？]$/
     );
@@ -4719,7 +4757,7 @@ window.GBKeys = (function () {
       choices = ["추천하는 방법을 알려 줘", "예시를 몇 가지 보여 줘"];
     else if (/(?:까요|할까|볼까|맞나요|맞아요|괜찮아요|좋아요|해도 돼요)[?？]$/.test(last))
       choices = [invitation(last) || "응, 좋아", "아니, 지금은 괜찮아"];
-    return choices ? { item, text: text2, choices } : null;
+    return choices ? { item, text: text2, choices, generic: !pair } : null;
   }
   function currentQuestion(messages) {
     let reply;
@@ -6179,8 +6217,8 @@ window.GBKeys = (function () {
       domain = parts[1];
     }
     domain = domain.replace(regexSeparators, ".");
-    const labels = domain.split(".");
-    const encoded = map(labels, callback).join(".");
+    const labels2 = domain.split(".");
+    const encoded = map(labels2, callback).join(".");
     return result + encoded;
   }
   function ucs2decode(string) {
@@ -13569,6 +13607,9 @@ ${input.value}` : t;
     if (u.todaySearches != null)
       lines.push(`오늘 유료 웹 검색 ${u.todaySearches}회 · 효과음 찾기는 별도 검색료가 없어요.`);
     const request = u.currentRequest ?? u.lastRequest;
+    if (request?.memoryCost)
+      lines.push(`게임 기억 요약 ${request.memoryBatches ?? 1}회 · $${request.memoryCost.toFixed(6)} (요청 금액에 포함)`);
+    if (request?.choiceCost) lines.push(`보기 추출 비용 $${request.choiceCost.toFixed(6)} (요청 금액에 포함)`);
     if (request?.suggestionCost) lines.push(`입력 제안 비용 $${request.suggestionCost.toFixed(6)} (요청 금액에 포함)`);
     if (request?.researchCost)
       lines.push(
@@ -14242,6 +14283,7 @@ ${input.value}` : t;
         if (it) {
           Object.assign(it.data, ev.patch);
           update(it);
+          if (ev.patch.recovered && !state.working) syncQuestion();
           if (ev.patch.images) showShots(it.data);
           if (it.data.kind === "look") lookPatched(it);
         }
@@ -14492,7 +14534,8 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
     const question = state.st?.state === "idle" ? currentQuestion(Array.from(state.items.values(), (it) => it.data)) : null;
     const previous = state.question;
     const next = question && state.items.get(question.item.id);
-    if (previous === next && next?.el.isConnected && next.el.querySelector(".answerOptions")) return;
+    if (previous === next && next?.el.isConnected && next.el.querySelector(".answerOptions") && next.question?.choices.join("\n") === question?.choices.join("\n"))
+      return;
     state.question = next;
     if (previous?.el.isConnected && previous !== next) update(previous);
     if (next) {
@@ -14635,9 +14678,118 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
     $("zoom").onclick = () => $("zoom").classList.add("hidden");
   }
 
+  // ui/app/admin/memory.js
+  var labels = {
+    goal: "게임 목표",
+    features: "구현한 기능",
+    rules: "게임 규칙과 수치",
+    style: "게임 스타일",
+    open: "남은 문제"
+  };
+  async function dadMemory(draw) {
+    const data = await draw(
+      Promise.all([net.get("/api/projects"), net.get("/api/settings")]),
+      ([{ projects: projects3 }, s]) => `<h2>게임 기억</h2>
+    <p class="hint">${s.mixed ? "같은 게임에서는 GPT와 Claude가 하나의 기억을 사용해요. 다른 AI와 나눈 대화와 요약도 선택한 AI 회사에 전달될 수 있어요." : "게임과 AI 회사를 선택해 기억을 관리해요."}<br>
+    ${s.aiSuggestions && s.aiMemory ? "부탁과 답변 10쌍을 한 묶음으로 요약하고, 같은 크기의 묶음 10개를 다시 하나로 합쳐요. 게임을 고칠 때는 요약과 최근 대화를 함께 참고해요." : "기본 설정에서 AI 입력 제안과 게임 기억을 켜면 저장한 기억을 사용해요."}</p>
+    ${projects3.length ? `<div class="memoryPanel">
+      <div class="memoryPick">
+      <label>게임<select id="memoryProject">${projects3.map((p) => `<option value="${escapeHtml(p.name)}">${escapeHtml(titleOf(p))}</option>`).join("")}</select></label>
+      ${s.mixed ? "" : '<label>AI<select id="memoryProvider"><option value="openai">GPT</option><option value="anthropic">Claude</option></select></label>'}
+      </div>
+      <div id="memoryGroups" hidden><label>요약 묶음<select id="memorySegment"></select></label></div>
+      <div id="memoryStatus" role="status" aria-live="polite"></div>
+      <form id="memoryForm" hidden>
+      ${Object.entries(labels).map(([key2, title]) => `<label>${title}<textarea name="${key2}" rows="2" maxlength="480"></textarea></label>`).join("")}
+      <div class="memoryActions"><button class="btn btn-make" type="submit">저장</button>
+      <button type="button" class="btn" id="memoryReload">다시 불러오기</button>
+      <button type="button" class="btn btn-ghost btn-warn" id="memoryClear">전체 기억 지우기</button></div>
+      <p class="hint">수정한 묶음만 저장해요. 내용이 달라지면 최근에 결정한 내용을 우선해요. 이름이나 개인 정보는 쓰지 마세요. 기억을 지워도 원래 대화는 남아요.</p>
+      </form>
+    </div>` : '<p class="hint">게임을 만들면 이곳에서 기억을 관리할 수 있어요.</p>'}`
+    );
+    if (!data || !$("memoryForm")) return;
+    const [{ projects: projects2 }, settings] = data;
+    const project = $("memoryProject"), provider = $("memoryProvider"), segment = $("memorySegment"), form = $("memoryForm"), status = $("memoryStatus");
+    if (projects2.some((p) => p.name === state.project)) project.value = state.project;
+    if (provider && (settings.provider === "anthropic" || settings.autoProvider === "anthropic"))
+      provider.value = "anthropic";
+    const inputs = Object.keys(labels).map((k) => form.elements.namedItem(k));
+    const scope = () => ({ project: project.value, provider: settings.mixed ? "shared" : provider.value });
+    let revision, previous, parts, selected, dirty = false;
+    function view(index) {
+      selected = index;
+      segment.value = String(index);
+      for (const el of inputs) el.value = parts[index]?.memory?.[el.name] || "";
+      dirty = false;
+    }
+    segment.onchange = () => {
+      if (dirty && !confirm("저장하지 않은 수정 내용을 버리고 다른 묶음을 볼까요?")) {
+        segment.value = String(selected);
+        return;
+      }
+      view(segment.selectedIndex);
+      status.textContent = "선택한 묶음을 불러왔어요.";
+    };
+    function busy(value) {
+      for (const el of [project, provider, segment, ...form.elements].filter(Boolean)) el.disabled = value;
+    }
+    async function update2(change) {
+      if (!change && dirty && !confirm("저장하지 않은 수정 내용을 버리고 다시 불러올까요?")) {
+        project.value = previous.project;
+        if (provider) provider.value = previous.provider;
+        return;
+      }
+      const current = scope();
+      busy(true);
+      status.textContent = change ? "저장하는 중…" : "불러오는 중…";
+      if (!change) form.hidden = true;
+      try {
+        const result = change ? await post("/api/game-memory", { ...current, ...change, revision }) : await net.get("/api/game-memory?project=" + enc(current.project) + "&provider=" + current.provider);
+        if (result.error) throw Error(result.error);
+        previous = current;
+        revision = result.revision;
+        parts = result.hierarchy || [{ level: 0, memory: result.memory }];
+        segment.replaceChildren(
+          ...parts.map(({ level }, i) => {
+            const size = level ? (10 ** level).toLocaleString("ko-KR") + "쌍" : "이전 기억";
+            return new Option(i + 1 + "번째 · " + size + (i === parts.length - 1 ? " · 최근" : ""), String(i));
+          })
+        );
+        $("memoryGroups").hidden = parts.length < 2;
+        view(change?.segment ?? parts.length - 1);
+        form.hidden = false;
+        status.textContent = change?.clear ? "기억을 지웠어요. 다음 대화부터 다시 기억해요." : change ? "저장했어요." : result.memory ? "마지막 변경 · " + new Date(result.updatedAt).toLocaleString("ko-KR") : "아직 기억이 없어요. 직접 적어 두어도 좋아요.";
+      } catch (e) {
+        if (!change) $("memoryGroups").hidden = true;
+        status.textContent = e.message;
+      } finally {
+        busy(false);
+      }
+    }
+    form.oninput = () => {
+      dirty = true;
+      status.textContent = "저장하지 않은 변경 사항이 있어요.";
+    };
+    form.onsubmit = (e) => {
+      e.preventDefault();
+      const memory = Object.fromEntries(inputs.map((el) => [el.name, el.value.trim()]));
+      return update2({ memory, segment: selected });
+    };
+    project.onchange = $("memoryReload").onclick = () => update2();
+    if (provider) provider.onchange = project.onchange;
+    $("memoryClear").onclick = () => {
+      const name = settings.mixed ? "GPT와 Claude의 공통 기억" : "이 AI의 기억";
+      if (confirm("선택한 게임에서 " + name + "을 모두 지울까요? 원래 대화는 보존하고 다음 대화부터 새로 기억해요."))
+        return update2({ clear: true });
+    };
+    await update2();
+  }
+
   // ui/app/admin/settings.js
   var DAD = [
     ["", "gear", "기본 설정", dadBasic],
+    ["기억", "sparkle", "게임 기억", () => dadMemory(dadDraw)],
     ["기록", "chart", "요청별 기록", () => showRequests()],
     ["시간", "clock", "놀이 시간", dadPlay],
     ["중계", "globe", "중계 서버", dadTurn],
@@ -14709,9 +14861,14 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
       <div class="hint">연습용 가짜는 정해진 대본대로만 움직여요. 화면·블렌더·미리보기를 시험할 때 써요.</div></div>
     ${accessField(s2)}
     ${typeof s2.aiSuggestions === "boolean" && (s2.provider === "anthropic" || s2.modelOptions?.some((m) => m.key === "terra")) ? `<div class="field">
+      ${typeof s2.aiRouting === "boolean" ? `<label class="h" for="aiRouting">작업 분류</label>
+      <div class="radio"><label><input type="checkbox" id="aiRouting" ${s2.aiRouting ? "checked" : ""}>가벼운 AI로 부탁의 뜻과 필요한 도구 파악하기</label></div>
+      <div class="hint">${s2.mixed ? "GPT는 Luna, Claude는 Haiku" : s2.provider === "anthropic" ? "허용된 Haiku" : "Luna"}가 최근 대화를 읽고 설명, 수정, 검색, 다시 고칠 문제를 구분해요. 자동 선택에서는 기존 분류를 대신하고, 직접 모델을 고른 게임을 수정할 때는 분류 비용이 한 번 추가돼요. 제작 모델은 그대로예요.</div>` : ""}
       <label class="h" for="aiSuggestions">AI 입력 제안</label>
       <div class="radio"><label><input type="checkbox" id="aiSuggestions" ${s2.aiSuggestions ? "checked" : ""}>다음에 보낼 문장 제안받기</label></div>
-      <div class="hint">답변이 끝나면 ${s2.mixed ? "GPT는 Luna, Claude는 Haiku" : s2.provider === "anthropic" ? "Claude는 허용된 Haiku" : "GPT는 Luna"}로 최근 부탁과 답변 일부를 보내 한 문장을 추천받아요. 사용료는 공방 예산에 포함돼요. 끄면 기기에서 만든 기본 제안만 보여요.</div>
+      <div class="hint">답변이 끝나면 ${s2.mixed ? "GPT는 Luna, Claude는 Haiku" : s2.provider === "anthropic" ? "Claude는 허용된 Haiku" : "GPT는 Luna"}로 다음 부탁 한 문장을 추천받아요. 작업 분류도 켜면 애매한 선택 질문에서 보기만 다시 뽑을 수 있어요. 이때는 문장 제안 대신 보기 추출 비용이 들어요. 끄면 기기에서 만든 기본 제안만 보여요.</div>
+      ${typeof s2.aiMemory === "boolean" ? `<div class="radio memoryToggle"><label><input type="checkbox" id="aiMemory" ${s2.aiMemory ? "checked" : ""} ${s2.aiSuggestions ? "" : "disabled"}>게임 기억 사용</label><a href="#/dad/기억">기억 관리</a></div>
+      <div class="hint">${s2.mixed ? "같은 게임에서는 GPT와 Claude가 대화와 요약을 이어서 사용해요. 이전에 다른 AI와 나눈 내용도 선택한 AI 회사에 전달될 수 있어요. " : ""}대화 10쌍을 모아 요약하고, 요약 10개가 모이면 하나로 합쳐요. 게임을 고칠 때는 요약과 최근 대화를 함께 참고해요. 끄면 마지막 대화로만 제안해요. 요약과 제안 비용은 공방 예산에 포함돼요.</div>` : ""}
     </div>` : ""}
     <div class="field"><label class="h" id="mpickH">기본 AI 모델</label>
       <div class="mpick" role="radiogroup" aria-labelledby="mpickH">${(s2.models || []).map((m) => `<label><input type="radio" name="model" value="${m.key}" ${m.key === s2.model ? "checked" : ""}><span><b>${escapeHtml(m.name)}${m.tag ? `<i>${escapeHtml(m.tag)}</i>` : ""}</b><small>${escapeHtml(m.hint)}</small></span></label>`).join("")}</div>
@@ -14767,13 +14924,19 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
     $("dadDisplay").onclick = openDisplay;
     const choices = [...$("dadBody").querySelectorAll("input[name=allowedModel]")];
     const suggestions = $("aiSuggestions");
-    if (suggestions)
-      suggestions.onchange = async () => {
+    const memory = $("aiMemory");
+    const routing = $("aiRouting");
+    for (const toggle of [suggestions, memory, routing].filter(Boolean))
+      toggle.onchange = async () => {
+        if (routing) routing.disabled = true;
         suggestions.disabled = true;
-        const result = await post("/api/settings", { aiSuggestions: suggestions.checked });
-        if (!suggestions.isConnected) return;
-        if (result.error) suggestions.checked = !suggestions.checked;
+        if (memory) memory.disabled = true;
+        const result = await post("/api/settings", { [toggle.id]: toggle.checked });
+        if (!toggle.isConnected) return;
+        if (result.error) toggle.checked = !toggle.checked;
+        if (routing) routing.disabled = false;
         suggestions.disabled = false;
+        if (memory) memory.disabled = !suggestions.checked;
         saved(result.error || "저장했어요");
       };
     const preference = $("autoProvider");
@@ -14942,6 +15105,43 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
     crash: "공방 문제"
   };
   var reqSumText = (s) => `부탁 ${s.n}번 · 모두 ${money(s.cost)} · 한 번에 평균 ${money(s.avgCost)} (가운데 ${money(s.medCost)}, 가장 큰 ${money(s.maxCost)}) · 평균 ${s.avgCalls.toFixed(1)}단계 · 평균 ${dur(s.avgMs)}${s.undone ? ` · 되돌림 ${s.undone}` : ""}${s.complained ? ` · 다시 해 달라 ${s.complained}` : ""}${s.broke ? ` · 게임 오류 ${s.broke}` : ""}${s.janky ? ` · 멈칫 ${s.janky}` : ""}` + (s.quality?.builds ? ` · 변경 ${s.quality.builds}건 중 완료 ${Math.round(100 * s.quality.passed / s.quality.builds)}% · 검사 차단 ${s.quality.blocked}건` + (s.quality.passed ? ` · 완료 후 불만 신호 ${Math.round(100 * s.quality.reports / s.quality.passed)}%` : "") + ` · 초안 재작업 ${money(s.quality.recovery)}` : "");
+  var hitRate = (group) => group?.input ? (100 * group.read / group.input).toFixed(1) + "%" : "—";
+  var deltaLabel = (c) => c.saved < 0 ? "추가 비용" : c.saved > 0 ? "절감액" : "비용 차이";
+  var cacheAmount = (c) => "$" + Math.abs(c.saved).toFixed(6);
+  function cachePanel(c) {
+    if (!c) return "";
+    const num = (n) => Number(n).toLocaleString("ko-KR");
+    const metric = (name, value) => "<div><dt>" + name + "</dt><dd>" + value + "</dd></div>";
+    return `<section class="cacheReport" aria-label="프롬프트 캐시">
+ <h3>프롬프트 캐시</h3>
+ <dl>
+ ${metric("전체 입력 적중률", hitRate(c))}
+ ${metric("제작 첫 호출", hitRate(c.first))}
+ ${metric("제작 후속 호출", hitRate(c.follow))}
+ ${metric("예상 " + deltaLabel(c), cacheAmount(c))}
+ </dl>
+ <p class="hint">입력 ${num(c.input)}토큰 중 ${num(c.read)}토큰을 다시 읽고 ${num(c.write)}토큰을 저장했어요. 전체 적중률에는 보조 AI 호출도 포함돼요. 제작은 부탁마다 첫 호출과 그 이후를 나눠 봐요.</p>
+ <p class="hint">모든 입력에 일반 요금을 적용한 경우와 비교해 저장 비용까지 반영했어요. 현재 표준 단가로 추정한 금액이에요.${c.skipped ? " 단가나 사용량을 확인할 수 없는 " + num(c.skipped) + "건은 제외했어요." : ""}</p>
+ </section>`;
+  }
+  function inputDetail(c) {
+    const compact = c.compactions ? "<br>자동 문맥 압축 " + Number(c.compactions) + "회" + (Number.isFinite(c.compactionCost) ? " · 호출 비용 중 $" + c.compactionCost.toFixed(6) : " · 압축 비용은 별도 집계되지 않아요") : "";
+    if (c.compactedInput) return compact + "<br>압축한 문맥으로 이어서 작업";
+    if (!c.inputProfile) return compact;
+    const labels2 = {
+      system: "지침",
+      tools: "도구 정의",
+      memory: "게임 요약",
+      recent: "이전 대화",
+      current: "이번 입력",
+      calls: "도구 호출",
+      results: "도구 결과",
+      images: "이미지"
+    };
+    const actual = (c.input || 0) + (c.cached || 0) + (c.cacheWrite || 0);
+    const parts = Object.entries(labels2).filter(([key2]) => c.inputProfile[key2] > 0).map(([key2, label]) => label + " " + Number(c.inputProfile[key2]).toLocaleString("ko-KR"));
+    return compact + "<br>입력 " + Number(actual).toLocaleString("ko-KR") + "토큰 · 항목별 추정량 " + parts.join(" · ");
+  }
   function modelResultsTable(rows) {
     if (!rows?.length) return "";
     return `<h3>제작 모델 비교</h3>
@@ -14980,9 +15180,9 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
       return `<tr class="${x.mode === "fake" ? "fake" : ""}">
       <td class="nw">${escapeHtml(when)}</td><td class="nm">${escapeHtml(sayName(x.project, list2.projects))}</td>
       <td class="rq" title="${escapeHtml((x.who || []).join(", "))}: ${escapeHtml(x.text)}">${escapeHtml(x.text || "")}${x.kidDuring ? ` <small>+${x.kidDuring}</small>` : ""}${x.parts?.length ? `<small class="pt">부품: ${escapeHtml(x.parts.map((p) => p + (x.partsEdited?.includes(p) ? "(고침)" : x.partsGot?.includes(p) ? "(새로)" : "")).join(" · "))}</small>` : ""}</td>
-      <td class="nw">${escapeHtml(modelName(x.model))}${x.modelCalls?.length ? `<details><summary>호출별 비용</summary>${x.modelCalls.map((c) => `<small>${escapeHtml({ pick: "선택", explain: "짧은 설명", plan: "기획", build: "제작", review: "검토", search: "인터넷 검색", suggestion: "입력 제안" }[c.task] || "작업")} · ${escapeHtml(c.provider)} / ${escapeHtml(c.id)} · ${Number(c.cost).toFixed(6)}${c.cached ? ` · 캐시 읽기 ${Number(c.cached).toLocaleString("ko-KR")}토큰` : ""}${c.cacheWrite ? ` · 캐시 저장 ${Number(c.cacheWrite).toLocaleString("ko-KR")}토큰` : ""}</small>`).join("")}</details>` : ""}<small>${escapeHtml({ explain: "짧은 설명", big: "공들여", up: "한 단계 위" }[x.way] || EFFORT[x.effort] || x.effort || "")}</small></td>
+      <td class="nw">${escapeHtml(modelName(x.model))}${x.modelCalls?.length ? `<details><summary>호출별 비용</summary>${x.modelCalls.map((c) => `<small>${escapeHtml({ pick: "작업 분류", explain: "짧은 설명", plan: "기획", build: "제작", review: "검토", search: "인터넷 검색", suggestion: "입력 제안", choices: "보기 추출", memory: "게임 기억 요약" }[c.task] || "작업")} · ${escapeHtml(c.provider)} / ${escapeHtml(c.id)} · ${Number(c.cost).toFixed(6)}${c.cached ? ` · 캐시 읽기 ${Number(c.cached).toLocaleString("ko-KR")}토큰` : ""}${c.cacheWrite ? ` · 캐시 저장 ${Number(c.cacheWrite).toLocaleString("ko-KR")}토큰` : ""}${inputDetail(c)}</small>`).join("")}</details>` : ""}<small>${escapeHtml({ explain: "짧은 설명", big: "공들여", up: "한 단계 위" }[x.way] || EFFORT[x.effort] || x.effort || "")}</small></td>
       <td class="num" title="${escapeHtml(tools)}">${x.calls}${x.retries ? `<small>재시도 ${x.retries}</small>` : ""}</td>
-      <td class="num" title="입력 ${tok.input} · 출력 ${tok.output} · 캐시 읽기 ${tok.cacheRead} · 캐시 쓰기 ${tok.cacheWrite} · 가장 긴 입력 ${x.ctxMax}">${x.mode === "fake" ? "–" : money(x.cost)}</td>
+      <td class="num" title="입력 ${tok.input} · 출력 ${tok.output} · 캐시 읽기 ${tok.cacheRead} · 캐시 쓰기 ${tok.cacheWrite} · 가장 긴 입력 ${x.ctxMax}">${x.mode === "fake" ? "–" : money(x.cost)}${x.cache ? `<small>적중률 ${hitRate(x.cache)}<br>예상 ${deltaLabel(x.cache)} ${cacheAmount(x.cache)}</small>` : ""}</td>
       <td class="num" title="AI ${dur(x.modelMs)} · 도구 ${dur(x.toolMs)}${x.cpu != null ? ` · 컴퓨터 CPU ${x.cpu}%` : ""}">${dur(x.ms)}</td>
       <td class="num">${b.runs ? `${b.runs}번 · ${dur(b.ms)}${b.cpu != null ? `<small>CPU ${b.cpu}%</small>` : ""}` : "–"}</td>
       <td class="nw" title="${escapeHtml(x.error || "")}${x.verBefore != null ? ` v${x.verBefore}→v${x.verAfter ?? "?"}` : ""}${x.filesChanged != null ? ` · 바뀐 파일 ${x.filesChanged}` : ""}"><span class="${x.end === "done" ? "end" : "end bad"}">${escapeHtml(label)}</span>${[
@@ -14997,6 +15197,7 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
       <select id="rDays"><option value="7">최근 7일</option><option value="30">최근 30일</option><option value="0">전체</option></select>
       <a class="btn" href="/api/requests.csv${project ? `?project=${encodeURIComponent(project)}` : ""}" download>${ic("download")}엑셀로 받기</a></div>
     <div class="rsum">${r.error ? escapeHtml(r.error) : s.n ? reqSumText(s) : "이 기간에 진짜 AI에게 한 부탁이 없어요."}</div>
+    ${cachePanel(s?.cache)}
     ${modelResultsTable(s?.byModel)}
     <div class="rwrap"><table class="rtable"><thead><tr><th>언제</th><th>게임</th><th>부탁</th><th>모델</th><th class="num">단계</th><th class="num">비용</th><th class="num">걸린 시간</th><th class="num">블렌더</th><th>결과</th></tr></thead>
       <tbody>${(r.items || []).map(row).join("") || '<tr><td colspan="9" class="empty">아직 기록이 없어요.</td></tr>'}</tbody></table></div>
