@@ -470,13 +470,17 @@ body.eyes > :not(main), body.eyes main > :not(#playCol), body.eyes .stage > :not
 .bxhot b, .bxway b { flex: 1; min-width: 0; font-weight: 750; }
 .bxhot small, .bxway small { display: block; margin-top: 2px; font-weight: 500; font-size: var(--fs-sm); line-height: 1.4; }
 .bxhot i { flex: none; padding: 9px 16px; border-radius: 10px; background: var(--acc); color: var(--acc-ink); font-style: normal; font-weight: 750; font-size: var(--fs-md); }
-.newGameHead:has(+ .hint + #modelSearch) { margin-right: 0; }
+.newGameHead:has(+ .hint + :is(#modelSearch, #soundSearch)) { margin-right: 0; }
 .modelResults { margin-top: 14px; overflow-wrap: anywhere; }
 .modelHit { display: flex; align-items: center; gap: 12px; padding: 14px 0; border-top: 1px solid var(--line); }
 .modelHit > div { flex: 1; min-width: 0; }
 .modelHit small, .modelOrigin { display: block; margin-top: 4px; color: var(--dim); font-size: var(--fs-sm); line-height: 1.45; }
-#modelSearch input { min-width: 0; flex: 1; }
-#bxFind { flex: none; }
+#soundSearch input, #modelSearch input { min-width: 0; flex: 1; }
+#bxFind, #bxSound { flex: none; }
+.soundOnline { display: flex; align-items: center; gap: 8px; margin: 14px 0 4px; font-size: var(--fs-sm); }
+.soundHit > .soundActions { flex: none; display: flex; gap: 6px; }
+@media (max-width: 560px) { .modelHit.soundHit { align-items: stretch; flex-direction: column; } .soundActions .btn { flex: 1; } }
+@container (max-width: 560px) { .bxhead:has(#bxSound:not(.hidden)) { flex-wrap: wrap; gap: 6px; } .bxhead:has(#bxSound:not(.hidden)) .bxchips { flex-basis: 100%; } }
 .boxLayer:has(.bxempty) .bxhead { display: none; }
 .bxlist .bxempty { max-width: 430px; margin: 9vh auto 0; }
 .bxempty > b { font-weight: 800; font-size: var(--fs-3xl); letter-spacing: -.035em; }
@@ -1449,7 +1453,7 @@ body:not([data-view=make],[data-view=home]) #setBtn { display: none; }
       </aside>
       <div id="workNote" class="worknote hidden" title="AI가 고치는 동안 이 화면은 자꾸 새로 고쳐져요. 놀고 싶으면 놀기를 눌러요 (마지막으로 다 고친 버전)"><span>AI가 고치는 중이에요</span><button id="workPlay" class="btn btn-sm btn-play"><svg class="ic" aria-hidden="true"><use href="#i-portal"/><use href="#i-flash" class="flash"/><use href="#i-glint" class="glint"/></svg>놀기</button></div>
       <!-- 🎨 재료 상자: 게임에 든 3D · 그림 · 소리 목록 (ui/app/materials/library.js) -->
-      <div id="boxLayer" class="boxLayer hidden"><div class="bxhead"><div id="boxChips" class="bxchips"></div><button id="bxFind" class="btn btn-sm hidden" aria-label="3D 모델 찾기"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>3D 모델 찾기</button><button id="bxMake" class="btn btn-sm" title="새로 만들기" aria-label="새로 만들기"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg><span>새로 만들기</span></button></div><div id="boxList" class="bxlist"></div></div>
+      <div id="boxLayer" class="boxLayer hidden"><div class="bxhead"><div id="boxChips" class="bxchips"></div><button id="bxFind" class="btn btn-sm hidden" aria-label="3D 모델 찾기"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>3D 모델 찾기</button><button id="bxSound" class="btn btn-sm hidden" aria-label="효과음 찾기"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>효과음 찾기</button><button id="bxMake" class="btn btn-sm" title="새로 만들기" aria-label="새로 만들기"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg><span>새로 만들기</span></button></div><div id="boxList" class="bxlist"></div></div>
       <!-- 🎬 장면만 틀어 보는 동안 게임 위에 놓이는 줄 (ui/app/materials/scenes.js) -->
       <div id="sceneBar" class="sceneBar hidden"><button id="scBack" class="lookBack"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg>재료 상자</button><b id="scName"></b><button id="scAgain" title="처음부터 다시"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg><span>다시</span></button><button id="scSlow" title="천천히 보기" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-slow"/></svg><span>천천히</span></button><button id="scPoint" title="게임을 멈추고, 고치고 싶은 곳을 눌러요"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg><span>가리키기</span></button></div>
       <div id="sceneEnd" class="sceneEnd hidden"><b>장면이 끝났어요</b><div><button id="scMore" class="btn btn-play"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg>다시 보기</button><button id="scList" class="btn">재료 상자로</button></div></div>
@@ -1536,7 +1540,7 @@ body:not([data-view=make],[data-view=home]) #setBtn { display: none; }
 <div id="zoom" class="zoom hidden"><img id="zoomImg" alt=""></div>
 <div id="askBox" class="ask hidden"></div>
 
-<script>window.GB_BUILD = '404e42bdfb90';
+<script>window.GB_BUILD = '0d04d11f1cc0';
 window.MaruText = { escapeHtml: function escapeHtml(value) {
   return String(value ?? '').replace(
     /[&<>"']/g,
@@ -2027,26 +2031,49 @@ window.GBKeys = (function () {
 
   // ── 이 컴퓨터에 적어 둔 내 키: { 게임: { map: { 원래 키: 바꾼 키 } } }, 키를 스스로 저장하는 게임은 { 게임: { list: 지금 키 } } ──
   const STORE = 'marucade.keys';
-  const readAll = () => { try { return JSON.parse(localStorage.getItem(STORE) ?? localStorage.getItem('gongbang.keys') ?? '{}') || {}; } catch (e) { return {}; } };
-  function write(game, v) {
+  function readAll() {
     try {
-      const all = readAll();
-      if (v) all[game] = v; else delete all[game];
-      localStorage.setItem(STORE, JSON.stringify(all));
-    } catch (e) { /* 저장이 막힌 곳에서는 이번만 */ }
+      const read = (key) => {
+        try {
+          const value = JSON.parse(localStorage.getItem(key));
+          return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+        } catch { return {}; }
+      };
+      return { ...read('gongbang.keys'), ...read(STORE) };
+    } catch { return {}; }
   }
-  // 게임의 조작이 바뀌어서 안 맞게 된 것은 버린다
-  function goodMap(rows, map) {
-    const slots = [...new Set(rows.flatMap((r) => r.keys.map((k) => k.slot)))], out = {};
-    for (const s of slots) if (map && typeof map[s] === 'string' && map[s] !== s) out[s] = map[s];
-    return new Set(slots.map((s) => out[s] || s)).size === slots.length ? out : {};
+  function write(game, value) {
+    try {
+      localStorage.setItem(STORE, JSON.stringify({ ...readAll(), [game]: value }));
+      return true;
+    } catch { return false; }
+  }
+  // 개인 키를 먼저 예약한다. 새 기본 키와 겹치면 그 키를 가져간 동작의 빈 자리까지 따라간다.
+  // 계산된 대체 키는 저장하지 않는다. 이전 버전을 열면 원래 배치가 그대로 적용된다.
+  function goodMap(rows, preferred) {
+    const slots = new Set(rows.flatMap((r) => r.keys.map((k) => k.slot)));
+    const assigned = new Map(), map = {}, moved = [];
+    for (const slot of slots) {
+      const code = preferred?.[slot];
+      if (typeof code !== 'string' || code === slot || (!OKKEY.test(code) && !slots.has(code)) || assigned.has(code)) continue;
+      assigned.set(code, slot);
+      map[slot] = code;
+    }
+    for (const slot of slots) {
+      if (map[slot] || !assigned.has(slot)) continue;
+      let code = slot;
+      while (assigned.has(code)) code = assigned.get(code);
+      map[slot] = code;
+      moved.push(slot);
+    }
+    return { map, moved };
   }
   // 이 컴퓨터에서 쓰는 키로 (게임 소개 · 내려받은 파일의 시작 화면)
   function mine(game, controls) {
     const s = readAll()[game];
-    if (s && Array.isArray(s.list)) return rowsOf(s.list);
+    if (Array.isArray(s?.list)) return rowsOf(s.list);
     const rows = rowsOf(controls);
-    return s && s.map ? withMap(rows, goodMap(rows, s.map)) : rows;
+    return s?.map ? withMap(rows, goodMap(rows, s.map).map) : rows;
   }
 
   // ── 키 이름 ──
@@ -2080,7 +2107,7 @@ window.GBKeys = (function () {
   }
   const words = (f, x, y, cls) => f.lines.map((l, i) => `<text x="${x}" y="${(y + (i - (f.lines.length - 1) / 2) * f.size * 1.08 + f.size * 0.36).toFixed(1)}" class="${cls}" font-size="${f.size.toFixed(1)}">${esc(l)}</text>`).join('');
   // src: 조작법 한 줄이나 rows.   pick: 누를 수 있게 (창에서)   armed: 지금 바꾸는 키
-  function html(src, { pick = false, armed = '' } = {}) {
+  function html(src, { pick = false, armed = '', keyboardOnly = false } = {}) {
     const rows = Array.isArray(src) && src[0] && src[0].keys ? src : rowsOf(src);
     if (!rows.length) return '';
     const by = {}, small = [];
@@ -2124,7 +2151,7 @@ window.GBKeys = (function () {
     if (!also && ARROW.some((c) => by[c])) parts.push({ w: 3 * U, h: 2 * U, draw: (px, py) => cell('ArrowUp', px + U, py, 1) + ['ArrowLeft', 'ArrowDown', 'ArrowRight'].map((c, i) => cell(c, px + i * U, py + U, 1)).join('') });
     const mouseOnly = !body.length && !parts.length;
     // 3) 마우스: 쓰는 게임만. 키를 바꾸는 창에서는 언제나 (마우스 버튼으로도 바꿀 수 있다)
-    if (pick || MICE.some((c) => by[c])) parts.push(by.MouseMove ? { w: 156, h: 206, draw: (px, py) => mouse(px + 24, py + 20) } : { w: 120, h: 170, draw: (px, py) => mouse(px + 9, py + 2) });
+    if ((pick && !keyboardOnly) || MICE.some((c) => by[c])) parts.push(by.MouseMove ? { w: 156, h: 206, draw: (px, py) => mouse(px + 24, py + 20) } : { w: 120, h: 170, draw: (px, py) => mouse(px + 9, py + 2) });
     function mouse(px, py) {
       const w = 108, h = 166, r = 52, mid = py + 72, cx = px + w / 2, cy = py + h / 2, look = by.MouseMove;
       const btn = (code, d, tx) => {
@@ -2173,20 +2200,49 @@ window.GBKeys = (function () {
   }
 
   // ══ 여기부터는 게임 화면 안에서만 (window.GB_KEYINFO 가 있을 때) ══
-  function attach({ game = '', controls = '' }) {
+  function attach({ game = '', controls = '', sdk = false, help = '' }) {
     const coarse = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches) || (() => { try { return localStorage.getItem('marucade.touch') === '1'; } catch (e) { return false; } })();
     const base = rowsOf(controls), slots = new Set(base.flatMap((r) => r.keys.map((k) => k.slot)));
-    let map = goodMap(base, readAll()[game]?.map), back = {};
+    const saved = readAll()[game];
+    let preferred = saved?.map || {}, backup = Array.isArray(saved?.backup) ? saved.backup.slice(0, 8) : [];
+    let { map, moved } = goodMap(base, preferred), back = {}, persisted = true;
     const flip = () => { back = Object.fromEntries(Object.entries(map).map(([slot, code]) => [code, slot])); };
     flip();
     const own = () => typeof window.GB_KEYS === 'function'; // 키를 스스로 저장하는 게임
     const canSet = () => !own() || typeof window.GB_SETKEY === 'function';
+    let ownBackup = Array.isArray(saved?.ownBackup) ? saved.ownBackup.slice(0, 8) : [];
+    // 자체 설정을 쓰는 게임의 저장 형식은 건드리지 않고, 게임이 제공하는 키 변경 API만 사용한다.
+    function rememberList(list) {
+      const prior = readAll()[game];
+      if (JSON.stringify(prior?.list) === JSON.stringify(list)) return;
+      if (Array.isArray(prior?.list)) ownBackup = [prior.list, ...ownBackup].slice(0, 8);
+      persisted = write(game, { ...prior, list, ownBackup });
+    }
+    function restoreList() {
+      const snapshot = ownBackup[0];
+      if (!Array.isArray(snapshot)) return;
+      const flatten = (list) => rowsOf(list).flatMap((r) => r.keys.map((k) => [r.label, k.sub, k.code]));
+      const prior = flatten(snapshot);
+      const current = () => flatten(window.GB_KEYS());
+      const entries = current();
+      if (prior.length !== entries.length || prior.some(([label, sub], i) => label !== entries[i][0] || sub !== entries[i][1]))
+        return draw('조작법이 바뀌어 이전 키를 그대로 복원할 수 없어요.', 'warn');
+      for (const [i, [, , to]] of prior.entries()) {
+        const from = current()[i][2];
+        if (from === to) continue;
+        const result = window.GB_SETKEY(from, to);
+        if (typeof result === 'string') return draw(result, 'warn');
+      }
+      ownBackup.shift();
+      persisted = write(game, { ...readAll()[game], list: window.GB_KEYS(), ownBackup });
+      draw('이전 키 배치를 복원했어요.');
+    }
     function rows() {
       if (!own()) return withMap(base, map);
       try {
         const list = window.GB_KEYS();
         if (Array.isArray(list) && list.length) {
-          if (JSON.stringify(readAll()[game]?.list) !== JSON.stringify(list)) write(game, { list });
+          rememberList(list);
           return rowsOf(list);
         }
       } catch (e) { /* 아직 준비가 덜 된 게임 */ }
@@ -2201,6 +2257,7 @@ window.GBKeys = (function () {
       Backquote: ['`', 192], Minus: ['-', 189], Equal: ['=', 187], BracketLeft: ['[', 219], BracketRight: [']', 221], Backslash: ['\\', 220], Semicolon: [';', 186], Quote: ["'", 222], Comma: [',', 188], Period: ['.', 190], Slash: ['/', 191] };
     const holding = (re) => Object.values(sent).some((c) => re.test(c));
     function sendKey(type, code, repeat, to) {
+      if (sdk) return window.MaruSdkControls?.input(code, type === 'keydown');
       const shift = holding(/^Shift/);
       const [key, num] = /^Key/.test(code) ? [shift ? code[3] : code[3].toLowerCase(), code.charCodeAt(3)] : /^Digit/.test(code) ? [code[5], code.charCodeAt(5)] : CH[code] || [code, 0];
       const e = new KeyboardEvent(type, { key, code, location: num >= 16 && num <= 18 ? (/Left$/.test(code) ? 1 : 2) : 0, bubbles: true, cancelable: true, composed: true, view: window, repeat: !!repeat, shiftKey: shift, ctrlKey: holding(/^Control/) });
@@ -2238,7 +2295,7 @@ window.GBKeys = (function () {
       if (panel) return panelKey(e, down);
       if (down && c === 'F1') { stop(e); if (!e.repeat) open(); return; }
       if (!down) {
-        if (sent[c] === c) {
+        if (!sdk && sent[c] === c) {
           delete sent[c];
           if (Object.values(sent).includes(c)) stop(e);
         }
@@ -2246,6 +2303,7 @@ window.GBKeys = (function () {
         return;
       }
       if (typing(e.target)) return;
+      if (sdk && slots.has(change(c))) { stop(e); press(c, e.target, change(c), e.repeat); return; }
       if (!e.repeat) tried(c, e);
       const as = change(c), combo = e.altKey || e.metaKey || (e.ctrlKey && !slots.has('ControlLeft'));
       if (as === c || combo) { sent[c] = c; return; } // 그대로인 키는 손대지 않는다
@@ -2297,7 +2355,7 @@ window.GBKeys = (function () {
       }
       slowAt = t; slowBase = v; rate = k;
     };
-    window.requestAnimationFrame = (cb) => {
+    if (!sdk) window.requestAnimationFrame = (cb) => {
       const id = ++ids, run = (t) => {
         if (!frames.has(id)) return;
         if (frozen) { lateFrames.push(run); return; }
@@ -2308,14 +2366,14 @@ window.GBKeys = (function () {
       raf(run);
       return id;
     };
-    window.cancelAnimationFrame = (id) => { frames.delete(id); };
-    window.setTimeout = (fn, ms, ...a) => {
+    if (!sdk) window.cancelAnimationFrame = (id) => { frames.delete(id); };
+    if (!sdk) window.setTimeout = (fn, ms, ...a) => {
       if (typeof fn !== 'function') return wait(fn, ms);
       const id = wait(() => { if (frozen) lateTimers.set(id, () => fn.apply(window, a)); else fn.apply(window, a); }, ms / rate);
       return id;
     };
-    window.setInterval = (fn, ms, ...a) => every(typeof fn === 'function' ? () => { if (!frozen) fn.apply(window, a); } : fn, ms);
-    window.clearTimeout = window.clearInterval = (id) => { lateTimers.delete(id); cancel(id); };
+    if (!sdk) window.setInterval = (fn, ms, ...a) => every(typeof fn === 'function' ? () => { if (!frozen) fn.apply(window, a); } : fn, ms);
+    if (!sdk) window.clearTimeout = window.clearInterval = (id) => { lateTimers.delete(id); cancel(id); };
     function thaw() {
       frozen = false;
       lateFrames.splice(0).forEach((run) => raf(run));
@@ -2323,7 +2381,7 @@ window.GBKeys = (function () {
       lateTimers.clear();
     }
     // 공방의 📍 (멈춘 화면에서 가리키기)도 같은 방법으로 멈춘다 (preview-helper.js 가 부른다). 친구와 이어져 있으면 안 멈춘다
-    window.__gbFreeze = (on) => {
+    if (!sdk) window.__gbFreeze = (on) => {
       if (panel) return false;
       if (on) { releaseAll(); frozen = !online(); } else if (frozen) thaw();
       window.GBSetup.hold(frozen);
@@ -2350,25 +2408,26 @@ window.GBKeys = (function () {
     const q = (s) => panel.root.querySelector(s);
     // to: 'keys' 조작법 · 'setup' 설정
     function open({ to = 'keys' } = {}) {
-      const hasKeys = !coarse && rows().length > 0;
+      const hasKeys = (sdk || !coarse) && rows().length > 0;
       if (panel || window.__gbPlaying) return false;
       const hasPad = !!pad?.can();
-      tab = hasKeys ? to : 'setup';
+      tab = sdk ? 'keys' : hasKeys ? to : 'setup';
       if (tab === 'keys') hideHint();
       releaseAll();
       relock = !!document.pointerLockElement;
       if (relock) document.exitPointerLock();
-      frozen = !online();
-      setup.hold(frozen);
+      frozen = !sdk && !online();
+      if (sdk) window.MaruSdkControls?.panel(true, !online());
+      else setup.hold(frozen);
       const host = document.createElement('gb-keys'), root = host.attachShadow({ mode: 'open' });
       const tabs = hasKeys || hasPad ? '<div class="tabs" role="tablist">'
         + (hasKeys ? '<button type="button" role="tab" data-b="keys">조작법</button>' : '')
         + (hasPad ? '<button type="button" role="tab" data-b="pad">조이스틱</button>' : '')
-        + '<button type="button" role="tab" data-b="setup">설정</button></div>' : '';
+        + (sdk ? '' : '<button type="button" role="tab" data-b="setup">설정</button>') + '</div>' : '';
       root.innerHTML = `<style>${CSS}${PANEL}${hasPad ? window.MaruGamepad.css : ''}</style>
         <dialog aria-label="조작법 · 설정" class="${coarse ? 'touch' : ''} ${hasPad ? 'has-pad' : ''}">
           <header><h2>${esc(game)}${tabs ? '' : ' 설정'}</h2>${tabs}<button type="button" data-b="reset"></button></header>
-          <div class="keys"><p class="say" aria-live="polite"></p><div class="pic"></div><p class="groups"></p></div>
+          <div class="keys"><div class="key-notes"><span role="status"></span><button type="button" data-b="undo" hidden>이전 키 복원</button></div><p class="say" aria-live="polite"></p><div class="pic"></div><p class="groups"></p></div>
           <div class="pad" hidden></div><div class="set"></div>`
         + '<footer><button type="button" data-b="close" class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>완료</button><small></small></footer></dialog>';
       document.documentElement.appendChild(host);
@@ -2398,7 +2457,8 @@ window.GBKeys = (function () {
       if (dlg.open) dlg.close();
       host.remove();
       thaw();
-      setup.hold(false);
+      if (sdk) window.MaruSdkControls?.panel(false);
+      else setup.hold(false);
       if (!relock || !lastLock || !lastLock[0].isConnected) return;
       try { const r = lockWith.apply(lastLock[0], lastLock[1]); if (r && r.catch) r.catch(() => {}); } catch (e) { /* 게임의 "눌러서 계속" 화면으로 */ }
     }
@@ -2419,14 +2479,18 @@ window.GBKeys = (function () {
       if (tab === 'setup') return drawSetup();
       const now = rows(), can = canSet();
       seen = JSON.stringify(now);
-      q('.pic').innerHTML = html(now, { pick: can, armed });
+      q('[data-b=undo]').hidden = !can || !!armed || !(own() ? ownBackup : backup).length;
+      q('.key-notes span').textContent = !persisted ? '저장이 막혀 이번에만 적용돼요.' :
+        !own() && moved.length ? '내 키를 유지하고 겹친 동작만 옮겼어요. ' +
+          moved.map((slot) => find(map[slot]) + ' → ' + nameOf(map[slot])).join(' · ') : sdk && help ? '기본 조작  ' + help : '';
+      q('.pic').innerHTML = html(now, { pick: can, armed, keyboardOnly: sdk });
       if (!panel.root.activeElement) q('[data-b=close]').focus(); // 누른 그림이 새로 그려져서 사라졌을 때
       q('.say').className = `say ${armed ? 'wait' : text ? kind : ''}`;
-      q('.say').textContent = armed ? `${text ? `${text} ` : ''}“${find(armed)}”에 쓸 새 키나 마우스 버튼을 누르세요` : text || (can ? '바꾸고 싶은 키를 마우스로 누르세요' : '이 게임의 조작법이에요');
+      q('.say').textContent = armed ? `${text ? `${text} ` : ''}“${find(armed)}”에 쓸 새 ${sdk ? '키를' : '키나 마우스 버튼을'} 누르세요` : text || (can ? '바꾸고 싶은 키를 마우스로 누르세요' : '이 게임의 조작법이에요');
       const names = { move: '움직이기', body: '몸', act: '행동' }, has = Object.keys(names).filter((g) => now.some((r) => r.group === g));
       q('.groups').innerHTML = has.length > 1 ? has.map((g) => `<span class="${g}">${names[g]}</span>`).join('') : '';
       const rs = q('[data-b=reset]');
-      rs.hidden = !can || (!armed && !own() && !Object.keys(map).length);
+      rs.hidden = !can || (!armed && !own() && !Object.keys(preferred).length);
       rs.textContent = armed ? '그만두기' : sure ? '정말 기본 키로?' : '기본 키로';
       rs.className = sure ? 'sure' : '';
     }
@@ -2469,6 +2533,12 @@ window.GBKeys = (function () {
     function act({ dataset: d }) {
       if (d.b === 'close') return close();
       if (d.b === 'reset') return reset();
+      if (d.b === 'undo' && tab === 'keys' && own() && canSet()) return restoreList();
+      if (d.b === 'undo' && tab === 'keys' && !own() && backup.length) {
+        save(backup.shift(), false);
+        sure = 0;
+        return draw('이전 키 배치를 복원했어요.');
+      }
       if (d.pin || d.action || d.pad) { sure = 0; return pad.click(d); }
       if (d.b) { panel.dlg.style.minHeight = `${panel.dlg.offsetHeight}px`; tab = d.b; armed = ''; sure = 0; return draw(); } // 탭을 바꿔도 창이 줄거나 움직이지 않게
       if (d.g) setup.setGfx(d.g === 'auto' ? 'auto' : +d.g);
@@ -2483,15 +2553,28 @@ window.GBKeys = (function () {
         const r = window.GB_SETKEY(from, to);
         if (typeof r === 'string') return draw(r);
       } else if (to !== from) {
-        if (!OKKEY.test(to) && !slots.has(to)) return draw('그 키는 쓸 수 없어요.');
-        const at2 = (code) => [...slots].find((s) => (map[s] || s) === code), m = { ...map, [at2(from)]: to };
-        if (at2(to)) m[at2(to)] = from;
-        save(goodMap(base, m));
+        if ((sdk && to.startsWith('Mouse')) || (!OKKEY.test(to) && !slots.has(to))) return draw('그 키는 쓸 수 없어요.');
+        const at2 = (code) => [...slots].find((s) => (map[s] || s) === code);
+        // 지금 없는 동작의 설정은 다른 버전에서 다시 쓸 수 있게 보존한다.
+        const next = { ...preferred };
+        const put = (slot, code) => {
+          if (!slot) return;
+          if (slot === code) delete next[slot]; else next[slot] = code;
+        };
+        put(at2(from), to);
+        put(at2(to), from);
+        save(next);
       }
       armed = '';
       draw(to === from ? '' : `바꿨어요: ${who} → ${nameOf(to)}${other ? `, ${other} → ${nameOf(from)}` : ''}`);
     }
-    function save(m) { map = m; flip(); write(game, Object.keys(m).length ? { map: m } : null); }
+    function save(next, remember = true) {
+      if (remember) backup = [preferred, ...backup].slice(0, 8);
+      preferred = next;
+      ({ map, moved } = goodMap(base, preferred));
+      flip();
+      persisted = write(game, { map: preferred, backup });
+    }
     function reset() {
       if (armed) { armed = ''; return draw(); }
       if (!sure) {
@@ -2563,7 +2646,7 @@ window.GBKeys = (function () {
     }
     function drawHint() {
       const all = rows(), now = JSON.stringify(all), few = shown();
-      if (now !== hint.seen) hint.root.innerHTML = `<style>${HINT}</style><div>${few.map((r) => `<span class="${r.group}">${caps(r).map((c) => `<b>${esc(c)}</b>`).join('')}${esc(short(r.label))}</span>`).join('')}<span><b>F1</b>${few.length === all.length ? '조작법' : '조작법 모두'}</span></div>`;
+      if (now !== hint.seen) hint.root.innerHTML = `<style>${HINT}</style><div>${!own() && moved.length ? '<span>내 키 유지 · 겹친 키는 F1에서 확인</span>' : ''}${few.map((r) => `<span class="${r.group}">${caps(r).map((c) => `<b>${esc(c)}</b>`).join('')}${esc(short(r.label))}</span>`).join('')}<span><b>F1</b>${few.length === all.length ? '조작법' : '조작법 모두'}</span></div>`;
       hint.seen = now;
       place(hint.root.querySelector('div').getBoundingClientRect());
     }
@@ -2579,7 +2662,7 @@ window.GBKeys = (function () {
       if (tops.length) hint.host.style.bottom = `${innerHeight - Math.min(...tops) + 12}px`;
     }
     function showHint() {
-      if (coarse || hint || panel || window.__gbPlaying || !rows().length || Object.values(known()).includes(controls)) return;
+      if (sdk || coarse || hint || panel || window.__gbPlaying || !rows().length || Object.values(known()).includes(controls)) return;
       const host = document.createElement('gb-hint');
       hint = { host, root: host.attachShadow({ mode: 'open' }), seen: '', away: false, from: 0, did: new Set(), poll: every(drawHint, 400) }; // 야자는 조금 뒤에 자기 키를 알려 준다
       document.documentElement.appendChild(host);
@@ -2605,11 +2688,14 @@ window.GBKeys = (function () {
       if (few.every((r) => hint.did.has(r.label) || free(r))) wait(hideHint, Math.max(0, LEAST - (performance.now() - hint.from)));
     }
     addEventListener('DOMContentLoaded', () => { try { if (window.frameElement?.dataset.keys === 'first') showHint(); } catch (e) { /* 놀기가 아닌 곳 */ } });
-    Object.assign(api, { open, close, openSetup: () => open({ to: 'setup' }), toggle: (to) => (panel ? close() : open({ to })), can: () => !coarse && rows().length > 0 });
+    Object.assign(api, { open, close, toggle: (to) => (panel ? close() : open({ to })), can: () => (sdk || !coarse) && rows().length > 0 });
+    if (sdk) api.bindings = () => Object.fromEntries([...slots].map((slot) => [slot, map[slot] || slot]));
+    else api.openSetup = () => open({ to: 'setup' });
     addEventListener('load', () => wait(rows, 1500)); // 스스로 저장하는 게임의 키를 적어 둔다 (게임 소개에서도 보이게)
   }
   const PANEL = ':host{all:initial}*{box-sizing:border-box}dialog{width:min(1060px,94vw);max-width:none;max-height:96vh;margin:auto;padding:22px 30px 20px;border:0;border-radius:22px;box-shadow:0 0 0 1px rgba(255,255,255,.1),0 24px 70px rgba(0,0,0,.6);background:#191b1c;color:#f0f2f1;font-family:"Pretendard Variable",Pretendard,"Malgun Gothic",system-ui,sans-serif;overflow:auto;user-select:none;cursor:default;outline:0}dialog::backdrop{background:rgba(6,7,8,.72)}'
     + 'header{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:44px}h2{margin:0;font-size:26px;font-weight:800}p{margin:0}'
+    + '.key-notes{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#9ee4c5;font-size:15px;line-height:1.45;flex-wrap:wrap}.key-notes:has(span:empty):has(button[hidden]){display:none}.key-notes button{font-size:14px;padding:8px 12px;margin-left:auto}.key-notes span{flex:1;min-width:140px;overflow-wrap:anywhere}'
     + '.say{margin:10px 0 18px;padding:11px 18px;border-radius:13px;background:#232628;font-size:20px;font-weight:700;line-height:1.4;text-align:center}.say.wait{background:#f0f2f1;color:#161a18}.say.ok{background:#1d3529;color:#a5e8c3}.say.warn{background:#43262a;color:#ffd0d0}'
     + '.pic svg{max-height:max(170px,calc(96vh - 330px))}.pic [data-c]{outline:0}.pic .c:not(.dim)[data-c],.wait~.pic [data-c]{cursor:pointer}.pic .c:not(.dim)[data-c]:hover,.pic [data-c]:focus-visible{filter:brightness(1.14)}.wait~.pic .dim[data-c]:hover{filter:brightness(1.6)}.pic [data-c]:focus-visible rect:last-of-type,.pic [data-c]:focus-visible path{stroke:#fff;stroke-width:3}'
     + '.pic .now rect,.pic .now path{stroke:#fff;stroke-width:3.5}.pic .now{animation:now .5s ease-in-out infinite alternate}@keyframes now{to{filter:brightness(1.28)}}@media (prefers-reduced-motion:reduce){.pic .now{animation:none}}'
@@ -3003,12 +3089,17 @@ window.GBKeys = (function () {
   }
 
   // ui/app/core/modal.js
-  function showModal(html, closable) {
+  var onClose;
+  function showModal(html, closable, cleanup) {
+    onClose?.();
+    onClose = cleanup;
     $("modalBody").innerHTML = html;
     $("modal").classList.remove("hidden");
     if (closable && $("closeM")) $("closeM").onclick = hideModal;
   }
   function hideModal() {
+    onClose?.();
+    onClose = void 0;
     $("modal").classList.add("hidden");
   }
 
@@ -3786,13 +3877,13 @@ window.GBKeys = (function () {
   function drawControlsButton() {
     const k = keysIn();
     const setup = !!k?.openSetup;
-    const keys = setup ? k.can() : !!playing?.controls;
+    const keys = k ? k.can() : !!playing?.controls;
     const button = $("pvSetBtn");
     button.classList.toggle("hidden", !setup && !keys);
     button.querySelector("use").setAttribute("href", keys ? "#i-keyboard" : "#i-gear");
     button.lastElementChild.textContent = setup ? keys ? "조작법 · 설정" : "설정" : "조작법";
     button.setAttribute("aria-label", button.lastElementChild.textContent);
-    button.title = setup ? keys ? "키보드 · 마우스 · 조이스틱 · 소리 · 그래픽 (F1)" : "소리 · 그래픽" : "조작법 보기";
+    button.title = setup ? keys ? "키보드 · 마우스 · 조이스틱 · 소리 · 그래픽 (F1)" : "소리 · 그래픽" : k ? "키보드 · 조이스틱 (F1)" : "조작법 보기";
   }
   function openKeys() {
     const k = keysIn();
@@ -6867,6 +6958,93 @@ ${input.value}` : t;
     phone.addEventListener("change", placeTalk);
   }
 
+  // ui/app/materials/find-sound.js
+  function findSound(online) {
+    const project = state.project;
+    let sequence = 0, playing2 = null;
+    const stop = () => {
+      sequence++;
+      if (playing2) playing2.textContent = "미리 듣기";
+      playing2 = null;
+      stopSound();
+    };
+    showModal(
+      `<div class="newGameHead"><h3>효과음 찾기</h3>
+ <button class="btn btn-icon btn-ghost" id="closeM" aria-label="닫기">${ic("x")}</button></div>
+ <p class="hint">소리를 들어 보고 부탁에 넣어 보세요. 보내기 전까지 게임은 그대로예요.</p>
+ <form id="soundSearch" class="new"><input type="search" aria-label="소리 이름" maxlength="60" placeholder="박수, 호루라기, bell" autocomplete="off">
+ <button class="btn" type="submit">${ic("search")}찾기</button></form>
+ ${online ? '<label class="soundOnline"><input type="checkbox" id="soundOnline"> Wikimedia Commons에서도 찾기</label><p class="hint">체크하면 검색어가 전송돼요. 개인 정보 없이 소리 이름만 적어 주세요.</p>' : ""}
+ <div class="modelResults" id="soundResults" aria-live="polite"></div>`,
+      true,
+      stop
+    );
+    const form = $("soundSearch"), field = form.querySelector("input"), results = $("soundResults"), more = $("soundOnline");
+    const active = (n) => sequence === n && form.isConnected && project === state.project && !$("modal").classList.contains("hidden");
+    field.focus();
+    const listen2 = async (button, it) => {
+      const same = playing2 === button;
+      stop();
+      if (same) return;
+      const n = sequence;
+      playing2 = button;
+      button.textContent = "불러오는 중";
+      try {
+        await sndCtx().resume();
+        const r = await net.get("/api/sound-preview?id=" + enc(it.id));
+        if (!active(n)) return;
+        if (!r.audio) throw Error(r.error || "소리를 불러오지 못했어요.");
+        const bytes = Uint8Array.from(atob(r.audio), (c) => c.charCodeAt(0));
+        const buf = await decodeSound(new Blob([bytes]));
+        if (!active(n)) return;
+        button.textContent = "멈추기";
+        playSound(buf, {
+          end: () => {
+            button.textContent = "미리 듣기";
+            if (playing2 === button) playing2 = null;
+          }
+        });
+      } catch (e) {
+        if (active(n)) {
+          stop();
+          button.closest(".soundHit").querySelector(".soundError").textContent = e.message;
+        }
+      }
+    };
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      stop();
+      const n = sequence, q = field.value.trim(), external = more?.checked && !!q;
+      results.textContent = "소리를 찾고 있어요…";
+      try {
+        const r = await net.get("/api/sound-search?q=" + enc(q) + (external ? "&online=1" : ""));
+        if (!active(n)) return;
+        if (r.error) throw Error(r.error);
+        results.innerHTML = (r.warning ? '<p class="hint">' + escapeHtml(r.warning) + "</p>" : "") + (r.items.length ? r.items.map(
+          (it) => `<div class="modelHit soundHit"><div><b>${escapeHtml(it.name)}</b>
+ <small>${[it.providerName, it.license, it.author].filter(Boolean).map(escapeHtml).join(" · ")}</small><small class="soundError"></small></div>
+ <div class="soundActions"><button class="btn btn-sm">미리 듣기</button><button class="btn btn-sm">부탁에 넣기</button></div></div>`
+        ).join("") : "<p>다른 낱말이나 영어로 찾아보세요.</p>");
+        results.querySelectorAll(".soundHit").forEach((row, i) => {
+          const [preview2, add] = row.querySelectorAll("button"), it = r.items[i];
+          preview2.onclick = () => listen2(preview2, it);
+          add.onclick = () => {
+            if (project !== state.project) return;
+            const input2 = $("input");
+            input2.value += (input2.value.trim() ? "\n" : "") + "창고에서 “" + it.name + "” 효과음(" + it.id + ")을 찾아 게임에 넣어 줘.";
+            input2.dispatchEvent(new Event("input", { bubbles: true }));
+            hideModal();
+            layout.tab("chat");
+            input2.focus();
+          };
+        });
+      } catch (e2) {
+        if (active(n)) results.textContent = e2.message || "다시 찾아 주세요.";
+      }
+    };
+    form.requestSubmit();
+  }
+
   // ui/app/materials/find-model.js
   function findModel() {
     const project = state.project;
@@ -6971,6 +7149,7 @@ ${input.value}` : t;
     const project = state.project, seq = ++box.seq;
     if (box.project !== project) Object.assign(box, { project, items: null, code: false, shots: {}, kind: "all" });
     if (!box.items) {
+      $("bxSound").classList.add("hidden");
       $("bxFind").classList.add("hidden");
       $("boxChips").innerHTML = "";
       $("boxList").innerHTML = '<p class="bxsay">재료를 모으는 중…</p>';
@@ -6986,9 +7165,17 @@ ${input.value}` : t;
       if (!box.items) $("boxList").innerHTML = `<p class="bxsay">재료 상자를 못 열었어요: ${escapeHtml(r.error)}</p>`;
       return;
     }
+    $("bxSound").classList.toggle("hidden", !r.soundSearch);
     $("bxFind").classList.toggle("hidden", !r.modelSearch);
-    const same = box.modelSearch === !!r.modelSearch && JSON.stringify([box.items, box.code, box.shots]) === JSON.stringify([r.items, !!r.code, r.shots || {}]);
-    Object.assign(box, { modelSearch: !!r.modelSearch, items: r.items, code: !!r.code, shots: r.shots || {} });
+    const same = box.soundSearch === !!r.soundSearch && box.soundOnline === !!r.soundOnline && box.modelSearch === !!r.modelSearch && JSON.stringify([box.items, box.code, box.shots]) === JSON.stringify([r.items, !!r.code, r.shots || {}]);
+    Object.assign(box, {
+      soundSearch: !!r.soundSearch,
+      soundOnline: !!r.soundOnline,
+      modelSearch: !!r.modelSearch,
+      items: r.items,
+      code: !!r.code,
+      shots: r.shots || {}
+    });
     if (box.code && !scene.on)
       needGame().catch(() => {
         const w = $("boxList").querySelector(".bxwait");
@@ -7052,11 +7239,12 @@ ${input.value}` : t;
       "캐릭터와 장면 꺼내기",
       "게임 속 캐릭터와 장면을 여기에서 볼 수 있게 해 달라고 해요"
     );
-    $("boxList").innerHTML = hot + wait + (items.length ? kinds.filter(([k]) => box.kind === "all" || box.kind === k).map(part).join("") + (box.code || box.kind !== "all" ? "" : `<div class="bxways one">${take}</div>`) : ask || wait ? "" : `<div class="bxempty"><b>아직 꺼내 놓은 재료가 없어요</b><p>이 게임은 캐릭터와 소리를 코드로 만들어서 파일이 따로 없어요.</p><div class="bxways">${box.code ? "" : take}${way("bxPoint", "pin", "게임 화면에서 고르기", "게임을 멈추고 고치고 싶은 곳을 눌러요")}${box.modelSearch ? way("bxFindEmpty", "search", "3D 모델 찾기", "외부 창고에서 물건을 찾아 AI에게 부탁해요") : ""}${way("bxNew", "plus", "새로 만들기", "3D · 그림 · 소리를 만들어 달라고 하거나, 소리를 직접 녹음해요")}</div></div>`);
+    $("boxList").innerHTML = hot + wait + (items.length ? kinds.filter(([k]) => box.kind === "all" || box.kind === k).map(part).join("") + (box.code || box.kind !== "all" ? "" : `<div class="bxways one">${take}</div>`) : ask || wait ? "" : `<div class="bxempty"><b>아직 꺼내 놓은 재료가 없어요</b><p>이 게임은 캐릭터와 소리를 코드로 만들어서 파일이 따로 없어요.</p><div class="bxways">${box.code ? "" : take}${way("bxPoint", "pin", "게임 화면에서 고르기", "게임을 멈추고 고치고 싶은 곳을 눌러요")}${box.modelSearch ? way("bxFindEmpty", "search", "3D 모델 찾기", "외부 창고에서 물건을 찾아 AI에게 부탁해요") : ""}${box.soundSearch ? way("bxSoundEmpty", "search", "효과음 찾기", "소리를 미리 듣고 AI에게 부탁해요") : ""}${way("bxNew", "plus", "새로 만들기", "3D · 그림 · 소리를 만들어 달라고 하거나, 소리를 직접 녹음해요")}</div></div>`);
     hydrate($("boxList"));
     if ($("bxHot")) $("bxHot").onclick = () => openLook(ask).catch(() => {
     });
     if ($("bxTake")) $("bxTake").onclick = askTake;
+    if ($("bxSoundEmpty")) $("bxSoundEmpty").onclick = () => findSound(box.soundOnline);
     if ($("bxFindEmpty")) $("bxFindEmpty").onclick = findModel;
     if ($("bxNew")) $("bxNew").onclick = () => askMake();
     if ($("bxPoint"))
@@ -7351,6 +7539,7 @@ ${input.value}` : t;
     $("midBox").onclick = () => {
       if (!box.hide && (!box.on || look.it || scene.on)) openBox();
     };
+    $("bxSound").onclick = () => findSound(box.soundOnline);
     $("bxFind").onclick = findModel;
     $("bxMake").onclick = () => askMake();
     $("lookName").onclick = () => {
@@ -8858,6 +9047,11 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
       <div class="radio"><label><input type="radio" name="search" value="on" ${s2.search !== false ? "checked" : ""}> 켜기</label>
       <label><input type="radio" name="search" value="off" ${s2.search === false ? "checked" : ""}> 끄기</label></div>
       <div class="hint">${s2.searchOff ? "클로드 계정에서 웹 검색이 막혀 있어요. Console → Settings → Capabilities 에서 켠 뒤, 여기서 껐다가 다시 켜 주세요." : `“검색해 줘”라고 부탁하면 지정된 사이트에서 한 번 찾아봐요. 검색 1회 $0.01에 토큰 비용이 더해져요.${s2.provider === "openai" ? " GPT 검색에는 Sol을 사용해요." : ""}${s2.searches ? ` 오늘 ${s2.searches}번 했어요.` : ""}`}</div></div>`}
+    ${"externalSounds" in s2 ? `<div class="field"><label class="h">외부 효과음</label>
+      <div class="radio"><label><input type="radio" name="externalSounds" value="on" ${s2.externalSounds ? "checked" : ""}> 허용</label>
+      <label><input type="radio" name="externalSounds" value="off" ${!s2.externalSounds ? "checked" : ""}> 차단</label></div>
+      <label><input type="checkbox" name="soundOnline" ${s2.soundOnline ? "checked" : ""}> 기본 목록 밖에서도 찾기</label>
+      <div class="hint">외부 효과음과 인터넷 검색을 켜면 짧은 검색어로 Wikimedia Commons의 CC0 소리를 더 찾을 수 있어요. 기본 목록만 쓰면 검색어는 보내지 않아요.</div></div>` : ""}
     ${"externalAssets" in s2 ? `<div class="field"><label class="h">외부 3D 모델</label>
       <div class="radio"><label><input type="radio" name="externalAssets" value="on" ${s2.externalAssets ? "checked" : ""}> 허용</label>
       <label><input type="radio" name="externalAssets" value="off" ${!s2.externalAssets ? "checked" : ""}> 차단</label></div>
@@ -8891,6 +9085,8 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
         mode: document.querySelector("input[name=mode]:checked").value,
         model: document.querySelector("input[name=model]:checked")?.value,
         effort: $("effort").value,
+        soundOnline: document.querySelector("input[name=soundOnline]")?.checked,
+        externalSounds: document.querySelector("input[name=externalSounds]:checked")?.value === "on",
         externalAssets: document.querySelector("input[name=externalAssets]:checked")?.value === "on",
         search: document.querySelector("input[name=search]:checked") ? document.querySelector("input[name=search]:checked").value === "on" : s.search,
         ...$("dadBody").querySelector("input[name=backup]") && {
@@ -8917,7 +9113,7 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
     }
     $("monthlyBudget").onchange = $("effort").onchange = $("budget").onchange = save;
     document.querySelectorAll(
-      "input[name=mode], input[name=model], input[name=search], input[name=externalAssets], input[name=backup]"
+      "input[name=mode], input[name=model], input[name=search], input[name=externalAssets], input[name=externalSounds], input[name=soundOnline], input[name=backup]"
     ).forEach((el) => {
       el.onchange = save;
     });
