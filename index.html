@@ -584,7 +584,11 @@ body.eyes > :not(main), body.eyes main > :not(#playCol), body.eyes .stage > :not
 .pvhint { color: var(--dim); font-size: var(--fs-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pvfam { display: flex; gap: 6px; flex-shrink: 0; }
 /* 나가는 방법 한 줄 (처음 세 번만 잠깐) */
-.pvtip { position: absolute; top: 14px; left: 50%; z-index: 2; padding: 10px 18px; border-radius: 12px; background: rgba(16, 18, 19, .9); font-size: var(--fs-md); font-weight: 600; white-space: nowrap; pointer-events: none; animation: tipIn 4s ease both; }
+#pvControls { margin: auto; padding: 24px; width: min(440px, 92vw); color: #fff; background: #191d20; border: 1px solid #ffffff24; border-radius: 18px; }
+#pvControls::backdrop { background: #0009; }
+#pvControls p { margin: 12px 0 18px; white-space: pre-line; overflow-wrap: anywhere; }
+#pvControls form { text-align: right; }
+.pvtip { position: absolute; max-width: 96vw; text-align: center; top: 14px; left: 50%; z-index: 2; padding: 10px 18px; border-radius: 12px; background: rgba(16, 18, 19, .9); font-size: var(--fs-md); font-weight: 600; white-space: normal; pointer-events: none; animation: tipIn 4s ease both; }
 .pvtip b { color: var(--acc); }
 .playview.bar .pvtip { display: none; }
 @keyframes tipIn { 0%, 100% { opacity: 0; transform: translate(-50%, -12px); } 8%, 88% { opacity: 1; transform: translate(-50%, 0); } }
@@ -1219,6 +1223,7 @@ body:not([data-view=make],[data-view=home]) #setBtn { display: none; }
   <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></symbol>
   <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></symbol>
   <symbol id="i-display" viewBox="0 0 24 24"><path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></symbol>
+  <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6 9h.1M10 9h.1M14 9h.1M18 9h.1M6 12h.1M10 12h.1M14 12h.1M18 12h.1M8 15.5h8"/></symbol>
   <symbol id="i-gear" viewBox="0 0 24 24"><path d="M10.14 5.05L10.50 2.52L13.50 2.52L13.86 5.05L15.60 5.76L17.64 4.23L19.77 6.36L18.24 8.40L18.95 10.14L21.48 10.50L21.48 13.50L18.95 13.86L18.24 15.60L19.77 17.64L17.64 19.77L15.60 18.24L13.86 18.95L13.50 21.48L10.50 21.48L10.14 18.95L8.40 18.24L6.36 19.77L4.23 17.64L5.76 15.60L5.05 13.86L2.52 13.50L2.52 10.50L5.05 10.14L5.76 8.40L4.23 6.36L6.36 4.23L8.40 5.76z"/><circle cx="12" cy="12" r="3"/></symbol>
   <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9L20 8.5"/><path d="M20 3.5v5h-5"/></symbol>
   <symbol id="i-expand" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></symbol>
@@ -1424,10 +1429,11 @@ body:not([data-view=make],[data-view=home]) #setBtn { display: none; }
   <iframe id="playFrame" data-keys="first" aria-label="게임" allow="autoplay; fullscreen; microphone; gamepad"></iframe>
   <div id="pvload" class="pload hidden"></div>
   <div id="pvEdge" class="pvedge"></div>
-  <div id="pvTip" class="pvtip hidden">마우스를 화면 맨 위로 올리면 <b>나가기</b>가 나와요</div>
-  <button id="pvMenu" class="pvmenu" aria-label="메뉴 (나가기 · 설정 · 전체 화면)"><svg class="ic" aria-hidden="true"><use href="#i-more"/></svg></button>
+  <dialog id="pvControls" aria-labelledby="pvControlsHeading"><h2 id="pvControlsHeading">조작법</h2><p></p><form method="dialog"><button class="btn btn-sm">닫기</button></form></dialog>
+  <div id="pvTip" class="pvtip hidden">화면 맨 위에 마우스를 올리면 <b>게임 메뉴</b>가 보여요</div>
+  <button id="pvMenu" class="pvmenu" aria-label="게임 메뉴"><svg class="ic" aria-hidden="true"><use href="#i-more"/></svg></button>
   <div id="pvBar" class="pvbar">
-    <button id="pvBack" class="btn btn-sm"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg>나가기</button>
+    <button id="pvBack" class="btn btn-sm"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg>게임 닫기</button>
     <b id="pvName"></b>
     <div id="pvFam" class="pvfam"></div>
     <span class="pvhint">마우스를 맨 위로 올리면 이 줄이 다시 나와요 · 마우스가 갇히면 Esc</span>
@@ -1447,7 +1453,15 @@ body:not([data-view=make],[data-view=home]) #setBtn { display: none; }
 <div id="zoom" class="zoom hidden"><img id="zoomImg" alt=""></div>
 <div id="askBox" class="ask hidden"></div>
 
-<script>window.GB_BUILD = '9f718581be19';</script>
+<script>window.GB_BUILD = 'b5f7f8f8e80f';
+window.MaruText = { escapeHtml: function escapeHtml(value) {
+  return String(value ?? '').replace(
+    /[&<>"']/g,
+    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
+  );
+}, bare: function bare(value) {
+  return String(value ?? '').replace(/^[\p{Extended_Pictographic}\uFE0F\u200D\s]+/u, '');
+} };</script>
 <script>
 // 공방과 이야기하는 길.
 // - 이 PC(아빠 화면): 공방 서버에 바로 묻는다. 그리고 "아이 접속"을 열면 멀리 있는 아이의 요청을 대신 서버에 전해 준다 (중계).
@@ -1958,7 +1972,7 @@ window.GBKeys = (function () {
   const OKKEY = /^(Key[A-Z]|Digit\d|Numpad\w+|Arrow\w+|Shift(Left|Right)|Space|Tab|Enter|Backspace|CapsLock|Backquote|Minus|Equal|Bracket\w+|Backslash|Semicolon|Quote|Comma|Period|Slash|Insert|Delete|Home|End|PageUp|PageDown|Mouse[0-4])$/;
 
   // ── 그림: 쓰는 키가 있는 쪽만 잘라서 크게 ──
-  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const esc = window.MaruText.escapeHtml;
   const line = (s) => s.split('').map((c) => [codeOf(c.toLowerCase()), 1]);
   const BOARD = [
     [['Backquote', 1], ...line('1234567890-='), ['Backspace', 2]],
@@ -2507,10 +2521,20 @@ window.GBKeys = (function () {
 <script>
 "use strict";
 (() => {
+  // ui/app/core/text.js
+  function escapeHtml(value) {
+    return String(value ?? "").replace(
+      /[&<>"']/g,
+      (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]
+    );
+  }
+  function bare(value) {
+    return String(value ?? "").replace(/^[\p{Extended_Pictographic}\uFE0F\u200D\s]+/u, "");
+  }
+
   // ui/app/core/environment.js
   var $ = (id) => document.getElementById(id);
   var ic = (name) => name === "portal" ? '<svg class="ic" aria-hidden="true"><use href="#i-portal"/><use href="#i-flash" class="flash"/><use href="#i-glint" class="glint"/></svg>' : `<svg class="ic" aria-hidden="true"><use href="#i-${name}"/></svg>`;
-  var bare = (t) => String(t).replace(/^[\p{Extended_Pictographic}\uFE0F\u200D\s]+/u, "");
   var net = window.GBNet.api;
   var host = window.GBNet.host;
   var REMOTE = net.remote;
@@ -2567,12 +2591,8 @@ window.GBKeys = (function () {
     } catch (e) {
     }
   }
-  var esc = (s) => String(s ?? "").replace(
-    /[&<>"']/g,
-    (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]
-  );
   function md(s) {
-    const inline = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>");
+    const inline = (t) => escapeHtml(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>");
     const out = [];
     let list = null;
     for (const line of String(s || "").split("\n")) {
@@ -2670,7 +2690,7 @@ window.GBKeys = (function () {
     el.className = "pop";
     el.setAttribute("role", "menu");
     el.innerHTML = list.map(
-      (m, i) => `<button role="menuitem" data-i="${i}"${m.warn ? ' class="warn"' : ""}>${ic(m.icon)}<span>${esc(m.text)}</span>${m.sel ? ic("check").replace('"ic"', '"ic sel"') : ""}</button>`
+      (m, i) => `<button role="menuitem" data-i="${i}"${m.warn ? ' class="warn"' : ""}>${ic(m.icon)}<span>${escapeHtml(m.text)}</span>${m.sel ? ic("check").replace('"ic"', '"ic sel"') : ""}</button>`
     ).join("");
     document.body.appendChild(el);
     const place = () => {
@@ -2896,7 +2916,7 @@ window.GBKeys = (function () {
     ].filter(Boolean);
     return fam.length > 1 ? fam : [];
   }
-  var originHtml = (p) => p.origin ? `<div class="gorigin" title="본 게임은 그대로 두고, 복사본에서 새 아이디어를 해 보는 중이에요">${ic("flask")}<b>${esc(p.origin.project)}</b>${p.origin.v ? ` v${p.origin.v}` : ""}에서 갈라진 실험</div>` : "";
+  var originHtml = (p) => p.origin ? `<div class="gorigin" title="본 게임은 그대로 두고, 복사본에서 새 아이디어를 해 보는 중이에요">${ic("flask")}<b>${escapeHtml(p.origin.project)}</b>${p.origin.v ? ` v${p.origin.v}` : ""}에서 갈라진 실험</div>` : "";
   var hydrate = (root) => root.querySelectorAll("img[data-src]").forEach(
     (im) => net.imgSrc(im.dataset.src).then((s) => {
       if (s) im.src = s;
@@ -2909,9 +2929,9 @@ window.GBKeys = (function () {
   };
   var myPlay = (p) => {
     const me = (p.played || []).find((x) => x.who === myName());
-    return me && me.ms >= 6e4 ? `<span class="ptime" title="${esc(p.played.map((x) => `${x.who} ${playText(x.ms)}`).join("\n"))}">${ic("clock")}${playText(me.ms)}</span>` : "";
+    return me && me.ms >= 6e4 ? `<span class="ptime" title="${escapeHtml(p.played.map((x) => `${x.who} ${playText(x.ms)}`).join("\n"))}">${ic("clock")}${playText(me.ms)}</span>` : "";
   };
-  var playRows = (list, max) => `<div class="ptlist${max || list.length > 1 ? "" : " alone"}">${list.map((x) => `<div class="ptrow"><b>${esc(x.who)}</b><span class="ptbar"><i style="width:${Math.max(2, x.ms / (max || list[0].ms) * 100)}%"></i></span><span class="pth">${playText(x.ms)}</span><small>${esc(dayText(x.last))}</small></div>`).join("")}</div>`;
+  var playRows = (list, max) => `<div class="ptlist${max || list.length > 1 ? "" : " alone"}">${list.map((x) => `<div class="ptrow"><b>${escapeHtml(x.who)}</b><span class="ptbar"><i style="width:${Math.max(2, x.ms / (max || list[0].ms) * 100)}%"></i></span><span class="pth">${playText(x.ms)}</span><small>${escapeHtml(dayText(x.last))}</small></div>`).join("")}</div>`;
 
   // ui/app/home/cover.js
   var actions;
@@ -2959,14 +2979,14 @@ window.GBKeys = (function () {
   }
   function lettering(title, font, ratio, tall) {
     const t = splitTitle(title, ratio, tall);
-    return `<span class="cvt" data-f="${font}" style="--n:${t.n.toFixed(2)};--l:${t.lines.length}">${t.lines.map(esc).join("<br>")}</span>`;
+    return `<span class="cvt" data-f="${font}" style="--n:${t.n.toFixed(2)};--l:${t.lines.length}">${t.lines.map(escapeHtml).join("<br>")}</span>`;
   }
   function coverHtml(p, o = {}) {
     const font = fontOf(p), pic = p.b64 || p.thumb ? thumbHtml(p) : "";
     const inner = `${pic}${lettering(titleOf(p), font, o.ratio || 16 / 9, o.tall)}`;
     const say = `${titleOf(p)} ${o.act === "make" ? "이어서 만들기" : "놀기"}`;
-    return `<div class="cover${o.cls ? ` ${o.cls}` : ""}"${font === "brush" ? ' data-at="top"' : ""} data-p="${esc(p.name)}" style="${o.style || ""}${p.cover?.at >= 0 ? `;--at:${p.cover.at}%` : ""}">
-    ${o.act ? `<button class="cvgo" data-act="${o.act}" aria-label="${esc(say)}">${inner}</button>` : `<div class="cvgo">${inner}</div>`}${o.tag ? `<span class="cvtag">${o.tag}</span>` : ""}${o.btns || ""}</div>`;
+    return `<div class="cover${o.cls ? ` ${o.cls}` : ""}"${font === "brush" ? ' data-at="top"' : ""} data-p="${escapeHtml(p.name)}" style="${o.style || ""}${p.cover?.at >= 0 ? `;--at:${p.cover.at}%` : ""}">
+    ${o.act ? `<button class="cvgo" data-act="${o.act}" aria-label="${escapeHtml(say)}">${inner}</button>` : `<div class="cvgo">${inner}</div>`}${o.tag ? `<span class="cvtag">${o.tag}</span>` : ""}${o.btns || ""}</div>`;
   }
   async function editCover(name) {
     const title = "<h3>표지 바꾸기</h3>", STEP = 24, p = projects.find((x) => x.name === name);
@@ -2974,7 +2994,7 @@ window.GBKeys = (function () {
     const r = await net.get(`/api/card?project=${enc(name)}`).catch((e) => ({ error: e.message }));
     if (r.error || !p)
       return showModal(
-        `${title}<p>${esc(r.error || "그런 게임이 없어요")}</p><div class="btns"><button class="btn" id="closeM">닫기</button></div>`,
+        `${title}<p>${escapeHtml(r.error || "그런 게임이 없어요")}</p><div class="btns"><button class="btn" id="closeM">닫기</button></div>`,
         true
       );
     const now = { title: titleOf(p), font: fontOf(p) };
@@ -2985,9 +3005,9 @@ window.GBKeys = (function () {
     <div class="cvedit">
       <div id="cvNow">${look2()}</div>
       <div${r.covers ? "" : ' class="hidden"'}>
-        <div class="field"><label class="h" for="cvTitle">표지에 쓸 제목</label><input type="text" id="cvTitle" maxlength="30" value="${esc(now.title)}"></div>
+        <div class="field"><label class="h" for="cvTitle">표지에 쓸 제목</label><input type="text" id="cvTitle" maxlength="30" value="${escapeHtml(now.title)}"></div>
         <div class="field"><label class="h">글씨</label><div class="fonts" id="cvFonts">${Object.entries(FONTS).map(
-        ([k, say]) => `<button data-f="${k}" title="${say}" aria-label="${say}" aria-pressed="${k === now.font}"><span class="cvt" data-f="${k}">${esc([...titleOf(p).replace(/\s/g, "")].slice(0, 4).join(""))}</span></button>`
+        ([k, say]) => `<button data-f="${k}" title="${say}" aria-label="${say}" aria-pressed="${k === now.font}"><span class="cvt" data-f="${k}">${escapeHtml([...titleOf(p).replace(/\s/g, "")].slice(0, 4).join(""))}</span></button>`
       ).join("")}</div></div>
         <button class="btn btn-play" id="cvSave">이 제목으로</button>
       </div>
@@ -3038,7 +3058,7 @@ window.GBKeys = (function () {
       $("pics").insertAdjacentHTML(
         "beforeend",
         part.map(
-          (f) => `<button data-f="${esc(f)}" title="이 사진으로"><img data-src="/gb-files/${enc(name)}/renders/${f}" alt=""></button>`
+          (f) => `<button data-f="${escapeHtml(f)}" title="이 사진으로"><img data-src="/gb-files/${enc(name)}/renders/${f}" alt=""></button>`
         ).join("")
       );
       $("pics").querySelectorAll("button:not([data-on])").forEach((b) => {
@@ -3484,7 +3504,7 @@ window.GBKeys = (function () {
     if (!REMOTE || !el) return;
     const n = (await fileStore.games()).length;
     el.classList.toggle("hidden", !keeper.now && !n && !keeper.failed.length);
-    el.innerHTML = keeper.now ? `<span class="spin"></span><span>아빠 컴퓨터가 꺼져도 놀 수 있게 게임을 받아 두는 중… <small>${esc(keeper.now)}</small></span>` : keeper.failed.length ? `<span>완성본을 받지 못했어요 (${esc(keeper.failed.join(", "))}). 전에 받아 둔 게임은 그대로예요.</span>` : `<span>게임 <b>${n}개</b>를 ${DEV}에 받아 뒀어요. 아빠 컴퓨터가 꺼져 있어도 ${OPEN} 놀 수 있어요.</span>`;
+    el.innerHTML = keeper.now ? `<span class="spin"></span><span>아빠 컴퓨터가 꺼져도 놀 수 있게 게임을 받아 두는 중… <small>${escapeHtml(keeper.now)}</small></span>` : keeper.failed.length ? `<span>완성본을 받지 못했어요 (${escapeHtml(keeper.failed.join(", "))}). 전에 받아 둔 게임은 그대로예요.</span>` : `<span>게임 <b>${n}개</b>를 ${DEV}에 받아 뒀어요. 아빠 컴퓨터가 꺼져 있어도 ${OPEN} 놀 수 있어요.</span>`;
   }
 
   // ui/app/editor/errors.js
@@ -3500,7 +3520,7 @@ window.GBKeys = (function () {
   // ui/app/player/loading.js
   function cover(el, text) {
     el.classList.toggle("hidden", !text);
-    el.innerHTML = text ? `${text.endsWith("…") ? '<span class="ring"></span>' : ""}<span>${esc(text)}</span>` : "";
+    el.innerHTML = text ? `${text.endsWith("…") ? '<span class="ring"></span>' : ""}<span>${escapeHtml(text)}</span>` : "";
   }
   var loading = (text) => cover($("pload"), text);
   var OPENING = "게임 여는 중…";
@@ -3532,7 +3552,7 @@ window.GBKeys = (function () {
   async function remoteHtml1(name, loading2, ready) {
     const b = await net.get(`/api/bundle?project=${enc(name)}${ready ? "&ready=1" : ""}`);
     if (b.error)
-      return `<!doctype html><meta charset="utf-8"><body style="font-family:sans-serif;padding:24px">${esc(b.error)}</body>`;
+      return `<!doctype html><meta charset="utf-8"><body style="font-family:sans-serif;padding:24px">${escapeHtml(b.error)}</body>`;
     const keys = b.assets.map((a) => a.key);
     if (keys.length) loading2("저장해 둔 게임 파일 여는 중…");
     const have = await fileStore.get(keys);
@@ -3644,11 +3664,26 @@ window.GBKeys = (function () {
       return null;
     }
   };
+  function drawControlsButton() {
+    const k = keysIn();
+    const setup = !!k?.openSetup;
+    const keys = setup ? k.can() : !!playing?.controls;
+    const button = $("pvSetBtn");
+    button.classList.toggle("hidden", !setup && !keys);
+    button.querySelector("use").setAttribute("href", keys ? "#i-keyboard" : "#i-gear");
+    button.lastElementChild.textContent = setup ? keys ? "조작법 · 설정" : "설정" : "조작법";
+    button.title = setup ? keys ? "조작법 보기 · 키 바꾸기 · 소리 · 그래픽 (F1)" : "소리 · 그래픽" : "조작법 보기";
+  }
   function openKeys() {
     const k = keysIn();
     if (k) {
       playFrame.focus();
       k.toggle();
+    } else if (playing?.controls) {
+      const panel = $("pvControls");
+      panel.querySelector("p").textContent = playing.controls.split(" · ").join("\n");
+      if (panel.open) panel.close();
+      else panel.showModal();
     }
   }
   function tellRoom(room) {
@@ -3802,11 +3837,13 @@ window.GBKeys = (function () {
     else
       list = await net.get("/api/projects").then((r) => r.projects || projects).catch(() => projects);
     if (playing !== me) return;
+    me.controls = list.find((p) => p.name === name)?.controls || "";
+    drawControlsButton();
     const fam = familyOf(name, list).filter((p) => p.hasGame !== false);
     if (!fam.length) return;
     box2.innerHTML = fam.map((p) => {
       const v = p.version ?? p.v;
-      return `<button class="famchip${p.name === name ? " on" : ""}" data-n="${esc(p.name)}" title="${esc(p.name)}">${p.origin ? `${ic("flask")}${esc(p.origin.idea || p.name)}` : esc(titleOf(p))}${v ? ` <small>v${v}</small>` : ""}</button>`;
+      return `<button class="famchip${p.name === name ? " on" : ""}" data-n="${escapeHtml(p.name)}" title="${escapeHtml(p.name)}">${p.origin ? `${ic("flask")}${escapeHtml(p.origin.idea || p.name)}` : escapeHtml(titleOf(p))}${v ? ` <small>v${v}</small>` : ""}</button>`;
     }).join("");
     box2.querySelectorAll(".famchip").forEach((b) => {
       b.onclick = () => {
@@ -3815,6 +3852,7 @@ window.GBKeys = (function () {
     });
   }
   function stopPlay() {
+    $("pvControls").close();
     if (!playing) return;
     sendScenes();
     tellRoom(null);
@@ -3867,10 +3905,7 @@ window.GBKeys = (function () {
           listen.call(w, t, touched, { capture: true, passive: true });
       } catch (e) {
       }
-      const k = keysIn(), keys = k?.can();
-      $("pvSetBtn").classList.toggle("hidden", !k?.openSetup);
-      $("pvSetBtn").lastElementChild.textContent = keys ? "조작법 · 설정" : "설정";
-      $("pvSetBtn").title = keys ? "조작법 보기 · 키 바꾸기 · 소리 · 그래픽 (F1)" : "소리 · 그래픽";
+      drawControlsButton();
       if (playing)
         try {
           playFrame.contentWindow.__gbScenes.start();
@@ -3882,7 +3917,7 @@ window.GBKeys = (function () {
     $("pvBack").onclick = async () => {
       const sent = sendScenes();
       if (sent) {
-        pvLoading("나가는 중…");
+        pvLoading("게임을 닫는 중…");
         await Promise.race([sent, sleep(2500)]);
       }
       go(state.playBack || "#/");
@@ -4000,7 +4035,7 @@ window.GBKeys = (function () {
     const has = new Set(list.filter((p) => !p.origin).map((p) => p.name));
     return list.filter((p) => !p.origin || !has.has(p.origin.project));
   };
-  var tagOf = (p) => p.busy ? `${esc(p.busy)}${jo(p.busy, "이", "가")} 고치는 중` : !p.hasGame ? "만드는 중" : p.origin ? `${ic("flask")}실험` : "";
+  var tagOf = (p) => p.busy ? `${escapeHtml(p.busy)}${jo(p.busy, "이", "가")} 고치는 중` : !p.hasGame ? "만드는 중" : p.origin ? `${ic("flask")}실험` : "";
   var leave = (h) => {
     $("gFind").value = "";
     go(h);
@@ -4010,8 +4045,8 @@ window.GBKeys = (function () {
   });
   var actsHtml = (p, size = "") => (p.hasGame ? `<button class="btn${size} btn-play" data-act="play">${ic("portal")}놀기</button>` : "") + (canFix() ? `<button class="btn${size}${p.hasGame ? "" : " btn-play"}" data-act="make">${p.hasGame ? `${ic("wrench")}고치기` : "이어서 만들기"}</button>` : "");
   function gameTile(p, c, r, i, hero) {
-    const act = p.hasGame ? "play" : "make", small = (icon, a, say) => `<button class="btn btn-sm" data-act="${a}" title="${say}" aria-label="${esc(titleOf(p))} ${say}">${ic(icon)}${a === "info" ? "소개" : say}</button>`;
-    const btns = hero ? `<div class="hbtns">${actsHtml(p, " btn-xl")}${canFix() ? `<button class="btn btn-xl" data-act="info" title="게임 소개" aria-label="${esc(titleOf(p))} 소개">${ic("info")}소개</button>` : ""}</div>` : canFix() ? `<div class="cvacts">${p.hasGame ? small("wrench", "make", "고치기") : ""}${small("info", "info", "게임 소개")}</div>` : "";
+    const act = p.hasGame ? "play" : "make", small = (icon, a, say) => `<button class="btn btn-sm" data-act="${a}" title="${say}" aria-label="${escapeHtml(titleOf(p))} ${say}">${ic(icon)}${a === "info" ? "소개" : say}</button>`;
+    const btns = hero ? `<div class="hbtns">${actsHtml(p, " btn-xl")}${canFix() ? `<button class="btn btn-xl" data-act="info" title="게임 소개" aria-label="${escapeHtml(titleOf(p))} 소개">${ic("info")}소개</button>` : ""}</div>` : canFix() ? `<div class="cvacts">${p.hasGame ? small("wrench", "make", "고치기") : ""}${small("info", "info", "게임 소개")}</div>` : "";
     const st = `--c:${c};--r:${r};--i:${i}`;
     return coverHtml(p, {
       cls: hero ? "hero" : "",
@@ -4050,7 +4085,7 @@ window.GBKeys = (function () {
     }
     const rows = [...who].sort((a, b) => b[1] - a[1]).slice(0, 3), total = [...who.values()].reduce((a, b) => a + b, 0);
     return `<div class="tile tplay" ${st}><h2>${ic("clock")}전체 놀이 시간</h2><strong>${playText(total)}</strong>
-    <div class="sum">${rows.map(([n, ms]) => `<div>${esc(n)}<small>${playText(ms)}</small><i style="--v:${Math.round(ms / rows[0][1] * 100)}"></i></div>`).join("")}</div></div>`;
+    <div class="sum">${rows.map(([n, ms]) => `<div>${escapeHtml(n)}<small>${playText(ms)}</small><i style="--v:${Math.round(ms / rows[0][1] * 100)}"></i></div>`).join("")}</div></div>`;
   }
   var newsText = (s) => s.replace(/^[^:]{1,14}:\s*/, "").replace(/^[^ㄱ-힣a-zA-Z0-9]+/, "").replace(/\s+/g, " ");
   function newsTile(list, c, i) {
@@ -4058,7 +4093,7 @@ window.GBKeys = (function () {
     if (!all.length) return "";
     const when = agoText(all[0].news.ts), same = all.filter((p) => agoText(p.news.ts) === when).slice(0, 2);
     return `<div class="tile tnews" style="--c:${c};--pc:2;--i:${i}"><h2>${ic("wrench")}${/전$/.test(when) ? `${when}에` : /일$/.test(when) ? `${when}에` : when} 바뀐 것</h2>
-    <ul>${same.map((p) => `<li><button data-n="${esc(p.name)}"><span class="newsPic">${p.thumb || p.b64 ? thumbHtml(p) : ic("portal")}</span><span><b>${esc(titleOf(p))}</b><small>${esc(newsText(p.news.note))}</small></span>${ic("right")}</button></li>`).join("")}</ul></div>`;
+    <ul>${same.map((p) => `<li><button data-n="${escapeHtml(p.name)}"><span class="newsPic">${p.thumb || p.b64 ? thumbHtml(p) : ic("portal")}</span><span><b>${escapeHtml(titleOf(p))}</b><small>${escapeHtml(newsText(p.news.note))}</small></span>${ic("right")}</button></li>`).join("")}</ul></div>`;
   }
   function updateCard(current, next) {
     if (current.isEqualNode(next)) return;
@@ -4198,7 +4233,7 @@ window.GBKeys = (function () {
     const busy = shelf.offline ? null : shelf.list.find((p) => p.busy);
     const guests = host ? [...host.guests.values()].filter((g2) => g2.ok) : [], g = guests.find((x) => x.project) || guests[0];
     const name = (n) => titleOf(shelf.list.find((p) => p.name === n) || { name: n });
-    $("nowWho").innerHTML = busy ? `<b>${esc(busy.busy)}</b><span>${esc(titleOf(busy))} 고치는 중</span>` : g ? `<b>${esc(g.name)}</b><span>${g.project ? `${esc(name(g.project))} 만들기 화면에 있어요` : "들어와 있어요"}</span>` : "";
+    $("nowWho").innerHTML = busy ? `<b>${escapeHtml(busy.busy)}</b><span>${escapeHtml(titleOf(busy))} 고치는 중</span>` : g ? `<b>${escapeHtml(g.name)}</b><span>${g.project ? `${escapeHtml(name(g.project))} 만들기 화면에 있어요` : "들어와 있어요"}</span>` : "";
     $("bento").querySelectorAll(".cover").forEach((c) => {
       const p = shelf.list.find((x) => x.name === c.dataset.p), say = p ? tagOf(p) : "", el = c.querySelector(".cvtag");
       if (!say) el?.remove();
@@ -4214,14 +4249,14 @@ window.GBKeys = (function () {
   var viewNow = () => localStorage.getItem(VIEW_KEY) === "list" ? "list" : "card";
   var pressed = (box2, key2, v) => box2.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b.dataset[key2] === v));
   function tileHtml(p, s, view, how) {
-    const name = esc(p.name), n = expsOf(p).length, im = `<span class="im">${thumbHtml(p)}</span>`, say = esc(titleOf(p));
+    const name = escapeHtml(p.name), n = expsOf(p).length, im = `<span class="im">${thumbHtml(p)}</span>`, say = escapeHtml(titleOf(p));
     const sub = how === "play" && s.ms >= 6e4 ? `${playText(s.ms)} 놀았어요` : playedWhen(p, s);
     if (view === "list")
       return `<div class="grow"><button class="gtile" data-p="${name}" title="${say}">${im}
-      <span class="tx"><b><span>${say}</span>${badges(p)}${p.origin ? `<span class="badge">${ic("flask")}실험</span>` : n ? `<span class="badge" title="실험 ${n}개">${ic("flask")}${n}</span>` : ""}</b><i class="sub">${esc(sub)}</i><i class="why">${esc(p.intro || "아직 소개가 없어요.")}</i></span>
-      <span class="c">${esc(playedWhen(p, s))}</span><span class="c">${s.ms >= 6e4 ? playText(s.ms) : "–"}</span><span class="c made">${esc(dayText(s.made))}</span></button>
+      <span class="tx"><b><span>${say}</span>${badges(p)}${p.origin ? `<span class="badge">${ic("flask")}실험</span>` : n ? `<span class="badge" title="실험 ${n}개">${ic("flask")}${n}</span>` : ""}</b><i class="sub">${escapeHtml(sub)}</i><i class="why">${escapeHtml(p.intro || "아직 소개가 없어요.")}</i></span>
+      <span class="c">${escapeHtml(playedWhen(p, s))}</span><span class="c">${s.ms >= 6e4 ? playText(s.ms) : "–"}</span><span class="c made">${escapeHtml(dayText(s.made))}</span></button>
     <div class="racts">${p.hasGame ? `<button class="btn btn-sm btn-play rplay" data-go="play" title="바로 놀기" aria-label="${say} 바로 놀기">${ic("portal")}<span>놀기</span></button>` : ""}${canFix() ? `<button class="btn btn-sm btn-icon rfix" data-go="make" title="${p.hasGame ? "고치기" : "이어서 만들기"}" aria-label="${say} ${p.hasGame ? "고치기" : "이어서 만들기"}">${ic("wrench")}</button>` : ""}</div></div>`;
-    return `<button class="gtile" data-p="${name}" title="${say}">${im}<b>${say}</b><i>${esc(sub)}</i>${p.hasGame ? "" : '<span class="mark wip">만드는 중</span>'}${p.origin ? `<span class="mark">${ic("flask")}</span>` : n ? `<span class="mark" title="실험 ${n}개">${ic("flask")}${n}</span>` : ""}</button>`;
+    return `<button class="gtile" data-p="${name}" title="${say}">${im}<b>${say}</b><i>${escapeHtml(sub)}</i>${p.hasGame ? "" : '<span class="mark wip">만드는 중</span>'}${p.origin ? `<span class="mark">${ic("flask")}</span>` : n ? `<span class="mark" title="실험 ${n}개">${ic("flask")}${n}</span>` : ""}</button>`;
   }
   function drawTiles(joining = false) {
     const q = $("gFind").value.trim(), how = sortNow(), view = viewNow(), grid = $("gameGrid");
@@ -4237,7 +4272,7 @@ window.GBKeys = (function () {
     $("gSort").classList.toggle("hidden", folded);
     grid.classList.toggle("finding", !!q);
     grid.classList.toggle("list", view === "list");
-    const html = (view === "list" && rows.length ? '<div class="ghead" aria-hidden="true"><span>게임</span><span>마지막으로</span><span>논 시간</span><span class="made">만든 날</span></div>' : "") + rows.slice(0, folded && !q ? few : void 0).map(({ p, s }) => tileHtml(p, s, view, how)).join("") + (canFold && !q ? `<button class="btn morebtn" id="gMore" aria-expanded="${!folded}">${folded ? `모든 게임 ${rows.length}개 보기${ic("down")}` : `접기${ic("up")}`}</button>` : "") || `<div class="noGames"><b>그런 이름의 게임이 없어요</b><span>'${esc(q)}'</span><button class="btn" id="gClear">모든 게임 보기</button></div>`;
+    const html = (view === "list" && rows.length ? '<div class="ghead" aria-hidden="true"><span>게임</span><span>마지막으로</span><span>논 시간</span><span class="made">만든 날</span></div>' : "") + rows.slice(0, folded && !q ? few : void 0).map(({ p, s }) => tileHtml(p, s, view, how)).join("") + (canFold && !q ? `<button class="btn morebtn" id="gMore" aria-expanded="${!folded}">${folded ? `모든 게임 ${rows.length}개 보기${ic("down")}` : `접기${ic("up")}`}</button>` : "") || `<div class="noGames"><b>그런 이름의 게임이 없어요</b><span>'${escapeHtml(q)}'</span><button class="btn" id="gClear">모든 게임 보기</button></div>`;
     renderCards(grid, html, joining);
     if ($("gClear"))
       $("gClear").onclick = () => {
@@ -4280,10 +4315,10 @@ window.GBKeys = (function () {
     if (!p) return;
     const exps = expsOf(p);
     showModal(`<div class="gsheet">${coverHtml(p)}
-    <div class="gmeta">${badges(p)}<span>${esc(playedWhen(p, statOf(p)))}</span>${myPlay(p)}</div>${originHtml(p)}
-    <p class="intro">${esc(p.intro || "아직 소개가 없어요.")}</p>
+    <div class="gmeta">${badges(p)}<span>${escapeHtml(playedWhen(p, statOf(p)))}</span>${myPlay(p)}</div>${originHtml(p)}
+    <p class="intro">${escapeHtml(p.intro || "아직 소개가 없어요.")}</p>
     <div class="gacts">${actsHtml(p, " btn-lg")}</div>
-    ${exps.length ? `<h4>이 게임의 실험 ${exps.length}개</h4><div class="dexps">${exps.map((x) => `<button class="xchip" data-n="${esc(x.name)}">${ic("flask")}${esc(x.origin.idea || x.name)}</button>`).join("")}</div>` : ""}
+    ${exps.length ? `<h4>이 게임의 실험 ${exps.length}개</h4><div class="dexps">${exps.map((x) => `<button class="xchip" data-n="${escapeHtml(x.name)}">${ic("flask")}${escapeHtml(x.origin.idea || x.name)}</button>`).join("")}</div>` : ""}
     <div class="btns">${canFix() ? `<button class="btn" data-act="info">${ic("info")}게임 소개</button>` : ""}<button class="btn" id="closeM">닫기</button></div></div>`);
     if (!inSheet()) history.pushState({ gbSheet: 1 }, "");
     const box2 = $("modalBody");
@@ -4575,8 +4610,8 @@ ${input.value}` : t;
   }
   function drawAttach() {
     $("attach").innerHTML = state.attach.map(
-      (a, i) => a.dataUrl ? `<div class="a"><img src="${a.dataUrl}" alt="" title="${esc(a.name || "")}"><button data-i="${i}" aria-label="빼기">${ic("x")}</button></div>` : `<div class="a file" title="${esc(a.name)}">${ic(a.icon)}<span>${esc(a.name)}</span><button data-i="${i}" aria-label="빼기">${ic("x")}</button></div>`
-    ).join("") + (state.warn ? `<div class="warn">${esc(state.warn)}</div>` : "");
+      (a, i) => a.dataUrl ? `<div class="a"><img src="${a.dataUrl}" alt="" title="${escapeHtml(a.name || "")}"><button data-i="${i}" aria-label="빼기">${ic("x")}</button></div>` : `<div class="a file" title="${escapeHtml(a.name)}">${ic(a.icon)}<span>${escapeHtml(a.name)}</span><button data-i="${i}" aria-label="빼기">${ic("x")}</button></div>`
+    ).join("") + (state.warn ? `<div class="warn">${escapeHtml(state.warn)}</div>` : "");
     $("attach").querySelectorAll("button").forEach(
       (b) => b.onclick = () => {
         state.attach.splice(Number(b.dataset.i), 1);
@@ -6368,7 +6403,7 @@ ${input.value}` : t;
     lookBox.dataset.what = what;
     $("lookTitle").textContent = d.title;
     $("lookName").classList.toggle("hidden", !it.mat || !!it.mat.art);
-    $("lookTabs").innerHTML = d.models.length > 1 ? d.models.map((m, i) => `<button data-i="${i}"${i ? "" : ' class="on"'}>${esc(m.label)}</button>`).join("") : "";
+    $("lookTabs").innerHTML = d.models.length > 1 ? d.models.map((m, i) => `<button data-i="${i}"${i ? "" : ' class="on"'}>${escapeHtml(m.label)}</button>`).join("") : "";
     $("lookTabs").querySelectorAll("button").forEach((b) => b.onclick = () => pickLook(Number(b.dataset.i)));
     $("lookTabs").classList.toggle("hidden", d.models.length < 2);
     $("lookClips").innerHTML = "";
@@ -6441,7 +6476,7 @@ ${input.value}` : t;
   }
   function drawClips(d) {
     const names = (d.clips || []).slice(0, 16);
-    $("lookClips").innerHTML = names.length ? `<button class="on" id="lookPause" title="움직임 멈추기 · 다시 움직이기" aria-label="움직임 멈추기 · 다시 움직이기">${ic("pause")}</button><button id="lookSlow" title="천천히 움직이기" aria-label="천천히 움직이기">${ic("slow")}</button>${names.length > 1 ? names.map((n) => `<button data-n="${esc(n)}"${n === d.clip ? ' class="on"' : ""}>${esc(clipName(n))}</button>`).join("") : ""}` : "";
+    $("lookClips").innerHTML = names.length ? `<button class="on" id="lookPause" title="움직임 멈추기 · 다시 움직이기" aria-label="움직임 멈추기 · 다시 움직이기">${ic("pause")}</button><button id="lookSlow" title="천천히 움직이기" aria-label="천천히 움직이기">${ic("slow")}</button>${names.length > 1 ? names.map((n) => `<button data-n="${escapeHtml(n)}"${n === d.clip ? ' class="on"' : ""}>${escapeHtml(clipName(n))}</button>`).join("") : ""}` : "";
     if (!names.length) return;
     $("lookSlow").onclick = async () => $("lookSlow").classList.toggle("on", !!await lookTry("slow"));
     $("lookPause").onclick = async () => $("lookPause").classList.toggle("on", !!await lookTry("pause"));
@@ -6467,7 +6502,7 @@ ${input.value}` : t;
       fix: `말을 보냈어요. ${next}`
     };
     const say = look.pins.length ? ["", ""] : look.sent ? ["보냈어요!", it0.art ? "AI가 고치면 여기 모습도 바뀌어요" : next] : d.open ? [d.question || `이 ${W.n} 어때요?`, W.tip] : !lookAsks() ? ["", W.tip] : [answered[d.answer] || `지나간 ${W.n}${jo(W.n, "이에", "예")}요`, d.answer === "fix" ? "" : W.tip];
-    el.innerHTML = (say[0] || say[1] ? `<div class="lq">${esc(say[0])}${say[1] ? `<small>${esc(say[1])}</small>` : ""}</div>` : "") + (d.open ? `<button class="btn btn-play" id="lookOk">${many ? `‘${esc(name)}’ 게임에 넣기` : "게임에 넣기"}</button>` : "");
+    el.innerHTML = (say[0] || say[1] ? `<div class="lq">${escapeHtml(say[0])}${say[1] ? `<small>${escapeHtml(say[1])}</small>` : ""}</div>` : "") + (d.open ? `<button class="btn btn-play" id="lookOk">${many ? `‘${escapeHtml(name)}’ 게임에 넣기` : "게임에 넣기"}</button>` : "");
     if ($("lookOk")) $("lookOk").onclick = () => answerLook("ok");
     okShow();
   }
@@ -6493,8 +6528,8 @@ ${input.value}` : t;
     const at = el.contains(document.activeElement) ? document.activeElement.dataset.k : null;
     if (look.it.screen) $("lookTitle").textContent = look.pins.length ? "번호별로 수정할 내용을 적어 주세요" : d.title;
     const closeLabel = look.it.screen ? "가리키기 취소" : "다른 이야기 하기";
-    el.innerHTML = `<div class="abchip"><b>${esc(lookName())}</b><span>에 대해</span><button id="aboutX" title="${closeLabel}" aria-label="${closeLabel}">${ic("x")}</button></div>` + look.pins.map(
-      (p, k) => `<div class="lpin"><b>${k + 1}</b>${d.what === "sound" ? `<button data-p="${k}" title="여기부터 듣기" aria-label="${k + 1}번부터 듣기">${ic("play")}</button>` : ""}<input data-k="${k}" maxlength="200" value="${esc(p.text)}" placeholder="${d.what === "sound" ? `${p.info.t.toFixed(1)}초: ` : ""}여기를 어떻게 고칠까?" enterkeyhint="next"><button data-x="${k}" aria-label="${k + 1}번 지우기">${ic("x")}</button></div>`
+    el.innerHTML = `<div class="abchip"><b>${escapeHtml(lookName())}</b><span>에 대해</span><button id="aboutX" title="${closeLabel}" aria-label="${closeLabel}">${ic("x")}</button></div>` + look.pins.map(
+      (p, k) => `<div class="lpin"><b>${k + 1}</b>${d.what === "sound" ? `<button data-p="${k}" title="여기부터 듣기" aria-label="${k + 1}번부터 듣기">${ic("play")}</button>` : ""}<input data-k="${k}" maxlength="200" value="${escapeHtml(p.text)}" placeholder="${d.what === "sound" ? `${p.info.t.toFixed(1)}초: ` : ""}여기를 어떻게 고칠까?" enterkeyhint="next"><button data-x="${k}" aria-label="${k + 1}번 지우기">${ic("x")}</button></div>`
     ).join("");
     const boxes = [...el.querySelectorAll("input"), input];
     el.querySelectorAll("input").forEach((x, i) => {
@@ -6775,7 +6810,7 @@ ${input.value}` : t;
     }
     if (seq !== box.seq || !box.on || state.project !== project) return;
     if (r.error) {
-      if (!box.items) $("boxList").innerHTML = `<p class="bxsay">재료 상자를 못 열었어요: ${esc(r.error)}</p>`;
+      if (!box.items) $("boxList").innerHTML = `<p class="bxsay">재료 상자를 못 열었어요: ${escapeHtml(r.error)}</p>`;
       return;
     }
     const same = JSON.stringify([box.items, box.code, box.shots]) === JSON.stringify([r.items, !!r.code, r.shots || {}]);
@@ -6825,16 +6860,16 @@ ${input.value}` : t;
     const tile = (m) => {
       const n = items.indexOf(m), many = m.files?.length > 1 ? `${m.files.length}개` : "";
       if (m.kind === "sound")
-        return `<div class="bxt sound" data-n="${n}"><button class="bxp" aria-label="${esc(m.name)} 듣기">${ic("play")}</button><button class="bxo"><b>${esc(m.name)}</b><span class="bxw"><canvas width="240" height="36"></canvas><small>${many}</small></span></button></div>`;
+        return `<div class="bxt sound" data-n="${n}"><button class="bxp" aria-label="${escapeHtml(m.name)} 듣기">${ic("play")}</button><button class="bxo"><b>${escapeHtml(m.name)}</b><span class="bxw"><canvas width="240" height="36"></canvas><small>${many}</small></span></button></div>`;
       const url = m.kind === "scene" ? box.shots[m.name] : m.thumb ? `${m.files[0].key}.jpg` : "";
-      const pic = url ? `<img data-src="/gb-files/${enc(state.project)}/thumbs/${esc(url)}" alt="">` : `<span class="bxem">${ic({ char: "people", thing: "cube", pic: "image", scene: "film" }[m.kind])}</span>`;
-      return `<div class="bxt ${m.kind}${m.art ? " art" : ""}" data-n="${n}"><button class="bxo"><span class="bxim">${pic}${m.kind === "scene" ? `<span class="bxp2">${ic("play")}</span>` : ""}</span><b>${esc(m.name)}</b></button></div>`;
+      const pic = url ? `<img data-src="/gb-files/${enc(state.project)}/thumbs/${escapeHtml(url)}" alt="">` : `<span class="bxem">${ic({ char: "people", thing: "cube", pic: "image", scene: "film" }[m.kind])}</span>`;
+      return `<div class="bxt ${m.kind}${m.art ? " art" : ""}" data-n="${n}"><button class="bxo"><span class="bxim">${pic}${m.kind === "scene" ? `<span class="bxp2">${ic("play")}</span>` : ""}</span><b>${escapeHtml(m.name)}</b></button></div>`;
     };
     const part = ([k, t, more]) => {
       const list = items.filter((m) => groupOf(m) === k), wide2 = list.filter((m) => m.kind !== "sound"), snd2 = list.filter((m) => m.kind === "sound");
       return `${box.kind === "all" && kinds.length > 1 ? `<h4>${t}${more ? `<small>${more}</small>` : ""}</h4>` : more ? `<h4><small>${more}</small></h4>` : ""}${wide2.length ? `<div class="bxgrid${k === "scene" ? " big" : ""}">${wide2.map(tile).join("")}</div>` : ""}${snd2.length ? `<div class="bxgrid snd">${snd2.map(tile).join("")}</div>` : ""}`;
     };
-    const hot = ask ? `<button class="bxhot" id="bxHot"><span>${ic(lookOf(ask.data).ic)}</span><b>${esc(lookNamed(ask.data))}<small>새로 만들었어요. 보고 골라 주세요</small></b><i>보기</i></button>` : "";
+    const hot = ask ? `<button class="bxhot" id="bxHot"><span>${ic(lookOf(ask.data).ic)}</span><b>${escapeHtml(lookNamed(ask.data))}<small>새로 만들었어요. 보고 골라 주세요</small></b><i>보기</i></button>` : "";
     const wait = box.code && !cast.live ? '<p class="bxwait">게임에서 캐릭터와 장면을 꺼내는 중…</p>' : "";
     const way = (id, ic1, t, s) => `<button class="bxway" id="${id}"><span>${ic(ic1)}</span><b>${t}<small>${s}</small></b></button>`;
     const take = way(
@@ -7053,7 +7088,7 @@ ${input.value}` : t;
       });
       if (r.error)
         return showModal(
-          `<h3>못 보냈어요</h3><p>${esc(r.error)}</p><div class="btns"><button class="btn" id="closeM">닫기</button></div>`,
+          `<h3>못 보냈어요</h3><p>${escapeHtml(r.error)}</p><div class="btns"><button class="btn" id="closeM">닫기</button></div>`,
           true
         );
       hideModal();
@@ -7145,7 +7180,7 @@ ${input.value}` : t;
     $("lookName").onclick = () => {
       const it = look.it, t = $("lookTitle");
       if (!it?.mat || t.querySelector("input")) return;
-      t.innerHTML = `<input maxlength="24" value="${esc(it.data.title)}" aria-label="재료 이름" enterkeyhint="done">`;
+      t.innerHTML = `<input maxlength="24" value="${escapeHtml(it.data.title)}" aria-label="재료 이름" enterkeyhint="done">`;
       const x = t.firstChild;
       let done = false;
       const end = async (save) => {
@@ -7332,7 +7367,7 @@ ${input.value}` : t;
     const st = d.step || {};
     $("botCount").textContent = `${d.i + 1}/${d.n}`;
     const what = botWhat(st);
-    $("botSay").innerHTML = st.say ? `${esc(st.say)}<small>${esc(what)}</small>` : esc(what);
+    $("botSay").innerHTML = st.say ? `${escapeHtml(st.say)}<small>${escapeHtml(what)}</small>` : escapeHtml(what);
     const cur = $("botCursor");
     if (st.do === "click" && d.x != null) {
       cur.style.left = `${(d.x * 100).toFixed(2)}%`;
@@ -7487,7 +7522,7 @@ ${input.value}` : t;
     if (loadingHeading !== $("undoClose") || $("modal").classList.contains("hidden") || project !== state.project) return;
     if (data.error)
       return showModal(
-        `${undoHeading("이전 버전으로 복원")}<p>${esc(data.error)}</p><div class="btns"><button class="btn" id="closeM">닫기</button></div>`,
+        `${undoHeading("이전 버전으로 복원")}<p>${escapeHtml(data.error)}</p><div class="btns"><button class="btn" id="closeM">닫기</button></div>`,
         true
       );
     const pts = data.points || [];
@@ -7496,8 +7531,8 @@ ${input.value}` : t;
     <div class="cp${c.now ? " now" : ""}">
       ${c.thumb ? `<img data-src="/gb-files/${enc(project)}/cp/${c.thumb}.jpg" alt="">` : `<span class="ph">${ic(c.count ? "image" : "plus")}</span>`}
       ${c.v ? `<span class="vtag" title="이때 게임 버전">v${c.v}</span>` : ""}
-      <div class="ct"><b>${esc(pointName(c))}</b><span>${esc(pointWhen(c))}</span></div>
-      ${c.now ? '<span class="nowtag">지금 이 모습</span>' : `<button class="btn btn-sm go" data-id="${esc(c.id)}"${data.working ? " disabled" : ""}>복원</button>`}
+      <div class="ct"><b>${escapeHtml(pointName(c))}</b><span>${escapeHtml(pointWhen(c))}</span></div>
+      ${c.now ? '<span class="nowtag">지금 이 모습</span>' : `<button class="btn btn-sm go" data-id="${escapeHtml(c.id)}"${data.working ? " disabled" : ""}>복원</button>`}
     </div>`
     ).join("");
     showModal(
@@ -7519,7 +7554,7 @@ ${input.value}` : t;
   }
   function confirmUndo(project, c) {
     showModal(`${undoHeading("이 버전으로 복원할까요?")}
-    <p>${c.v ? `<span class="vtag">v${c.v}</span> ` : ""}<b>${esc(pointName(c))}</b> <span class="hint">(${esc(pointWhen(c))})</span></p>
+    <p>${c.v ? `<span class="vtag">v${c.v}</span> ` : ""}<b>${escapeHtml(pointName(c))}</b> <span class="hint">(${escapeHtml(pointWhen(c))})</span></p>
     <p class="hint">게임 파일이 그때 모습으로 바뀌어요. 지금 모습도 남겨 둬서 다시 돌아올 수 있어요.</p>
     <div class="btns"><button class="btn" id="backU">목록</button><button class="btn btn-play" id="doU">이 버전으로 복원</button></div>`);
     $("backU").onclick = showUndo;
@@ -7528,7 +7563,7 @@ ${input.value}` : t;
       const r = await post("/api/restore", { project, id: c.id });
       if (r.error)
         return showModal(
-          `<h3>되돌리지 못했어요</h3><p>${esc(r.error)}</p><div class="btns"><button class="btn" id="closeM">닫기</button></div>`,
+          `<h3>되돌리지 못했어요</h3><p>${escapeHtml(r.error)}</p><div class="btns"><button class="btn" id="closeM">닫기</button></div>`,
           true
         );
       hideModal();
@@ -7635,7 +7670,7 @@ ${input.value}` : t;
     ];
     showModal(
       `<h3>AI 모델 변경</h3><p class="hint">이 게임에만 적용돼요. 다음 요청부터 선택한 모델을 사용해요.${list.some((m) => m.tag === "Anthropic") ? " 선택한 회사에 요청과 게임 자료가 전송돼요. 대화 기록은 회사별로 구분돼요." : ""}</p>
-    <div class="mpick">${list.map((m) => `<label><input type="radio" name="gmodel" value="${m.key}"${m.key === (u.pick || "") ? " checked" : ""}><span><b>${esc(m.name)}${m.tag ? `<i>${esc(m.tag)}</i>` : ""}</b><small>${esc(m.hint)}</small></span></label>`).join("")}</div>
+    <div class="mpick">${list.map((m) => `<label><input type="radio" name="gmodel" value="${m.key}"${m.key === (u.pick || "") ? " checked" : ""}><span><b>${escapeHtml(m.name)}${m.tag ? `<i>${escapeHtml(m.tag)}</i>` : ""}</b><small>${escapeHtml(m.hint)}</small></span></label>`).join("")}</div>
     <p class="hint" id="pickSay"></p><div class="btns"><button class="btn" id="closeM">닫기</button></div>`,
       true
     );
@@ -7655,7 +7690,7 @@ ${input.value}` : t;
       replaceProjects((await net.get("/api/projects")).projects);
     } catch (e) {
       if (REMOTE) actions8.showOffline(e.message);
-      else showModal(`<h3>공방과 연결이 안 돼요</h3><p>${esc(e.message)}</p>`);
+      else showModal(`<h3>공방과 연결이 안 돼요</h3><p>${escapeHtml(e.message)}</p>`);
     }
     return projects;
   }
@@ -7689,7 +7724,7 @@ ${input.value}` : t;
     showModal(
       `<div class="newGameHead"><h3>${text ? "게임 이름 정하기" : "새 게임 만들기"}</h3>
       <button class="btn btn-icon btn-ghost" id="closeM" aria-label="닫기" title="닫기">${ic("x")}</button></div>
-    ${text ? `<p class="hint newIdea">${esc(text)}</p>` : ""}
+    ${text ? `<p class="hint newIdea">${escapeHtml(text)}</p>` : ""}
     <label class="newNameLabel" for="newName">게임 이름</label>
     <div class="new"><input type="text" id="newName" maxlength="40" placeholder="예: 괴물 학교 탈출"><button class="btn btn-play" id="newBtn">만들기</button></div>`,
       true
@@ -7715,12 +7750,12 @@ ${input.value}` : t;
     const d = $("gameDetail");
     const keysPic = editing || TOUCH ? "" : GBKeys.html(GBKeys.mine(name, p.controls));
     const info = editing ? `
-      <label for="eIntro">소개</label><textarea id="eIntro" rows="4" maxlength="400" placeholder="어떤 게임인지 한두 문장으로 써 줘">${esc(p.intro)}</textarea>
-      <label for="eCtl">조작법</label><textarea id="eCtl" rows="5" maxlength="400" placeholder="예: ←→ 이동 · Space 점프 · Z 공격 · 마우스로 보기">${esc(p.controls)}</textarea>
+      <label for="eIntro">소개</label><textarea id="eIntro" rows="4" maxlength="400" placeholder="어떤 게임인지 한두 문장으로 써 줘">${escapeHtml(p.intro)}</textarea>
+      <label for="eCtl">조작법</label><textarea id="eCtl" rows="5" maxlength="400" placeholder="예: ←→ 이동 · Space 점프 · Z 공격 · 마우스로 보기">${escapeHtml(p.controls)}</textarea>
       <p class="muted small">"키 하는 일"을 · 로 이어서 쓰면 키보드 · 마우스 그림으로 보여요.</p>
       <div class="dbtns"><button class="btn btn-lg btn-play" id="eSave">저장</button><button class="btn btn-lg" id="eCancel">취소</button></div>` : `
-      <p class="intro${p.intro ? "" : " muted"}">${esc(p.intro || '아직 소개가 없어요. 만들기 화면에서 AI에게 "소개 써 줘"라고 말해도 돼요.')}</p>
-      ${keysPic || !p.controls ? "" : `<p class="intro ctl">${esc(
+      <p class="intro${p.intro ? "" : " muted"}">${escapeHtml(p.intro || '아직 소개가 없어요. 만들기 화면에서 AI에게 "소개 써 줘"라고 말해도 돼요.')}</p>
+      ${keysPic || !p.controls ? "" : `<p class="intro ctl">${escapeHtml(
       p.controls.split(" · ").map((s) => s.trim().replace(/ /g, " ")).join(" · ")
     )}</p>`}
       <div class="dbtns detailActions">
@@ -7731,7 +7766,7 @@ ${input.value}` : t;
       ${p.hasGame ? "" : '<p class="muted small">아직 할 수 있는 게임이 없어요. AI와 마저 만들어 봐요.</p>'}`;
     const exps = editing ? "" : expBox(p) + expList(p);
     d.innerHTML = `<div class="dwrap"><div class="dleft"><div class="dthumb">${coverHtml(p, { act: p.hasGame && !editing ? "play" : "" })}${editing ? "" : '<button class="btn btn-sm" id="dCard">표지 바꾸기</button>'}</div>${keysPic ? `<div class="dkeys"><h3>조작법 <small>게임 중 <kbd>F1</kbd>을 눌러 키를 바꿀 수 있어요</small></h3>${keysPic}</div>` : ""}</div>
-      <div class="dright"><div class="dinfo"><h1>${esc(titleOf(p))}</h1><div class="gmeta">${badges(p)}<span>${esc(agoText(p.updated))} 고쳤어요</span></div>${info}</div>
+      <div class="dright"><div class="dinfo"><h1>${escapeHtml(titleOf(p))}</h1><div class="gmeta">${badges(p)}<span>${escapeHtml(agoText(p.updated))} 고쳤어요</span></div>${info}</div>
       ${exps}${!editing && p.played?.length ? `<div class="dsec"><h3 class="detailHeading">${ic("clock")}놀이 시간</h3>${playRows(p.played)}</div>` : ""}${editing ? "" : versionBox(p)}</div></div>`;
     hydrate(d);
     const pic = d.querySelector(".cvgo[data-act]");
@@ -7774,22 +7809,22 @@ ${input.value}` : t;
     const o = p.origin, parent2 = projects.find((x) => x.name === o.project && !x.origin);
     const from = `${o.project}${o.v ? ` v${o.v}` : ""}`;
     return `<div class="dsec dexp">
-    <p><b>${esc(from)}</b>${jo(from, "을", "를")} 복사해서 <b>${esc(o.idea || p.name)}</b>${jo(o.idea || p.name, "을", "를")} 해 보는 실험이에요. 본 게임은 그대로예요.</p>
+    <p><b>${escapeHtml(from)}</b>${jo(from, "을", "를")} 복사해서 <b>${escapeHtml(o.idea || p.name)}</b>${jo(o.idea || p.name, "을", "를")} 해 보는 실험이에요. 본 게임은 그대로예요.</p>
     ${parent2 ? `<p class="muted">마음에 들면 본 게임에 넣어요. 놀기 화면 위쪽에서 본 게임과 번갈아 해 볼 수도 있어요.</p>
-      <div class="dbtns"><button class="btn" id="dAdopt">본 게임에 넣기</button><button class="btn" id="dParent">본 게임 보기</button></div>` : `<p class="muted">본 게임 '${esc(o.project)}'${jo(o.project, "이", "가")} 지금은 없어요. 이 실험은 그냥 게임처럼 놀고 고칠 수 있어요.</p>`}
+      <div class="dbtns"><button class="btn" id="dAdopt">본 게임에 넣기</button><button class="btn" id="dParent">본 게임 보기</button></div>` : `<p class="muted">본 게임 '${escapeHtml(o.project)}'${jo(o.project, "이", "가")} 지금은 없어요. 이 실험은 그냥 게임처럼 놀고 고칠 수 있어요.</p>`}
   </div>`;
   }
   function expList(p) {
     const exps = p.origin ? [] : projects.filter((x) => x.origin?.project === p.name);
     if (!exps.length) return "";
-    return `<div class="dsec"><h3>이 게임의 실험 ${exps.length}개</h3><div class="dexps">${exps.map((x) => `<button class="xchip" data-n="${esc(x.name)}" title="${esc(x.name)}">${ic("flask")}${esc(x.origin.idea || x.name)}${x.version ? ` <small>v${x.version}</small>` : ""}</button>`).join("")}</div></div>`;
+    return `<div class="dsec"><h3>이 게임의 실험 ${exps.length}개</h3><div class="dexps">${exps.map((x) => `<button class="xchip" data-n="${escapeHtml(x.name)}" title="${escapeHtml(x.name)}">${ic("flask")}${escapeHtml(x.origin.idea || x.name)}${x.version ? ` <small>v${x.version}</small>` : ""}</button>`).join("")}</div></div>`;
   }
   function newExperiment(name) {
     const p = projects.find((x) => x.name === name);
     const what = `'${name}'${p?.version ? ` v${p.version}` : ""}`;
     showModal(
       `<h3>실험해 보기</h3>
-    <p class="hint">${esc(what)}${jo(what, "을", "를")} 복사해서 새 아이디어를 따로 해 봐요. <b>본 게임은 그대로</b> 있어요.<br>해 보고 마음에 들면 본 게임에 넣고, 아니면 버리면 돼요.</p>
+    <p class="hint">${escapeHtml(what)}${jo(what, "을", "를")} 복사해서 새 아이디어를 따로 해 봐요. <b>본 게임은 그대로</b> 있어요.<br>해 보고 마음에 들면 본 게임에 넣고, 아니면 버리면 돼요.</p>
     <div class="new"><input type="text" id="expIdea" maxlength="20" placeholder="아이디어 이름 (예: 투명 괴물)"><button class="btn btn-play" id="expGo">만들기</button></div>
     <div class="btns"><button class="btn" id="closeM">닫기</button></div>`,
       true
@@ -7825,10 +7860,10 @@ ${input.value}` : t;
       c = { error: e.message };
     }
     const idea = c.idea || projects.find((x) => x.name === name)?.origin?.idea || name;
-    if (c.error) return showModal(`${title}<p>${esc(c.error)}</p>${close()}`, true);
+    if (c.error) return showModal(`${title}<p>${escapeHtml(c.error)}</p>${close()}`, true);
     if (c.gone)
       return showModal(
-        `${title}<p>본 게임 '${esc(c.parent)}'${jo(c.parent, "이", "가")} 지금은 없어요 (지워졌어요). 이 실험은 그냥 게임처럼 놀고 고칠 수 있어요.</p>${close()}`,
+        `${title}<p>본 게임 '${escapeHtml(c.parent)}'${jo(c.parent, "이", "가")} 지금은 없어요 (지워졌어요). 이 실험은 그냥 게임처럼 놀고 고칠 수 있어요.</p>${close()}`,
         true
       );
     const parent2 = c.parent;
@@ -7845,8 +7880,8 @@ ${input.value}` : t;
         say = `본 게임도 그사이 바뀌었어요 (v${c.from} → v${c.now}). 두 쪽이 모두 고친 파일(${c.clash.join(", ")})은 AI가 합쳐요. 합치는 모습은 본 게임 만들기 화면에서 볼 수 있어요.`;
     }
     showModal(
-      `<h3>'${esc(idea)}'${jo(idea, "을", "를")} 본 게임 '${esc(parent2)}'에 넣을까요?</h3>
-    <p class="hint">${esc(say)}</p>
+      `<h3>'${escapeHtml(idea)}'${jo(idea, "을", "를")} 본 게임 '${escapeHtml(parent2)}'에 넣을까요?</h3>
+    <p class="hint">${escapeHtml(say)}</p>
     ${can ? '<p class="hint">넣은 뒤 이 실험은 휴지통으로 가요. 마음이 바뀌면 본 게임의 ‘이전 버전’에서 넣기 전으로 돌아갈 수 있어요.</p>' : ""}
     <div class="btns"><button class="btn" id="closeM">${can ? "그만두기" : "닫기"}</button>${can ? '<button class="btn btn-play" id="adoptGo">넣기</button>' : ""}</div>`,
       true
@@ -7859,12 +7894,12 @@ ${input.value}` : t;
       const r = await post("/api/adopt", { project: name, from: myName() });
       if (r.error) {
         state.adopting = null;
-        return showModal(`${title}<p>${esc(r.error)}</p>${close()}`, true);
+        return showModal(`${title}<p>${escapeHtml(r.error)}</p>${close()}`, true);
       }
       forgetProject(name);
       go(hashOf("make", r.parent));
       showModal(
-        r.claude ? `<h3>AI가 합치는 중이에요</h3><p class="hint">겹치지 않는 곳은 바로 넣었고, 두 쪽이 모두 고친 파일(${esc(r.clash.join(", "))})은 AI가 합치고 있어요. 다 되면 놀기로 해 봐요.</p>${close()}` : `<h3>넣었어요!</h3><p class="hint">'${esc(parent2)}'${r.v ? ` v${r.v}` : ""}에 '${esc(idea)}'${jo(idea, "이", "가")} 들어갔어요. 놀기로 해 봐요.</p>${close()}`,
+        r.claude ? `<h3>AI가 합치는 중이에요</h3><p class="hint">겹치지 않는 곳은 바로 넣었고, 두 쪽이 모두 고친 파일(${escapeHtml(r.clash.join(", "))})은 AI가 합치고 있어요. 다 되면 놀기로 해 봐요.</p>${close()}` : `<h3>넣었어요!</h3><p class="hint">'${escapeHtml(parent2)}'${r.v ? ` v${r.v}` : ""}에 '${escapeHtml(idea)}'${jo(idea, "이", "가")} 들어갔어요. 놀기로 해 봐요.</p>${close()}`,
         true
       );
       setTimeout(() => {
@@ -7905,13 +7940,13 @@ ${input.value}` : t;
     }
     const latest = version != null && version === p.version;
     const label = latest ? "최신 버전 저장됨" : version != null ? "v" + version + " 저장됨" : "저장됨";
-    el.innerHTML = ic("check") + esc(label);
+    el.innerHTML = ic("check") + escapeHtml(label);
   }
   function versionBox(p) {
     if (REMOTE) {
       return `<div class="dsec dvers">
       <div class="vhead"><h3 class="detailHeading">${ic("device")}오프라인 플레이</h3>
-        <span id="dKept" data-project="${esc(p.name)}" role="status">${p.hasGame ? "저장 상태 확인 중…" : "아직 플레이할 수 없어요"}</span></div>
+        <span id="dKept" data-project="${escapeHtml(p.name)}" role="status">${p.hasGame ? "저장 상태 확인 중…" : "아직 플레이할 수 없어요"}</span></div>
       <p class="vdesk">${p.hasGame ? "저장한 게임은 인터넷 없이도 즐길 수 있어요." : "게임이 완성되면 이 기기에 자동으로 저장돼요."}</p>
       ${p.hasGame && !TOUCH ? `<button class="btn-link vfile" id="dGet">${ic("download")}다른 기기용 파일 내려받기</button>` : ""}
     </div>`;
@@ -7942,7 +7977,7 @@ ${input.value}` : t;
     box2.innerHTML = list.length ? old + list.map(
       (x) => `<div class="vitem">
       <b class="vnum">v${x.v}</b>
-      <span class="vinfo"><span>${esc(whenText(x.ts))}${x.v === now ? " <em>지금 버전</em>" : ""}</span><small>${esc(x.note || "")}${x.note ? " · " : ""}${mb(x.bytes)}</small></span>
+      <span class="vinfo"><span>${escapeHtml(whenText(x.ts))}${x.v === now ? " <em>지금 버전</em>" : ""}</span><small>${escapeHtml(x.note || "")}${x.note ? " · " : ""}${mb(x.bytes)}</small></span>
       ${x.exists ? `<button class="btn btn-sm" data-v="${x.v}">${ic("download")}받기</button>` : '<small class="gone">파일 없음</small>'}
     </div>`
     ).join("") : '<div class="vtip">아직 내려받은 버전이 없어요.</div>';
@@ -7960,7 +7995,7 @@ ${input.value}` : t;
   }
   async function getVersion(name, v) {
     const failed = (msg) => showModal(
-      `<h3>지금은 못 받아요</h3><p>${esc(msg)}</p><div class="btns"><button class="btn" id="closeM">닫기</button></div>`,
+      `<h3>지금은 못 받아요</h3><p>${escapeHtml(msg)}</p><div class="btns"><button class="btn" id="closeM">닫기</button></div>`,
       true
     );
     showModal(
@@ -7980,12 +8015,12 @@ ${input.value}` : t;
     saveAs(href, r.filename);
     const what = v ? "" : r.isNew ? `지금 모습(<b>v${r.v}</b>)을 파일로 만들었어요. ` : `지금 모습은 <b>${vj(r.v, "과", "와")}</b> 똑같아서 받아 둔 파일 그대로 받아요. `;
     showModal(
-      `<h3>${esc(name)} v${r.v}</h3>
+      `<h3>${escapeHtml(name)} v${r.v}</h3>
     <p>${what}받기를 시작했어요 (${mb(r.bytes)}).</p>
     ${REMOTE ? '<p class="why">이 파일은 USB에 담거나 다른 컴퓨터로 옮겨서 놀 수 있어요. (이 컴퓨터에서는 공방 접속 파일만 열면 받아 둔 게임으로 놀 수 있어요.)</p>' : ""}
     ${r.fromCheckpoint ? '<p class="hint">아직 다 고치지 않아서, 마지막으로 다 고친 모습으로 만들었어요.</p>' : ""}
     <div class="where">
-      <p><b>${esc(r.filename)}</b> 파일은 이 컴퓨터의 <b>다운로드</b> 폴더에 들어가요.</p>
+      <p><b>${escapeHtml(r.filename)}</b> 파일은 이 컴퓨터의 <b>다운로드</b> 폴더에 들어가요.</p>
       <p>브라우저 오른쪽 위의 <span class="keycap">${ic("download")}</span> 단추를 누르면 바로 보여요.</p>
       <ol class="howto">
         <li><span><b>파일 이름</b>을 누르면 게임의 시작 화면이 열려요.</span></li>
@@ -8004,7 +8039,7 @@ ${input.value}` : t;
   function confirmDelete(name, isExp) {
     showModal(
       `<h3>${isExp ? "이 실험을 버릴까요?" : "이 게임을 지울까요?"}</h3>
-    <p class="delname">${esc(name)}</p>
+    <p class="delname">${escapeHtml(name)}</p>
     <p class="hint">${isExp ? "본 게임은 그대로예요. " : ""}게임 목록에서 사라져요. 잘못 지웠다면 ${REMOTE ? "아빠에게 말해 주세요. 아빠 메뉴의 휴지통에서 다시 살릴 수 있어요." : "아빠 메뉴의 휴지통에서 다시 살릴 수 있어요."}</p>
     <div class="btns"><button class="btn" id="closeM">그만두기</button><button class="btn btn-danger" id="delM">${ic("trash")}${isExp ? "버리기" : "지우기"}</button></div>`,
       true
@@ -8014,7 +8049,7 @@ ${input.value}` : t;
       const r = await post("/api/delete", { project: name });
       if (r.error)
         return showModal(
-          `<h3>지우지 못했어요</h3><p>${esc(r.error)}</p><div class="btns"><button class="btn" id="closeM">닫기</button></div>`,
+          `<h3>지우지 못했어요</h3><p>${escapeHtml(r.error)}</p><div class="btns"><button class="btn" id="closeM">닫기</button></div>`,
           true
         );
       forgetProject(name);
@@ -8217,7 +8252,7 @@ ${input.value}` : t;
         if (ev.into && document.body.dataset.view === "make") {
           go(hashOf("make", ev.into));
           showModal(
-            `<h3>이 실험은 본 게임에 들어갔어요</h3><p class="delname">${esc(name)} → ${esc(ev.into)}</p><p class="hint">다른 화면에서 본 게임에 넣었어요. 이제 본 게임에서 이어서 만들어요.</p><div class="btns"><button class="btn" id="closeM">닫기</button></div>`,
+            `<h3>이 실험은 본 게임에 들어갔어요</h3><p class="delname">${escapeHtml(name)} → ${escapeHtml(ev.into)}</p><p class="hint">다른 화면에서 본 게임에 넣었어요. 이제 본 게임에서 이어서 만들어요.</p><div class="btns"><button class="btn" id="closeM">닫기</button></div>`,
             true
           );
           break;
@@ -8225,7 +8260,7 @@ ${input.value}` : t;
         if (document.body.dataset.view === "make") {
           go("#/");
           showModal(
-            `<h3>이 게임은 지워졌어요</h3><p class="delname">${esc(name)}</p><p class="hint">다른 화면에서 지웠어요. 아빠 메뉴의 휴지통에서 다시 살릴 수 있어요.</p><div class="btns"><button class="btn" id="closeM">닫기</button></div>`,
+            `<h3>이 게임은 지워졌어요</h3><p class="delname">${escapeHtml(name)}</p><p class="hint">다른 화면에서 지웠어요. 아빠 메뉴의 휴지통에서 다시 살릴 수 있어요.</p><div class="btns"><button class="btn" id="closeM">닫기</button></div>`,
             true
           );
         }
@@ -8272,7 +8307,7 @@ ${input.value}` : t;
     return s < 60 ? `${s}초` : `${Math.floor(s / 60)}분${s % 60 ? ` ${s % 60}초` : ""}`;
   };
   var stepIcon = (st) => st === "done" ? `<span class="sk done">${ic("check")}</span>` : st === "doing" ? '<span class="sk doing"><span class="ring"></span></span>' : '<span class="sk todo"></span>';
-  var stepList = (steps) => `<ol class="slist">${steps.map((x) => `<li class="${esc(x.state)}">${stepIcon(x.state)}<span>${esc(x.title)}</span></li>`).join("")}</ol>`;
+  var stepList = (steps) => `<ol class="slist">${steps.map((x) => `<li class="${escapeHtml(x.state)}">${stepIcon(x.state)}<span>${escapeHtml(x.title)}</span></li>`).join("")}</ol>`;
   var dockTimer = null;
   function drawDock() {
     const box2 = $("dock");
@@ -8292,7 +8327,7 @@ ${input.value}` : t;
       box2.className = "dock ready";
       const W = lookOf(ask.data);
       if (look.it?.data.id === ask.data.id && !phone.matches) return box2.classList.add("hidden");
-      box2.innerHTML = `<span class="rt"><b>이 ${W.n} 어때요?</b><small>${esc(ask.data.title)}</small></span><button class="btn btn-play" id="lookGo">${W.go}</button>`;
+      box2.innerHTML = `<span class="rt"><b>이 ${W.n} 어때요?</b><small>${escapeHtml(ask.data.title)}</small></span><button class="btn btn-play" id="lookGo">${W.go}</button>`;
       $("lookGo").onclick = () => showLook(ask);
       return;
     }
@@ -8330,11 +8365,11 @@ ${input.value}` : t;
     const steps = s.steps || [];
     const done = steps.filter((x) => x.state === "done").length;
     box2.classList.remove("hidden");
-    box2.innerHTML = `<div class="dnow"><span class="ring"></span><span class="dl">${esc(label)}</span><span class="dt">${clock(pms)}</span></div>` + (hint ? `<div class="dhint">${esc(hint)}</div>` : "") + (steps.length ? stepList(steps) : "") + `<div class="dfoot">${steps.length ? `<b>${done}/${steps.length}단계</b> · ` : ""}시작한 지 ${longTime((s.runMs || 0) + gone)}</div>`;
+    box2.innerHTML = `<div class="dnow"><span class="ring"></span><span class="dl">${escapeHtml(label)}</span><span class="dt">${clock(pms)}</span></div>` + (hint ? `<div class="dhint">${escapeHtml(hint)}</div>` : "") + (steps.length ? stepList(steps) : "") + `<div class="dfoot">${steps.length ? `<b>${done}/${steps.length}단계</b> · ` : ""}시작한 지 ${longTime((s.runMs || 0) + gone)}</div>`;
     if (!dockTimer) dockTimer = setInterval(drawDock, 1e3);
   }
   var readTag = (d) => d.read === false ? '<div class="tag wait">아직 안 읽었어요</div>' : d.read === true ? `<div class="tag read">${ic("check")}AI가 읽었어요</div>` : d.read === "lost" ? '<div class="tag lost">못 전했어요. 다시 보내 줘요</div>' : "";
-  var timeOf = (ts) => ts ? `<time title="${esc(new Date(ts).toLocaleString("ko-KR", { dateStyle: "full", timeStyle: "short" }))}">${new Date(ts).toLocaleTimeString("ko-KR", { hour: "numeric", minute: "2-digit" })}</time>` : "";
+  var timeOf = (ts) => ts ? `<time title="${escapeHtml(new Date(ts).toLocaleString("ko-KR", { dateStyle: "full", timeStyle: "short" }))}">${new Date(ts).toLocaleTimeString("ko-KR", { hour: "numeric", minute: "2-digit" })}</time>` : "";
   function dayLine(ts) {
     const day = ts ? new Date(ts).toLocaleDateString("ko-KR", { month: "long", day: "numeric", weekday: "long" }) : "";
     if (!day || day === state.day) return;
@@ -8350,8 +8385,8 @@ ${input.value}` : t;
       site = new URL(p.url).hostname.replace(/^www\./, "");
     } catch {
     }
-    const text = `${esc(p.title || site)}${p.title && site ? ` <small>${esc(site)}</small>` : ""}`;
-    return REMOTE ? `<span title="${esc(p.url)}">${text}</span>` : `<a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer" title="${esc(p.url)}">${text}</a>`;
+    const text = `${escapeHtml(p.title || site)}${p.title && site ? ` <small>${escapeHtml(site)}</small>` : ""}`;
+    return REMOTE ? `<span title="${escapeHtml(p.url)}">${text}</span>` : `<a href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(p.url)}">${text}</a>`;
   });
   var COL = {
     kid: "chat",
@@ -8380,7 +8415,7 @@ ${input.value}` : t;
     const left = issues.length > picked.length;
     el.className = "choices review";
     el.innerHTML = `<div class="q">검사관이 해 봤어요. ${left ? "고칠 것을 골라요" : "모두 부탁했어요"}</div>` + issues.map(
-      (x, i) => picked.includes(i) ? `<button disabled><span class="ck">${ic("check")}</span><span>${esc(x.title)}<small>고쳐 달라고 했어요</small></span></button>` : `<button data-i="${i}" aria-pressed="${it.pick.has(i)}"><span class="ck">${it.pick.has(i) ? ic("check") : ""}</span><span>${esc(x.title)}</span></button>`
+      (x, i) => picked.includes(i) ? `<button disabled><span class="ck">${ic("check")}</span><span>${escapeHtml(x.title)}<small>고쳐 달라고 했어요</small></span></button>` : `<button data-i="${i}" aria-pressed="${it.pick.has(i)}"><span class="ck">${it.pick.has(i) ? ic("check") : ""}</span><span>${escapeHtml(x.title)}</span></button>`
     ).join("") + (left ? `<button class="btn btn-play go"${it.pick.size ? "" : " disabled"}>고른 것 고쳐 줘${it.pick.size ? ` (${it.pick.size}개)` : ""}</button>` : "");
     el.querySelectorAll("[data-i]").forEach(
       (b) => b.onclick = () => {
@@ -8410,12 +8445,12 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
           const who = d.from || "";
           const mine = !who || who === myName();
           el.className = `msg kid${mine ? "" : " other"}`;
-          el.innerHTML = `<div class="who">${!who ? "" : mine ? `${esc(who)} (나)` : esc(who)}${timeOf(d.ts)}</div><div class="bubble">${esc(d.text)}${(d.images || []).map((u) => `<img class="thumb" data-src="${esc(u)}" alt="">`).join("")}${(d.files || []).map((f) => `<span class="fchip">${ic({ 그림: "image", 소리: "sound", "3D 모델": "cube" }[f.kind] || "clip")}${esc(f.name.replace(/^uploads\//, ""))}</span>`).join("")}</div>${readTag(d)}`;
+          el.innerHTML = `<div class="who">${!who ? "" : mine ? `${escapeHtml(who)} (나)` : escapeHtml(who)}${timeOf(d.ts)}</div><div class="bubble">${escapeHtml(d.text)}${(d.images || []).map((u) => `<img class="thumb" data-src="${escapeHtml(u)}" alt="">`).join("")}${(d.files || []).map((f) => `<span class="fchip">${ic({ 그림: "image", 소리: "sound", "3D 모델": "cube" }[f.kind] || "clip")}${escapeHtml(f.name.replace(/^uploads\//, ""))}</span>`).join("")}</div>${readTag(d)}`;
           break;
         }
         case "claude":
           el.className = "msg claude";
-          el.innerHTML = `<div class="who">AI${timeOf(d.ts)}</div><div class="bubble">${md(d.text)}${d.sources?.length ? `<div class="srcs"><b>본 곳</b>${placeList(d.sources).join("")}</div>` : ""}</div>${d.dad ? `<details class="dadpre"><summary>아빠용</summary>${esc(d.dad)}</details>` : ""}`;
+          el.innerHTML = `<div class="who">AI${timeOf(d.ts)}</div><div class="bubble">${md(d.text)}${d.sources?.length ? `<div class="srcs"><b>본 곳</b>${placeList(d.sources).join("")}</div>` : ""}</div>${d.dad ? `<details class="dadpre"><summary>아빠용</summary>${escapeHtml(d.dad)}</details>` : ""}`;
           break;
         case "note":
           if (d.review?.issues?.length) {
@@ -8434,12 +8469,12 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
         }
         case "error":
           el.className = "err";
-          el.innerHTML = `${esc(d.text)}${d.dad ? `<details><summary>아빠용 자세히</summary><pre>${esc(d.dad)}</pre></details>` : ""}`;
+          el.innerHTML = `${escapeHtml(d.text)}${d.dad ? `<details><summary>아빠용 자세히</summary><pre>${escapeHtml(d.dad)}</pre></details>` : ""}`;
           break;
         case "choices": {
           el.className = "choices";
-          el.innerHTML = `<div class="q">${esc(d.question)}</div>` + d.choices.map(
-            (c, i) => `<button data-i="${i}" ${d.picked != null ? "disabled" : ""} class="${d.picked === i ? "picked" : ""}">${esc(c)}</button>`
+          el.innerHTML = `<div class="q">${escapeHtml(d.question)}</div>` + d.choices.map(
+            (c, i) => `<button data-i="${i}" ${d.picked != null ? "disabled" : ""} class="${d.picked === i ? "picked" : ""}">${escapeHtml(c)}</button>`
           ).join("");
           el.querySelectorAll("button").forEach(
             (b) => b.onclick = () => {
@@ -8452,7 +8487,7 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
         }
         case "look":
           el.className = "choices lookcard";
-          el.innerHTML = `<div class="q">${esc(lookNamed(d))}${jo(lookOf(d).n, "이", "가")} 나왔어요</div><button>${d.open ? `${lookOf(d).go.replace(/기$/, "고")} 고르기` : "다시 보기"}</button>${d.open ? "" : `<small>${d.answer === "ok" ? `이 ${lookOf(d).n}${jo(lookOf(d).n, "으", "")}로 정했어요` : d.answer === "rec" ? "녹음한 소리로 정했어요" : d.answer === "fix" ? "말을 보냈어요" : `지나간 ${lookOf(d).n}${jo(lookOf(d).n, "이에", "예")}요`}</small>`}`;
+          el.innerHTML = `<div class="q">${escapeHtml(lookNamed(d))}${jo(lookOf(d).n, "이", "가")} 나왔어요</div><button>${d.open ? `${lookOf(d).go.replace(/기$/, "고")} 고르기` : "다시 보기"}</button>${d.open ? "" : `<small>${d.answer === "ok" ? `이 ${lookOf(d).n}${jo(lookOf(d).n, "으", "")}로 정했어요` : d.answer === "rec" ? "녹음한 소리로 정했어요" : d.answer === "fix" ? "말을 보냈어요" : `지나간 ${lookOf(d).n}${jo(lookOf(d).n, "이에", "예")}요`}</small>`}`;
           el.querySelector("button").onclick = () => showLook(it);
           break;
         case "progress":
@@ -8463,9 +8498,9 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
           el.className = `f tool ${d.state}`;
           const why = d.state === "error" ? d.why || d.detail : "";
           const chars = d.state === "writing" && d.chars ? `<div class="live">${d.chars.toLocaleString("ko-KR")} 글자 받는 중…</div>` : "";
-          el.innerHTML = `<div class="t">${esc(bare(d.title))}</div>` + (d.detail ? `<div class="d"${why ? ` title="${esc(why)}"` : ""}>${esc(why && !d.why ? "괜찮아요. AI가 까닭을 보고 다시 해 봐요." : d.detail)}</div>` : "") + (d.found?.length ? `<details class="found"${el.querySelector(".found")?.open ? " open" : ""}><summary>글 ${d.found.length}개를 봤어요</summary><ul>${placeList(
+          el.innerHTML = `<div class="t">${escapeHtml(bare(d.title))}</div>` + (d.detail ? `<div class="d"${why ? ` title="${escapeHtml(why)}"` : ""}>${escapeHtml(why && !d.why ? "괜찮아요. AI가 까닭을 보고 다시 해 봐요." : d.detail)}</div>` : "") + (d.found?.length ? `<details class="found"${el.querySelector(".found")?.open ? " open" : ""}><summary>글 ${d.found.length}개를 봤어요</summary><ul>${placeList(
             d.found
-          ).map((p) => `<li>${p}</li>`).join("")}</ul></details>` : "") + chars + (d.live ? `<div class="live">${esc(d.live)}</div>` : "") + (d.images?.length ? `<div class="imgs">${d.images.map((u) => `<img data-src="${esc(u)}" alt="">`).join("")}</div>` : "");
+          ).map((p) => `<li>${p}</li>`).join("")}</ul></details>` : "") + chars + (d.live ? `<div class="live">${escapeHtml(d.live)}</div>` : "") + (d.images?.length ? `<div class="imgs">${d.images.map((u) => `<img data-src="${escapeHtml(u)}" alt="">`).join("")}</div>` : "");
           break;
         }
       }
@@ -8478,7 +8513,7 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
     if (!blender && !(d.background && ["look_at_game", "play_game"].includes(d.name))) return;
     const panel = $("workShots");
     panel.querySelector("strong").textContent = blender ? "블렌더 미리보기" : "별도 화면에서 확인한 모습";
-    panel.querySelector(".shots").innerHTML = d.images.slice(-3).map((url, i) => `<img data-src="${esc(url)}" alt="중간 결과 ${i + 1}">`).join("");
+    panel.querySelector(".shots").innerHTML = d.images.slice(-3).map((url, i) => `<img data-src="${escapeHtml(url)}" alt="중간 결과 ${i + 1}">`).join("");
     loadImages(panel);
     panel.classList.remove("hidden");
   }
@@ -8508,7 +8543,7 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
   ];
   async function showDad(name) {
     const cur = DAD.find((x) => x[0] === (name || "")) || DAD[0];
-    const back = state.dadBack ? `<button class="btn dadback" data-back="1">${ic("back")}<span>${esc(sayName(decodeURIComponent(state.dadBack.split("/").slice(2).join("/"))))} ${/^#\/make/.test(state.dadBack) ? "만들기" : "소개"}</span></button>` : "";
+    const back = state.dadBack ? `<button class="btn dadback" data-back="1">${ic("back")}<span>${escapeHtml(sayName(decodeURIComponent(state.dadBack.split("/").slice(2).join("/"))))} ${/^#\/make/.test(state.dadBack) ? "만들기" : "소개"}</span></button>` : "";
     $("dadNav").innerHTML = DAD.map(
       ([id, icon, label]) => `<button data-go="${id}"${id === cur[0] ? ' class="on" aria-current="page"' : ""}>${ic(icon)}${label}</button>`
     ).join("") + back;
@@ -8519,7 +8554,7 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
     try {
       await cur[3]();
     } catch (e) {
-      $("dadBody").innerHTML = `<p class="hint">${esc(e.message)}</p>`;
+      $("dadBody").innerHTML = `<p class="hint">${escapeHtml(e.message)}</p>`;
     }
     $("dadView").scrollTop = 0;
   }
@@ -8534,16 +8569,16 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
       net.get("/api/settings"),
       (s2) => `<h2>기본 설정 <small id="dadSaved" aria-live="polite"></small></h2>
     <div class="field"><label class="h" for="myName">이 컴퓨터에서 쓰는 내 이름</label>
-      <input type="text" id="myName" maxlength="20" value="${esc(myName())}">
+      <input type="text" id="myName" maxlength="20" value="${escapeHtml(myName())}">
       <div class="hint">대화에서 누가 한 부탁인지, 놀이 시간이 누구 것인지 이 이름으로 보여요. 멀리 있는 아이는 들어올 때 쓴 별명으로 보여요.</div></div>
     <div class="field"><button type="button" class="btn" id="dadDisplay">${ic("display")}화면 설정</button><div class="hint">이 기기의 테마와 고치기 글자 크기를 바꿔요.</div></div>
     <div class="field"><label class="h">누가 만들까요?</label>
-      <div class="radio"><label><input type="radio" name="mode" value="real" ${s2.mode === "real" ? "checked" : ""}> ${s2.mixed ? "OpenAI · Anthropic" : esc({ anthropic: "Claude", openai: "OpenAI", gemini: "Gemini" }[s2.provider] || "Claude")} API</label>
+      <div class="radio"><label><input type="radio" name="mode" value="real" ${s2.mode === "real" ? "checked" : ""}> ${s2.mixed ? "OpenAI · Anthropic" : escapeHtml({ anthropic: "Claude", openai: "OpenAI", gemini: "Gemini" }[s2.provider] || "Claude")} API</label>
       <label><input type="radio" name="mode" value="fake" ${s2.mode === "fake" ? "checked" : ""}> 연습용 가짜 (돈 안 듦)</label></div>
       <div class="hint">연습용 가짜는 정해진 대본대로만 움직여요. 화면·블렌더·미리보기를 시험할 때 써요.</div></div>
     <div class="field"><label class="h" id="mpickH">어떤 모델로 만들까요?</label>
-      <div class="mpick" role="radiogroup" aria-labelledby="mpickH">${(s2.models || []).map((m) => `<label><input type="radio" name="model" value="${m.key}" ${m.key === s2.model ? "checked" : ""}><span><b>${esc(m.name)}${m.tag ? `<i>${esc(m.tag)}</i>` : ""}</b><small>${esc(m.hint)}</small></span></label>`).join("")}</div>
-      <div class="hint">${s2.mixed ? "자동 선택은 OpenAI만 사용해요. 선택한 회사에 요청과 게임 자료가 전송돼요. " : ""}모든 게임의 기본이에요. 게임 하나만 다르게 하려면 그 게임의 고치기 화면 ⋯ 에서 골라요 (아이도 고를 수 있어요). 다음 부탁부터 바뀌어요.${s2.own?.length ? `<br>따로 고른 게임: ${s2.own.map((g) => `<b>${esc(g.name)}</b> ${esc(g.model)}`).join(" · ")}` : ""}</div></div>
+      <div class="mpick" role="radiogroup" aria-labelledby="mpickH">${(s2.models || []).map((m) => `<label><input type="radio" name="model" value="${m.key}" ${m.key === s2.model ? "checked" : ""}><span><b>${escapeHtml(m.name)}${m.tag ? `<i>${escapeHtml(m.tag)}</i>` : ""}</b><small>${escapeHtml(m.hint)}</small></span></label>`).join("")}</div>
+      <div class="hint">${s2.mixed ? "자동 선택은 OpenAI만 사용해요. 선택한 회사에 요청과 게임 자료가 전송돼요. " : ""}모든 게임의 기본이에요. 게임 하나만 다르게 하려면 그 게임의 고치기 화면 ⋯ 에서 골라요 (아이도 고를 수 있어요). 다음 부탁부터 바뀌어요.${s2.own?.length ? `<br>따로 고른 게임: ${s2.own.map((g) => `<b>${escapeHtml(g.name)}</b> ${escapeHtml(g.model)}`).join(" · ")}` : ""}</div></div>
     <div class="field"><label class="h" for="effort">얼마나 꼼꼼하게?</label>
       <select id="effort" ${!s2.mixed && s2.provider && s2.provider !== "anthropic" ? "disabled" : ""}><option value="low">가볍게 (빠르고 싸요)</option><option value="medium">보통 (추천)</option><option value="high">꼼꼼하게 (느리고 비싸요)</option></select></div>
     <div class="field"><label class="h" for="budget">하루 예산 (달러)</label>
@@ -8553,8 +8588,8 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
       <input type="number" id="monthlyBudget" min="0" step="0.01" value="${s2.monthlyBudget ?? ""}">
       <div class="hint">이번 달 추정 USD ${(s2.spending?.monthly ?? 0).toFixed(4)} · 예약 USD ${(s2.spending?.monthlyHeld ?? 0).toFixed(4)}
       ${(s2.pendingCalls ?? []).map(
-        (row) => `<p>${esc(row.project)} · ${esc(row.model)} · ${esc(new Date(row.at).toLocaleString())} · 예약 USD ${row.amount.toFixed(4)}
-      ${row.active ? "진행 중" : '<button class="btn" data-reconcile="' + esc(row.id) + '">미확정 비용 입력</button>'}</p>`
+        (row) => `<p>${escapeHtml(row.project)} · ${escapeHtml(row.model)} · ${escapeHtml(new Date(row.at).toLocaleString())} · 예약 USD ${row.amount.toFixed(4)}
+      ${row.active ? "진행 중" : '<button class="btn" data-reconcile="' + escapeHtml(row.id) + '">미확정 비용 입력</button>'}</p>`
       ).join("")}</div></div>
     ${!s2.mixed && s2.provider && s2.provider !== "anthropic" ? '<div class="hint">이 공급자에서는 웹 검색과 꼼꼼함 설정을 지원하지 않아요.</div>' : !("searchOff" in s2) ? "" : `<div class="field"><label class="h">인터넷 검색</label>
       <div class="radio"><label><input type="radio" name="search" value="on" ${s2.search !== false ? "checked" : ""}> 켜기</label>
@@ -8564,7 +8599,7 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
       <div class="radio"><label><input type="radio" name="backup" value="on" ${s2.backup !== false ? "checked" : ""}> 저절로 (켤 때 · 다 고쳤을 때)</label>
       <label><input type="radio" name="backup" value="off" ${s2.backup === false ? "checked" : ""}> 직접 할 때만</label></div>
       <div class="hint">${backupText(s2.backupDir, s2.backupLast)}</div></div>`}
-    <div class="field"><label class="h">블렌더</label><div class="hint">${s2.blenderFound ? "찾았어요: " : "못 찾았어요: "}${esc(s2.blenderPath)}</div></div>`
+    <div class="field"><label class="h">블렌더</label><div class="hint">${s2.blenderFound ? "찾았어요: " : "못 찾았어요: "}${escapeHtml(s2.blenderPath)}</div></div>`
     );
     if (!s) return;
     $("effort").value = s.effort;
@@ -8619,7 +8654,7 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
   }
   function backupText(dir, { at, okAt, count, error, usb, usbError }) {
     const ok = okAt ? `마지막 백업: ${whenText(okAt)}${count ? ` · 모두 ${count}벌` : ""}` : "아직 백업한 적이 없어요";
-    return (error ? `<b>${whenText(at)}에는 백업하지 못했어요.</b> ${esc(error)}<br>` : "") + ok + `<br>저장하는 곳: ${esc(dir)}<br>` + (usbError ? `<b>USB에는 저장하지 못했어요.</b> ${esc(usbError)}<br>` : "") + (usb ? `USB: ${whenText(usb.at)} (${esc(usb.where)})` : "USB에도 두려면 USB에 <b>게임 공방 백업</b> 폴더를 만들어 두세요. 꽂혀 있을 때 저절로 한 벌 더 저장해요.");
+    return (error ? `<b>${whenText(at)}에는 백업하지 못했어요.</b> ${escapeHtml(error)}<br>` : "") + ok + `<br>저장하는 곳: ${escapeHtml(dir)}<br>` + (usbError ? `<b>USB에는 저장하지 못했어요.</b> ${escapeHtml(usbError)}<br>` : "") + (usb ? `USB: ${whenText(usb.at)} (${escapeHtml(usb.where)})` : "USB에도 두려면 USB에 <b>게임 공방 백업</b> 폴더를 만들어 두세요. 꽂혀 있을 때 저절로 한 벌 더 저장해요.");
   }
   function dadPlay() {
     return dadDraw(net.get("/api/projects"), playTable);
@@ -8630,15 +8665,15 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
     const who = /* @__PURE__ */ new Map();
     for (const { p } of rows) for (const x of p.played) who.set(x.who, (who.get(x.who) || 0) + x.ms);
     return `<h2>놀이 시간</h2>
-    ${rows.length ? `<div class="rsum">${[...who].sort((x, y) => y[1] - x[1]).map(([n, ms]) => `<b>${esc(n)}</b> 모두 ${playText(ms)}`).join(" · ")}</div>
-    <div class="ptgames">${rows.map(({ p }) => `<section><h3>${esc(titleOf(p))}</h3>${playRows(p.played, top)}</section>`).join("")}</div>` : '<p class="hint">아직 없어요. 놀기로 논 시간이 게임마다, 사람마다 여기에 쌓여요.</p>'}
+    ${rows.length ? `<div class="rsum">${[...who].sort((x, y) => y[1] - x[1]).map(([n, ms]) => `<b>${escapeHtml(n)}</b> 모두 ${playText(ms)}`).join(" · ")}</div>
+    <div class="ptgames">${rows.map(({ p }) => `<section><h3>${escapeHtml(titleOf(p))}</h3>${playRows(p.played, top)}</section>`).join("")}</div>` : '<p class="hint">아직 없어요. 놀기로 논 시간이 게임마다, 사람마다 여기에 쌓여요.</p>'}
     <p class="hint">놀기 화면이 보이는 동안만 세요. 5분 넘게 아무것도 안 누르면 쉬고, 고치기 화면의 미리보기와 내려받은 파일로 논 시간은 안 들어가요. 아빠 컴퓨터가 꺼져 있을 때 논 시간은 다음에 들어오면 더해져요.</p>`;
   }
   async function dadTrash() {
     const t = await dadDraw(
       net.get("/api/trash"),
       (t2) => `<h2>휴지통</h2><div id="trashList"></div>
-    <p class="hint">되살리기는 누르면 바로 돼요. 게임은 고치기 화면의 ⋯ 에서 지울 수 있어요. 아주 없애려면 이 폴더에서 직접 지우세요: ${esc(t2.folder || "휴지통")}</p>`
+    <p class="hint">되살리기는 누르면 바로 돼요. 게임은 고치기 화면의 ⋯ 에서 지울 수 있어요. 아주 없애려면 이 폴더에서 직접 지우세요: ${escapeHtml(t2.folder || "휴지통")}</p>`
     );
     if (t) drawTrash(t.items || []);
   }
@@ -8657,7 +8692,7 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
   function drawTurn(t, note) {
     const box2 = $("turnState");
     if (!box2) return;
-    box2.innerHTML = (t.configured ? `켜짐 (키 ${esc(t.id)})` : "꺼짐 — 회사 · 학교 와이파이에서는 아이 화면이 안 이어질 수 있어요.") + (t.error ? ` · ${esc(t.error)}` : "") + (note ? `<br>${note}` : "");
+    box2.innerHTML = (t.configured ? `켜짐 (키 ${escapeHtml(t.id)})` : "꺼짐 — 회사 · 학교 와이파이에서는 아이 화면이 안 이어질 수 있어요.") + (t.error ? ` · ${escapeHtml(t.error)}` : "") + (note ? `<br>${note}` : "");
     $("turnTest").hidden = $("turnClear").hidden = !t.configured;
   }
   async function relayCheck(ice) {
@@ -8718,7 +8753,7 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
   <div class="rwrap"><table class="rtable" id="modelResults">
   <thead><tr><th>작업</th><th>첫 제작 모델</th><th>변경 건수</th><th>평균 비용 (USD)</th><th>평균 시간</th><th>검사 통과</th><th>모델 전환 후 통과</th><th>불만·되돌림</th></tr></thead>
   <tbody>${rows.map(
-      (g) => `<tr><td class="nw">${esc(g.kind)}</td><td class="nw">${esc(modelName(g.id))}<small>${esc(g.provider)}</small></td>
+      (g) => `<tr><td class="nw">${escapeHtml(g.kind)}</td><td class="nw">${escapeHtml(modelName(g.id))}<small>${escapeHtml(g.provider)}</small></td>
     <td>${g.count}</td><td>${(g.cost / g.count).toFixed(4)}</td><td class="nw">${dur(g.ms / g.count)}</td>
     <td class="nw">${g.checked ? Math.round(100 * g.passed / g.checked) + "% (" + g.passed + "/" + g.checked + ")" : "—"}</td>
     <td>${g.repaired}</td><td>${g.reports}</td></tr>`
@@ -8748,25 +8783,25 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
       const tools = Object.entries(x.tools || {}).map(([k, t]) => `${k} ×${t.n}${t.err ? ` (오류 ${t.err})` : ""}`).join("\n");
       const tok = x.tokens || {};
       return `<tr class="${x.mode === "fake" ? "fake" : ""}">
-      <td class="nw">${esc(when)}</td><td class="nm">${esc(sayName(x.project, list.projects))}</td>
-      <td class="rq" title="${esc((x.who || []).join(", "))}: ${esc(x.text)}">${esc(x.text || "")}${x.kidDuring ? ` <small>+${x.kidDuring}</small>` : ""}${x.parts?.length ? `<small class="pt">부품: ${esc(x.parts.map((p) => p + (x.partsEdited?.includes(p) ? "(고침)" : x.partsGot?.includes(p) ? "(새로)" : "")).join(" · "))}</small>` : ""}</td>
-      <td class="nw">${esc(modelName(x.model))}${x.modelCalls?.length ? `<details><summary>호출별 비용</summary>${x.modelCalls.map((c) => `<small>${esc({ pick: "선택", plan: "기획", build: "제작", review: "검토" }[c.task] || "작업")} · ${esc(c.provider)} / ${esc(c.id)} · ${Number(c.cost).toFixed(6)}</small>`).join("")}</details>` : ""}<small>${esc({ big: "공들여", up: "한 단계 위" }[x.way] || EFFORT[x.effort] || x.effort || "")}</small></td>
-      <td class="num" title="${esc(tools)}">${x.calls}${x.retries ? `<small>재시도 ${x.retries}</small>` : ""}</td>
+      <td class="nw">${escapeHtml(when)}</td><td class="nm">${escapeHtml(sayName(x.project, list.projects))}</td>
+      <td class="rq" title="${escapeHtml((x.who || []).join(", "))}: ${escapeHtml(x.text)}">${escapeHtml(x.text || "")}${x.kidDuring ? ` <small>+${x.kidDuring}</small>` : ""}${x.parts?.length ? `<small class="pt">부품: ${escapeHtml(x.parts.map((p) => p + (x.partsEdited?.includes(p) ? "(고침)" : x.partsGot?.includes(p) ? "(새로)" : "")).join(" · "))}</small>` : ""}</td>
+      <td class="nw">${escapeHtml(modelName(x.model))}${x.modelCalls?.length ? `<details><summary>호출별 비용</summary>${x.modelCalls.map((c) => `<small>${escapeHtml({ pick: "선택", plan: "기획", build: "제작", review: "검토" }[c.task] || "작업")} · ${escapeHtml(c.provider)} / ${escapeHtml(c.id)} · ${Number(c.cost).toFixed(6)}</small>`).join("")}</details>` : ""}<small>${escapeHtml({ big: "공들여", up: "한 단계 위" }[x.way] || EFFORT[x.effort] || x.effort || "")}</small></td>
+      <td class="num" title="${escapeHtml(tools)}">${x.calls}${x.retries ? `<small>재시도 ${x.retries}</small>` : ""}</td>
       <td class="num" title="입력 ${tok.input} · 출력 ${tok.output} · 캐시 읽기 ${tok.cacheRead} · 캐시 쓰기 ${tok.cacheWrite} · 가장 긴 입력 ${x.ctxMax}">${x.mode === "fake" ? "–" : money(x.cost)}</td>
       <td class="num" title="AI ${dur(x.modelMs)} · 도구 ${dur(x.toolMs)}${x.cpu != null ? ` · 컴퓨터 CPU ${x.cpu}%` : ""}">${dur(x.ms)}</td>
       <td class="num">${b.runs ? `${b.runs}번 · ${dur(b.ms)}${b.cpu != null ? `<small>CPU ${b.cpu}%</small>` : ""}` : "–"}</td>
-      <td class="nw" title="${esc(x.error || "")}${x.verBefore != null ? ` v${x.verBefore}→v${x.verAfter ?? "?"}` : ""}${x.filesChanged != null ? ` · 바뀐 파일 ${x.filesChanged}` : ""}"><span class="${x.end === "done" ? "end" : "end bad"}">${esc(label)}</span>${[
+      <td class="nw" title="${escapeHtml(x.error || "")}${x.verBefore != null ? ` v${x.verBefore}→v${x.verAfter ?? "?"}` : ""}${x.filesChanged != null ? ` · 바뀐 파일 ${x.filesChanged}` : ""}"><span class="${x.end === "done" ? "end" : "end bad"}">${escapeHtml(label)}</span>${[
         undo && ["되돌림", ""],
         again && ["다시 해 달라", again.text],
         x.gameErrors?.length && ["게임 오류", x.gameErrors.join("\n")],
         x.jank?.n && ["멈칫", `${x.jank.n}번, 가장 길게 ${(x.jank.max / 1e3).toFixed(1)}초`]
-      ].filter(Boolean).map(([t, why]) => `<small title="${esc(why)}">${t}</small>`).join("")}</td></tr>`;
+      ].filter(Boolean).map(([t, why]) => `<small title="${escapeHtml(why)}">${t}</small>`).join("")}</td></tr>`;
     };
     $("dadBody").innerHTML = `<h2>요청별 기록</h2>
-    <div class="rfilter"><select id="rProj"><option value="">모든 게임</option>${(list.projects || []).map((p) => `<option value="${esc(p.name)}">${esc(titleOf(p))}</option>`).join("")}</select>
+    <div class="rfilter"><select id="rProj"><option value="">모든 게임</option>${(list.projects || []).map((p) => `<option value="${escapeHtml(p.name)}">${escapeHtml(titleOf(p))}</option>`).join("")}</select>
       <select id="rDays"><option value="7">최근 7일</option><option value="30">최근 30일</option><option value="0">전체</option></select>
       <a class="btn" href="/api/requests.csv${project ? `?project=${encodeURIComponent(project)}` : ""}" download>${ic("download")}엑셀로 받기</a></div>
-    <div class="rsum">${r.error ? esc(r.error) : s.n ? reqSumText(s) : "이 기간에 진짜 AI에게 한 부탁이 없어요."}</div>
+    <div class="rsum">${r.error ? escapeHtml(r.error) : s.n ? reqSumText(s) : "이 기간에 진짜 AI에게 한 부탁이 없어요."}</div>
     ${modelResultsTable(s?.byModel)}
     <div class="rwrap"><table class="rtable"><thead><tr><th>언제</th><th>게임</th><th>부탁</th><th>모델</th><th class="num">단계</th><th class="num">비용</th><th class="num">걸린 시간</th><th class="num">블렌더</th><th>결과</th></tr></thead>
       <tbody>${(r.items || []).map(row).join("") || '<tr><td colspan="9" class="empty">아직 기록이 없어요.</td></tr>'}</tbody></table></div>
@@ -8781,15 +8816,15 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
     if (!box2) return;
     box2.innerHTML = (note ? `<div class="tnote">${note}</div>` : "") + (items.map(
       (it) => `<div class="titem">
-      <span><b>${esc(it.name)}</b><small>${new Date(it.deleted).toLocaleString("ko-KR", { dateStyle: "medium", timeStyle: "short" })}에 지움</small></span>
-      <button class="btn btn-sm" data-id="${esc(it.id)}">${ic("undo")}되살리기</button></div>`
+      <span><b>${escapeHtml(it.name)}</b><small>${new Date(it.deleted).toLocaleString("ko-KR", { dateStyle: "medium", timeStyle: "short" })}에 지움</small></span>
+      <button class="btn btn-sm" data-id="${escapeHtml(it.id)}">${ic("undo")}되살리기</button></div>`
     ).join("") || '<div class="hint">비어 있어요.</div>');
     box2.querySelectorAll("button[data-id]").forEach((b) => {
       b.onclick = async () => {
         b.disabled = true;
         const r = await post("/api/trash/restore", { id: b.dataset.id });
         const now = await net.get("/api/trash").catch(() => ({ items: [] }));
-        drawTrash(now.items || [], r.error ? esc(r.error) : `‘${esc(r.name)}’ 게임을 되살렸어요.`);
+        drawTrash(now.items || [], r.error ? escapeHtml(r.error) : `‘${escapeHtml(r.name)}’ 게임을 되살렸어요.`);
       };
     });
   }
@@ -8798,7 +8833,7 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
     const a = asks[0];
     $("askBox").classList.toggle("hidden", !a);
     if (!a) return;
-    $("askBox").innerHTML = `<div><b>${esc(a.name)}</b> 님이 공방에 들어오려고 해요. 허락할까요?</div><div class="btns"><button class="btn" id="askNo">거절</button><button class="btn btn-play" id="askYes">허락</button></div>`;
+    $("askBox").innerHTML = `<div><b>${escapeHtml(a.name)}</b> 님이 공방에 들어오려고 해요. 허락할까요?</div><div class="btns"><button class="btn" id="askNo">거절</button><button class="btn btn-play" id="askYes">허락</button></div>`;
     const done = (ok) => {
       asks.shift();
       a.resolve(ok);
@@ -8810,7 +8845,7 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
   function drawHost() {
     const btn = $("hostBtn");
     const n = [...host.guests.values()].filter((g) => g.ok).length;
-    btn.innerHTML = ic("globe") + `<span class="bl">${esc(host.state === "open" ? `${host.code} · ${n}명` : host.state === "opening" ? host.elsewhere ? "다른 창에서 켜짐" : "여는 중…" : "아이 접속")}</span>`;
+    btn.innerHTML = ic("globe") + `<span class="bl">${escapeHtml(host.state === "open" ? `${host.code} · ${n}명` : host.state === "opening" ? host.elsewhere ? "다른 창에서 켜짐" : "여는 중…" : "아이 접속")}</span>`;
     btn.classList.toggle("on", host.state === "open");
     if (!$("modal").classList.contains("hidden") && $("hostPanel")) showHost();
   }
@@ -8820,13 +8855,13 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
     const file = "marucade 접속.html";
     const body = host.state === "open" ? `
       <p>아이에게 이 <b>코드</b>를 알려 주세요:</p>
-      <div class="bigcode">${esc(host.code)}</div>
+      <div class="bigcode">${escapeHtml(host.code)}</div>
       <p class="hint">아이가 컴퓨터나 휴대폰에서 아래 <b>marucade 앱 주소</b>를 크롬이나 엣지로 열고 이름과 코드를 넣으면, 여기서 허락할 수 있어요. 한 번 허락한 기기는 다음부터 바로 들어와요.<br>
       <b>이 공방 화면(탭)을 닫으면 아이 연결도 끊겨요.</b> 컴퓨터가 잠들지 않게 해 주세요.</p>
-      <div class="field"><label class="h">지금 들어온 사람</label><div class="hint">${guests.length ? guests.map((g) => `• ${esc(g.name)}${g.project ? ` — ${esc(sayName(g.project))}` : ""}`).join("<br>") : "아직 없어요"}</div></div>` : host.state === "opening" ? host.elsewhere ? "<p>공방을 연 <b>다른 창이나 탭</b>에서 이미 켜져 있어요. 그 창을 닫으면 잠시 뒤 여기서 같은 코드로 이어서 켜져요.</p>" : "<p>켜는 중…</p>" : `<p>멀리 있는 아이가 아빠 컴퓨터의 공방에 들어와서 같이 만들 수 있게 해요. YAJA처럼 <b>방 코드</b>로 연결되고, 아빠가 허락한 사람만 들어와요.</p>
+      <div class="field"><label class="h">지금 들어온 사람</label><div class="hint">${guests.length ? guests.map((g) => `• ${escapeHtml(g.name)}${g.project ? ` — ${escapeHtml(sayName(g.project))}` : ""}`).join("<br>") : "아직 없어요"}</div></div>` : host.state === "opening" ? host.elsewhere ? "<p>공방을 연 <b>다른 창이나 탭</b>에서 이미 켜져 있어요. 그 창을 닫으면 잠시 뒤 여기서 같은 코드로 이어서 켜져요.</p>" : "<p>켜는 중…</p>" : `<p>멀리 있는 아이가 아빠 컴퓨터의 공방에 들어와서 같이 만들 수 있게 해요. <b>공방 코드</b>로 연결되고, 아빠가 허락한 사람만 들어와요.</p>
       <p class="hint">아이는 아빠 메뉴를 쓸 수 없어요. 사용료는 아빠 계정에서 나가고 하루 예산이 그대로 적용돼요.</p>`;
     showModal(
-      `<div id="hostPanel"><h3>아이 접속</h3>${host.error ? `<p class="hint">${esc(host.error)}</p>` : ""}${body}
+      `<div id="hostPanel"><h3>아이 접속</h3>${host.error ? `<p class="hint">${escapeHtml(host.error)}</p>` : ""}${body}
     <div class="field"><label class="h">아이에게 알려 줄 주소 (한 번만)</label>
       <div class="applink"><a href="${APP_URL}" target="_blank" rel="noopener">${APP_URL}</a><button class="btn btn-sm" id="copyApp">${ic("copy")}주소 복사</button></div>
       <div class="hint">카톡 등으로 이 주소를 보내 주세요. 카카오톡에서 열면 <b>크롬에서 열기</b> 버튼이 나오고, 처음 화면의 <b>앱 설치</b>로 설치하면 다음부터 아이콘으로 바로 열려요. 공방 화면이 바뀌어도 주소는 그대로라 다시 보낼 필요 없어요.</div>
@@ -8887,7 +8922,7 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
       if (id === "turnSave") {
         const r = await net.post("/api/turn", { id: $("turnId").value, secret: $("turnSecret").value }).catch((er) => ({ error: er.message }));
         if (r.error) {
-          drawTurn((await net.get("/api/settings")).turn || {}, esc(r.error));
+          drawTurn((await net.get("/api/settings")).turn || {}, escapeHtml(r.error));
           return;
         }
         $("turnId").value = "";
@@ -8897,7 +8932,7 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
         const r = await net.get("/api/turn");
         const t = (await net.get("/api/settings")).turn || {};
         if (!r.iceServers) {
-          drawTurn(t, esc(r.error || "통행증을 받지 못했어요"));
+          drawTurn(t, escapeHtml(r.error || "통행증을 받지 못했어요"));
           return;
         }
         await turnTry(r.iceServers, t);
@@ -8951,7 +8986,7 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
     if (INAPP) {
       const href = outHref();
       bar.innerHTML = `<span class="itxt"><b>${INAPP} 안에서는 앱을 설치할 수 없어요</b><span>${OUT}에서 열면 설치할 수 있어요. 버튼이 안 되면 ${menuWay()}를 눌러요.</span></span>
-      ${href ? `<a class="btn btn-lg btn-make" id="openOut" href="${esc(href)}">${ic("expand")}${OUT}에서 열기</a>` : `<button class="btn btn-lg btn-make" id="openOut">${ic("expand")}${OUT}에서 열기</button>`}`;
+      ${href ? `<a class="btn btn-lg btn-make" id="openOut" href="${escapeHtml(href)}">${ic("expand")}${OUT}에서 열기</a>` : `<button class="btn btn-lg btn-make" id="openOut">${ic("expand")}${OUT}에서 열기</button>`}`;
       $("openOut").onclick = (e) => {
         if (!href) {
           e.preventDefault();
@@ -9031,8 +9066,8 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
     if (!$("cGo")) {
       $("connectBox").innerHTML = `<div class="cstate"><span class="cplug"></span><span id="cMsg" aria-live="polite"></span></div>
       <div class="crow">
-        <label class="cf"><span>내 이름 (별명)</span><input type="text" id="cName" maxlength="20" value="${esc(localStorage.getItem("marucade.name") || "")}"></label>
-        <label class="cf code"><span>공방 코드</span><input type="text" id="cCode" class="codein" maxlength="8" value="${esc(localStorage.getItem("marucade.code") || "")}"></label>
+        <label class="cf"><span>내 이름 (별명)</span><input type="text" id="cName" maxlength="20" value="${escapeHtml(localStorage.getItem("marucade.name") || "")}"></label>
+        <label class="cf code"><span>공방 코드</span><input type="text" id="cCode" class="codein" maxlength="8" value="${escapeHtml(localStorage.getItem("marucade.code") || "")}"></label>
         <button class="btn btn-lg btn-play" id="cGo">들어가기</button>
       </div>
       <p class="hint">아빠 컴퓨터에서 "아이 접속"을 열면 코드가 나와요. 들어가면 새 게임을 만들고 고칠 수 있어요.</p>`;
