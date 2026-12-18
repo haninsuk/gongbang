@@ -1527,7 +1527,7 @@ body:not([data-view=make],[data-view=home]) #setBtn { display: none; }
 <div id="zoom" class="zoom hidden"><img id="zoomImg" alt=""></div>
 <div id="askBox" class="ask hidden"></div>
 
-<script>window.GB_BUILD = 'ebbc2ea98480';
+<script>window.GB_BUILD = '277882c83705';
 window.MaruText = { escapeHtml: function escapeHtml(value) {
   return String(value ?? '').replace(
     /[&<>"']/g,
@@ -7775,7 +7775,7 @@ ${input.value}` : t;
     showModal(
       `<h3>AI 모델 변경</h3><p class="hint">이 게임에만 적용돼요. 다음 요청부터 선택한 모델을 사용해요.${list.some((m) => m.tag === "Anthropic") ? " 선택한 회사에 요청과 게임 자료가 전송돼요. 대화 기록은 회사별로 구분돼요." : ""}</p>
     <div class="hint" id="spendDetail" aria-live="polite">${escapeHtml(spending(u))}</div>
-    <p class="hint" id="priceNote">${u.mode === "fake" ? "연습은 무료예요. " : ""}이 게임의 대화와 출력 1,000토큰을 기준으로 한 제작용 AI 호출 1회의 예상 비용이에요. 한 요청에 여러 번 호출할 수 있어요. 모델을 바꾸면 캐시 할인을 못 받을 수 있어 할인 없이 계산했어요.</p>
+    <p class="hint" id="priceNote">${u.mode === "fake" ? "연습은 무료예요. " : ""}이 게임의 대화와 출력 1,000토큰을 기준으로 한 제작용 AI 호출 1회의 예상 비용이에요. 한 요청에 여러 번 호출할 수 있어요. 캐시 할인은 제외했어요.${u.gptMenu ? " GPT는 입력 전체를 30분간 캐시 저장한다고 가정했어요." : ""}</p>
     <div class="mpick">${list.map((m) => `<label><input type="radio" name="gmodel" value="${m.key}"${m.key === (u.pick || "") ? " checked" : ""}><span><b>${escapeHtml(m.name)}${m.tag ? `<i>${escapeHtml(m.tag)}</i>` : ""}</b><small>${escapeHtml(m.hint)}</small></span><strong data-price="${m.key}"></strong></label>`).join("")}</div>
     <p class="hint" id="pickSay"></p><div class="btns"><button class="btn" id="closeM">닫기</button></div>`,
       true
@@ -8919,7 +8919,7 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
       return `<tr class="${x.mode === "fake" ? "fake" : ""}">
       <td class="nw">${escapeHtml(when)}</td><td class="nm">${escapeHtml(sayName(x.project, list.projects))}</td>
       <td class="rq" title="${escapeHtml((x.who || []).join(", "))}: ${escapeHtml(x.text)}">${escapeHtml(x.text || "")}${x.kidDuring ? ` <small>+${x.kidDuring}</small>` : ""}${x.parts?.length ? `<small class="pt">부품: ${escapeHtml(x.parts.map((p) => p + (x.partsEdited?.includes(p) ? "(고침)" : x.partsGot?.includes(p) ? "(새로)" : "")).join(" · "))}</small>` : ""}</td>
-      <td class="nw">${escapeHtml(modelName(x.model))}${x.modelCalls?.length ? `<details><summary>호출별 비용</summary>${x.modelCalls.map((c) => `<small>${escapeHtml({ pick: "선택", explain: "짧은 설명", plan: "기획", build: "제작", review: "검토" }[c.task] || "작업")} · ${escapeHtml(c.provider)} / ${escapeHtml(c.id)} · ${Number(c.cost).toFixed(6)}</small>`).join("")}</details>` : ""}<small>${escapeHtml({ explain: "짧은 설명", big: "공들여", up: "한 단계 위" }[x.way] || EFFORT[x.effort] || x.effort || "")}</small></td>
+      <td class="nw">${escapeHtml(modelName(x.model))}${x.modelCalls?.length ? `<details><summary>호출별 비용</summary>${x.modelCalls.map((c) => `<small>${escapeHtml({ pick: "선택", explain: "짧은 설명", plan: "기획", build: "제작", review: "검토" }[c.task] || "작업")} · ${escapeHtml(c.provider)} / ${escapeHtml(c.id)} · ${Number(c.cost).toFixed(6)}${c.cached ? ` · 캐시 읽기 ${Number(c.cached).toLocaleString("ko-KR")}토큰` : ""}${c.cacheWrite ? ` · 캐시 저장 ${Number(c.cacheWrite).toLocaleString("ko-KR")}토큰` : ""}</small>`).join("")}</details>` : ""}<small>${escapeHtml({ explain: "짧은 설명", big: "공들여", up: "한 단계 위" }[x.way] || EFFORT[x.effort] || x.effort || "")}</small></td>
       <td class="num" title="${escapeHtml(tools)}">${x.calls}${x.retries ? `<small>재시도 ${x.retries}</small>` : ""}</td>
       <td class="num" title="입력 ${tok.input} · 출력 ${tok.output} · 캐시 읽기 ${tok.cacheRead} · 캐시 쓰기 ${tok.cacheWrite} · 가장 긴 입력 ${x.ctxMax}">${x.mode === "fake" ? "–" : money(x.cost)}</td>
       <td class="num" title="AI ${dur(x.modelMs)} · 도구 ${dur(x.toolMs)}${x.cpu != null ? ` · 컴퓨터 CPU ${x.cpu}%` : ""}">${dur(x.ms)}</td>
