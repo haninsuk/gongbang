@@ -929,6 +929,8 @@ body[data-view=home] #glow { opacity: 1; }
 :is(.modal, .dadbody) .hint a { color: var(--tint-ink); }
 :is(.modal, .dadbody) .hint b { color: var(--text); }
 .modal .btns { display: flex; gap: 10px; justify-content: flex-end; margin-top: 24px; }
+#assetReport { overflow-wrap: anywhere; }
+#assetReport .hint { margin: 4px 0 18px; }
 .modal p.why { font-weight: 700; margin: 0 0 12px; }
 .modal .delname { font-weight: 800; font-size: var(--fs-xl); letter-spacing: -.03em; margin: 0 0 10px; overflow-wrap: anywhere; }
 /* 받은 파일이 어디 있는지 (아이용) · 여는 법 (1 · 2 · 3) */
@@ -1527,7 +1529,7 @@ body:not([data-view=make],[data-view=home]) #setBtn { display: none; }
 <div id="zoom" class="zoom hidden"><img id="zoomImg" alt=""></div>
 <div id="askBox" class="ask hidden"></div>
 
-<script>window.GB_BUILD = '5b35312d9f14';
+<script>window.GB_BUILD = 'ff024bc331be';
 window.MaruText = { escapeHtml: function escapeHtml(value) {
   return String(value ?? '').replace(
     /[&<>"']/g,
@@ -1885,7 +1887,7 @@ window.MaruText = { escapeHtml: function escapeHtml(value) {
 //    예: "WASD 이동 · 마우스로 보기 · Shift 달리기 · E 줍기/숨기"
 // 2) 안내 띠: 놀기에서 처음 하는 게임이면 화면 아래에 키 몇 개만 한 줄로 보여 준다. 게임을 막지 않고, 게임 키를 몇 번 눌러 보면 사라진다.
 //    창: 놀다가 F1. 공방이 게임 화면 맨 앞에 이 파일을 끼워 넣는다 (exporter.mjs 의 keysHead). window.GB_KEYINFO = { game, controls } 가 있으면 저절로 준비한다.
-//    열려 있는 동안 게임을 멈춘다 (친구와 이어져 있으면 멈추지 않는다). 휴대폰에는 키보드가 없으니 "설정" 탭만 있다.
+//    열려 있는 동안 게임을 멈춘다 (친구와 이어져 있으면 멈추지 않는다). 실물 조이스틱 배치는 gamepad.js가 관리한다.
 //    "설정" 탭은 모양과 누르기만 여기 있고, 하는 일은 ui/setup.js 에 있다.
 // 3) 키 바꾸기: 게임은 처음 정한 키만 안다. 바꾼 키를 누르면 여기서 원래 키로 바꿔서 게임에 전한다. 그래서 게임은 할 일이 없다.
 //    키를 스스로 저장하는 게임(야자)만 window.GB_KEYS · window.GB_SETKEY 를 두고 창은 여기 것을 쓴다:
@@ -2207,15 +2209,16 @@ window.GBKeys = (function () {
     }
     function press(code, to, as, repeat) {
       if (sent[code] !== undefined && !repeat) return;
+      const held = !repeat && Object.values(sent).includes(as);
       sent[code] = as;
-      if (!as) return;
+      if (!as || held) return;
       if (!as.startsWith('Mouse')) sendKey('keydown', as, repeat, to);
       else if (!repeat) sendMouse(true, +as[5]);
     }
     function release(code, to, click = true) {
       const as = sent[code];
       delete sent[code];
-      if (!as) return;
+      if (!as || Object.values(sent).includes(as)) return;
       if (as.startsWith('Mouse')) sendMouse(false, +as[5], click); else sendKey('keyup', as, false, to);
     }
     const releaseAll = () => Object.keys(sent).forEach((c) => release(c, null, false)); // 창이 열리거나 다른 곳으로 가면 누르고 있던 것을 놓는다
@@ -2228,7 +2231,10 @@ window.GBKeys = (function () {
       if (panel) return panelKey(e, down);
       if (down && c === 'F1') { stop(e); if (!e.repeat) open(); return; }
       if (!down) {
-        if (sent[c] === c) delete sent[c];
+        if (sent[c] === c) {
+          delete sent[c];
+          if (Object.values(sent).includes(c)) stop(e);
+        }
         else if (sent[c] !== undefined || change(c) !== c) { stop(e); release(c, e.target); }
         return;
       }
@@ -2329,11 +2335,17 @@ window.GBKeys = (function () {
     // ── 창 ──
     const setup = window.GBSetup;
     let panel = null, tab = 'keys', armed = '', armedAt = 0, sure = 0, relock = false, seen = '', poll = 0;
+    const pad = window.MaruGamepad?.create({
+      game, rows, nameOf, esc, raf, press, release,
+      allowed: (code) => OKKEY.test(code) || /^(ControlLeft|ControlRight)$/.test(code),
+      blocked: () => !!(panel || frozen || window.__gbPlaying || document.querySelector('gb-room') || typing(document.activeElement)),
+    });
     const q = (s) => panel.root.querySelector(s);
     // to: 'keys' 조작법 · 'setup' 설정
     function open({ to = 'keys' } = {}) {
       const hasKeys = !coarse && rows().length > 0;
       if (panel || window.__gbPlaying) return false;
+      const hasPad = !!pad?.can();
       tab = hasKeys ? to : 'setup';
       if (tab === 'keys') hideHint();
       releaseAll();
@@ -2342,14 +2354,25 @@ window.GBKeys = (function () {
       frozen = !online();
       setup.hold(frozen);
       const host = document.createElement('gb-keys'), root = host.attachShadow({ mode: 'open' });
-      root.innerHTML = `<style>${CSS}${PANEL}</style><dialog aria-label="조작법 · 설정"${coarse ? ' class="touch"' : ''}><header><h2>${esc(game)}${hasKeys ? '' : ' 설정'}</h2>${hasKeys ? '<div class="tabs" role="tablist"><button type="button" role="tab" data-b="keys">조작법</button><button type="button" role="tab" data-b="setup">설정</button></div>' : ''}<button type="button" data-b="reset"></button></header><div class="keys"><p class="say" aria-live="polite"></p><div class="pic"></div><p class="groups"></p></div><div class="set"></div>`
+      const tabs = hasKeys || hasPad ? '<div class="tabs" role="tablist">'
+        + (hasKeys ? '<button type="button" role="tab" data-b="keys">조작법</button>' : '')
+        + (hasPad ? '<button type="button" role="tab" data-b="pad">조이스틱</button>' : '')
+        + '<button type="button" role="tab" data-b="setup">설정</button></div>' : '';
+      root.innerHTML = `<style>${CSS}${PANEL}${hasPad ? window.MaruGamepad.css : ''}</style>
+        <dialog aria-label="조작법 · 설정" class="${coarse ? 'touch' : ''} ${hasPad ? 'has-pad' : ''}">
+          <header><h2>${esc(game)}${tabs ? '' : ' 설정'}</h2>${tabs}<button type="button" data-b="reset"></button></header>
+          <div class="keys"><p class="say" aria-live="polite"></p><div class="pic"></div><p class="groups"></p></div>
+          <div class="pad" hidden></div><div class="set"></div>`
         + '<footer><button type="button" data-b="close" class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>완료</button><small></small></footer></dialog>';
       document.documentElement.appendChild(host);
       panel = { host, root, dlg: root.querySelector('dialog'), hasKeys };
       for (const t of ['input', 'change']) root.addEventListener(t, slide);
       armed = ''; sure = 0;
       draw();
-      panel.dlg.addEventListener('close', close);
+      // close 이벤트는 다음 프레임에 도착할 수 있다. 그사이 다시 연 창은 닫지 않는다.
+      panel.dlg.addEventListener('close', (e) => {
+        if (panel?.dlg === e.currentTarget) close();
+      }, { once: true });
       panel.dlg.showModal();
       q('[data-b=close]').focus();
       poll = every(() => {
@@ -2361,6 +2384,8 @@ window.GBKeys = (function () {
     function close() {
       if (!panel) return;
       const { host, dlg } = panel;
+      pad?.hide();
+      pad?.refresh();
       panel = null; armed = '';
       clearInterval(poll);
       if (dlg.open) dlg.close();
@@ -2375,8 +2400,15 @@ window.GBKeys = (function () {
       for (const b of panel.root.querySelectorAll('[role=tab]')) b.setAttribute('aria-selected', b.dataset.b === tab);
       q('.keys').hidden = tab !== 'keys';
       q('.set').hidden = tab !== 'setup';
+      q('.pad').hidden = tab !== 'pad';
+      if (tab !== 'pad') pad?.hide();
       q('small').textContent = online() ? '함께 플레이하는 동안에는 게임이 멈추지 않아요.'
         : tab === 'setup' ? '설정을 바꾸면 바로 적용돼요.' : coarse ? '' : 'F1을 누르면 조작법을 다시 볼 수 있어요.';
+      if (tab === 'pad') {
+        seen = JSON.stringify(rows());
+        if (!online()) q('small').textContent = '배치는 이 게임에만 저장돼요. 키보드와 마우스 설정은 그대로예요.';
+        return pad.show(q('.pad'), q('[data-b=reset]'), !!sure);
+      }
       if (tab === 'setup') return drawSetup();
       const now = rows(), can = canSet();
       seen = JSON.stringify(now);
@@ -2430,6 +2462,7 @@ window.GBKeys = (function () {
     function act({ dataset: d }) {
       if (d.b === 'close') return close();
       if (d.b === 'reset') return reset();
+      if (d.pin || d.action || d.pad) { sure = 0; return pad.click(d); }
       if (d.b) { panel.dlg.style.minHeight = `${panel.dlg.offsetHeight}px`; tab = d.b; armed = ''; sure = 0; return draw(); } // 탭을 바꿔도 창이 줄거나 움직이지 않게
       if (d.g) setup.setGfx(d.g === 'auto' ? 'auto' : +d.g);
       if (d.t) setup.set(d.t, setup.get(d.t) ? 0 : 1);
@@ -2461,6 +2494,7 @@ window.GBKeys = (function () {
       }
       sure = 0;
       if (tab === 'setup') { setup.reset(); return draw(); }
+      if (tab === 'pad') return pad.reset();
       if (own()) window.GB_SETKEY(); else save({});
       draw('기본 키로 돌아왔어요');
     }
@@ -2475,6 +2509,7 @@ window.GBKeys = (function () {
         return;
       }
       if (!down || e.repeat) return;
+      if (tab === 'pad' && e.code === 'Escape' && pad.cancel()) return;
       if (armed) { if (e.code === 'Escape' || e.code === 'F1') { armed = ''; draw(); } else set(e.code); return; }
       const push = /^(Enter|Space)$/.test(e.code);
       if (push && at && at.dataset.c) arm(at.dataset.c);
@@ -3040,7 +3075,8 @@ window.GBKeys = (function () {
   }
   var wide = (s) => [...s].reduce((n, c) => n + (/[ㄱ-힣]/.test(c) ? 1 : c === " " ? 0.3 : /[A-Z0-9]/.test(c) ? 0.68 : 0.58), 0);
   function splitTitle(title, ratio, tall = 0.29) {
-    const words = title.split(/\s+/).filter(Boolean).slice(0, 7);
+    const words = title.split(/\s+/).filter(Boolean);
+    if (words.length > 7) words.push(words.splice(6).join(" "));
     let best = null;
     for (let cut = 0; cut < 1 << Math.max(0, words.length - 1); cut++) {
       const lines = [words[0] || ""];
@@ -3749,7 +3785,7 @@ window.GBKeys = (function () {
     button.querySelector("use").setAttribute("href", keys ? "#i-keyboard" : "#i-gear");
     button.lastElementChild.textContent = setup ? keys ? "조작법 · 설정" : "설정" : "조작법";
     button.setAttribute("aria-label", button.lastElementChild.textContent);
-    button.title = setup ? keys ? "조작법 보기 · 키 바꾸기 · 소리 · 그래픽 (F1)" : "소리 · 그래픽" : "조작법 보기";
+    button.title = setup ? keys ? "키보드 · 마우스 · 조이스틱 · 소리 · 그래픽 (F1)" : "소리 · 그래픽" : "조작법 보기";
   }
   function openKeys() {
     const k = keysIn();
@@ -7874,6 +7910,39 @@ ${input.value}` : t;
     };
     $("newName").focus();
   }
+  var assetWarnings = {
+    upload: "직접 올린 자료예요. 개인정보가 있거나 허락을 받지 못했다면 빼 주세요.",
+    private: "가족용 재료예요. 공개할 수 있는 재료로 교체해 주세요.",
+    unknown: "출처와 사용 조건을 확인해 주세요.",
+    embedded: "외부 주소나 파일 안에 넣은 자료가 있어요. 어디에서 왔는지 확인해 주세요.",
+    draft: "아직 완성하지 않은 변경이 있어요. 완성본을 확인한 뒤 다시 검사해 주세요.",
+    cover: "직접 고른 표지예요. 사진과 그림을 공개해도 되는지 확인해 주세요.",
+    limit: "크기나 개수 제한으로 검사를 마치지 못했어요.",
+    unsafe: "연결된 파일은 검사할 수 없어요.",
+    incomplete: "게임 파일이나 출처 기록을 읽지 못했어요."
+  };
+  async function checkAssets(name) {
+    const seq = viewSeq;
+    showModal(
+      `<div class="newGameHead"><h3>공개·판매 전 재료 확인</h3>
+    <button class="btn btn-icon btn-ghost" id="closeM" aria-label="닫기">${ic("x")}</button></div>
+    <div id="assetReport" aria-live="polite">현재 편집 중인 게임을 확인하고 있어요.</div>`,
+      true
+    );
+    const box2 = $("assetReport");
+    try {
+      const { issues, verified } = await net.get("/api/asset-check?project=" + enc(name));
+      if (seq !== viewSeq || !box2.isConnected) return;
+      const item = (file, text) => `<div class="where">${file ? "<p><bdi>" + escapeHtml(file) + "</bdi></p>" : ""}<p>${escapeHtml(text)}</p></div>`;
+      box2.innerHTML = `<p class="hint">현재 편집본만 검사했어요. 게임 내용과 표지에 개인정보가 없는지, 공개하거나 판매할 권리가 있는지는 직접 확인해 주세요.</p>
+      <p class="why">${issues.length ? "직접 확인할 항목 " + issues.length + "개" : "자동 검사에서 주의할 재료를 찾지 못했어요."}</p>
+      ${issues.map((i) => item(i.path, assetWarnings[i.reason] || assetWarnings.incomplete)).join("")}
+      ${verified.length ? '<p class="why">승인 목록과 일치하는 모델 ' + verified.length + "개</p>" : ""}
+      ${verified.map((i) => item(i.path, i.name + " · " + i.license)).join("")}`;
+    } catch (e) {
+      box2.textContent = e.message || assetWarnings.incomplete;
+    }
+  }
   async function showDetail(name, editing) {
     const seq = viewSeq;
     await loadProjects();
@@ -7919,6 +7988,7 @@ ${input.value}` : t;
       $("dMore").onclick = () => popMenu($("dMore"), [
         { icon: "pencil", text: "소개 쓰기", run: () => showDetail(p.name, true) },
         { icon: "image", text: "표지 바꾸기", run: () => editCover(p.name) },
+        !REMOTE && p.hasGame && { icon: "check", text: "공개·판매 전 재료 확인", run: () => checkAssets(p.name) },
         p.hasGame && !p.origin && { icon: "flask", text: "실험해 보기", run: () => newExperiment(p.name) },
         {
           icon: "trash",
@@ -8043,12 +8113,17 @@ ${input.value}` : t;
   }
   async function drawExpBtn() {
     const b = $("expBtn"), name = state.project;
-    let list = projects;
+    const cached = projects;
+    let list = cached;
     if (!list.some((x) => x.name === name))
       list = await net.get("/api/projects").then((r) => r.projects || []).catch(() => []);
     const p = list.find((x) => x.name === name);
     if (state.project !== name) return;
-    if (p && document.body.dataset.view === "make") $("ptitle").textContent = titleOf(p);
+    if (p && list !== cached && projects === cached) replaceProjects(list);
+    if (p && document.body.dataset.view === "make") {
+      $("ptitle").textContent = titleOf(p);
+      document.title = `${titleOf(p)} 만들기 — marucade`;
+    }
     state.first = !!p && !p.version;
     $("pver").textContent = p?.version ? `v${p.version} 저장됨${p.held ? " · 고치다 멈춤" : ""}` : "";
     b.classList.toggle("hidden", !p?.origin);
@@ -8291,7 +8366,6 @@ ${input.value}` : t;
     state.disconnectedWhileWorking = false;
     state.completedId = void 0;
     state.project = name;
-    document.title = `${name} 만들기 — marucade`;
     chat.innerHTML = '<div class="empty wait"><span class="ring"></span>이야기 불러오는 중…</div>';
     feed.innerHTML = "";
     shutMid();
@@ -8725,10 +8799,14 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
         (row) => `<p>${escapeHtml(row.project)} · ${escapeHtml(row.model)} · ${escapeHtml(new Date(row.at).toLocaleString())} · 예약 USD ${row.amount.toFixed(4)}
       ${row.active ? "진행 중" : (row.reason === "cancelled" ? "중단 후 미확정 " : "사용량 미확정 ") + '<button class="btn" data-reconcile="' + escapeHtml(row.id) + '">미확정 비용 입력</button>'}</p>`
       ).join("")}</div></div>
-    ${!s2.mixed && s2.provider && s2.provider !== "anthropic" ? '<div class="hint">이 공급자에서는 웹 검색과 꼼꼼함 설정을 지원하지 않아요.</div>' : !("searchOff" in s2) ? "" : `<div class="field"><label class="h">인터넷 검색</label>
+    ${s2.provider === "gemini" ? '<div class="hint">현재 Gemini 연결에는 인터넷 검색을 지원하지 않아요.</div>' : !("searchOff" in s2) ? "" : `<div class="field"><label class="h">인터넷 검색</label>
       <div class="radio"><label><input type="radio" name="search" value="on" ${s2.search !== false ? "checked" : ""}> 켜기</label>
       <label><input type="radio" name="search" value="off" ${s2.search === false ? "checked" : ""}> 끄기</label></div>
-      <div class="hint">${s2.searchOff ? "클로드 계정에서 웹 검색이 막혀 있어요. Console → Settings → Capabilities 에서 켠 뒤, 여기서 껐다가 다시 켜 주세요." : `AI가 "조사해 줘" 같은 부탁에 글을 찾아봐요. 한 번에 $0.01 + 찾은 글을 읽는 값이 들어요.${s2.searches ? ` 오늘 ${s2.searches}번 했어요.` : ""}`}</div></div>`}
+      <div class="hint">${s2.searchOff ? "클로드 계정에서 웹 검색이 막혀 있어요. Console → Settings → Capabilities 에서 켠 뒤, 여기서 껐다가 다시 켜 주세요." : `“검색해 줘”라고 부탁하면 지정된 사이트에서 한 번 찾아봐요. 검색 1회 $0.01에 토큰 비용이 더해져요.${s2.provider === "openai" ? " GPT 검색에는 Sol을 사용해요." : ""}${s2.searches ? ` 오늘 ${s2.searches}번 했어요.` : ""}`}</div></div>`}
+    ${"externalAssets" in s2 ? `<div class="field"><label class="h">외부 3D 모델</label>
+      <div class="radio"><label><input type="radio" name="externalAssets" value="on" ${s2.externalAssets ? "checked" : ""}> 허용</label>
+      <label><input type="radio" name="externalAssets" value="off" ${!s2.externalAssets ? "checked" : ""}> 차단</label></div>
+      <div class="hint">공방에서 확인한 CC0 모델만 가져와요. 차단해도 이미 게임에 넣은 모델은 남아요.</div></div>` : ""}
     ${!s2.backupLast ? "" : `<div class="field"><label class="h">게임 백업</label>
       <div class="radio"><label><input type="radio" name="backup" value="on" ${s2.backup !== false ? "checked" : ""}> 저절로 (켤 때 · 다 고쳤을 때)</label>
       <label><input type="radio" name="backup" value="off" ${s2.backup === false ? "checked" : ""}> 직접 할 때만</label></div>
@@ -8758,7 +8836,8 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
         mode: document.querySelector("input[name=mode]:checked").value,
         model: document.querySelector("input[name=model]:checked")?.value,
         effort: $("effort").value,
-        search: !s.mixed && s.provider && s.provider !== "anthropic" ? s.search : document.querySelector("input[name=search]:checked")?.value !== "off",
+        externalAssets: document.querySelector("input[name=externalAssets]:checked")?.value === "on",
+        search: document.querySelector("input[name=search]:checked") ? document.querySelector("input[name=search]:checked").value === "on" : s.search,
         ...$("dadBody").querySelector("input[name=backup]") && {
           backup: $("dadBody").querySelector("input[name=backup]:checked").value === "on"
         },
@@ -8782,7 +8861,9 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
       };
     }
     $("monthlyBudget").onchange = $("effort").onchange = $("budget").onchange = save;
-    document.querySelectorAll("input[name=mode], input[name=model], input[name=search], input[name=backup]").forEach((el) => {
+    document.querySelectorAll(
+      "input[name=mode], input[name=model], input[name=search], input[name=externalAssets], input[name=backup]"
+    ).forEach((el) => {
       el.onchange = save;
     });
   }
@@ -8919,7 +9000,7 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
       return `<tr class="${x.mode === "fake" ? "fake" : ""}">
       <td class="nw">${escapeHtml(when)}</td><td class="nm">${escapeHtml(sayName(x.project, list.projects))}</td>
       <td class="rq" title="${escapeHtml((x.who || []).join(", "))}: ${escapeHtml(x.text)}">${escapeHtml(x.text || "")}${x.kidDuring ? ` <small>+${x.kidDuring}</small>` : ""}${x.parts?.length ? `<small class="pt">부품: ${escapeHtml(x.parts.map((p) => p + (x.partsEdited?.includes(p) ? "(고침)" : x.partsGot?.includes(p) ? "(새로)" : "")).join(" · "))}</small>` : ""}</td>
-      <td class="nw">${escapeHtml(modelName(x.model))}${x.modelCalls?.length ? `<details><summary>호출별 비용</summary>${x.modelCalls.map((c) => `<small>${escapeHtml({ pick: "선택", explain: "짧은 설명", plan: "기획", build: "제작", review: "검토" }[c.task] || "작업")} · ${escapeHtml(c.provider)} / ${escapeHtml(c.id)} · ${Number(c.cost).toFixed(6)}${c.cached ? ` · 캐시 읽기 ${Number(c.cached).toLocaleString("ko-KR")}토큰` : ""}${c.cacheWrite ? ` · 캐시 저장 ${Number(c.cacheWrite).toLocaleString("ko-KR")}토큰` : ""}</small>`).join("")}</details>` : ""}<small>${escapeHtml({ explain: "짧은 설명", big: "공들여", up: "한 단계 위" }[x.way] || EFFORT[x.effort] || x.effort || "")}</small></td>
+      <td class="nw">${escapeHtml(modelName(x.model))}${x.modelCalls?.length ? `<details><summary>호출별 비용</summary>${x.modelCalls.map((c) => `<small>${escapeHtml({ pick: "선택", explain: "짧은 설명", plan: "기획", build: "제작", review: "검토", search: "인터넷 검색" }[c.task] || "작업")} · ${escapeHtml(c.provider)} / ${escapeHtml(c.id)} · ${Number(c.cost).toFixed(6)}${c.cached ? ` · 캐시 읽기 ${Number(c.cached).toLocaleString("ko-KR")}토큰` : ""}${c.cacheWrite ? ` · 캐시 저장 ${Number(c.cacheWrite).toLocaleString("ko-KR")}토큰` : ""}</small>`).join("")}</details>` : ""}<small>${escapeHtml({ explain: "짧은 설명", big: "공들여", up: "한 단계 위" }[x.way] || EFFORT[x.effort] || x.effort || "")}</small></td>
       <td class="num" title="${escapeHtml(tools)}">${x.calls}${x.retries ? `<small>재시도 ${x.retries}</small>` : ""}</td>
       <td class="num" title="입력 ${tok.input} · 출력 ${tok.output} · 캐시 읽기 ${tok.cacheRead} · 캐시 쓰기 ${tok.cacheWrite} · 가장 긴 입력 ${x.ctxMax}">${x.mode === "fake" ? "–" : money(x.cost)}</td>
       <td class="num" title="AI ${dur(x.modelMs)} · 도구 ${dur(x.toolMs)}${x.cpu != null ? ` · 컴퓨터 CPU ${x.cpu}%` : ""}">${dur(x.ms)}</td>
@@ -9395,7 +9476,8 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
     $("playView").classList.toggle("hidden", view !== "play");
     $("dadView").classList.toggle("hidden", view !== "dad");
     $("ptitle").textContent = title || "";
-    if (view !== "make") document.title = title ? `${title} — marucade` : "marucade";
+    if (view === "make") document.title = `${title} 만들기 — marucade`;
+    else document.title = title ? `${title} — marucade` : "marucade";
     if (view !== "make") shutMid();
     if (view === "make" && !layout.closed("play")) {
       if (!lookHere()) resumePreview();
