@@ -1069,7 +1069,7 @@ body.offline #keepLine { display: none !important; }
   :root { --side: 14px; }
   body[data-view=home] { --side: 14px; --hh: 60px; }
   header { gap: 4px; padding: 0 8px; }
-  header .bl, .pvbar .bl, .nowwho span { display: none; }
+  header .bl, body:not(.touch) .pvbar .bl, .nowwho span { display: none; }
   header .btn:not(.btn-icon) { --px: 0; width: var(--h); } /* 맨 위 줄 버튼은 그림만 */
   header .meter, header .sep { display: none !important; }
   .brand { font-size: 19px; }
@@ -1148,15 +1148,41 @@ body.offline #keepLine { display: none !important; }
   .pvbar b { font-size: var(--fs-base); max-width: 26vw; overflow: hidden; text-overflow: ellipsis; }
   .pvfam { flex: 1 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 }
-/* 휴대폰 게임 메뉴는 한 줄로 유지한다. 실험이 있으면 가운데 목록만 좌우로 민다. */
-@media (max-width: 540px) {
+/* 손가락으로 누르는 자리는 44px 이상. 게임 제목 또는 실험 목록이 남은 너비를 쓴다. */
+body.touch .pvbar {
+  gap: 8px; height: 60px; background: var(--page);
+  padding-inline: max(10px, env(safe-area-inset-left)) max(10px, env(safe-area-inset-right));
+  box-shadow: inset 0 -1px var(--line);
+}
+body.touch .pvbar .spacer, body.touch .pvfam:empty, body.touch #pvName:has(+ .pvfam:not(:empty)) { display: none; }
+body.touch .pvbar :is(b, .pvfam) { flex: 1 1 0; min-width: 0; max-width: none; }
+body.touch .pvbar b { overflow: hidden; text-overflow: ellipsis; font-size: var(--fs-base); padding-left: 4px; }
+body.touch .pvfam { overflow-x: auto; scrollbar-width: none; }
+body.touch .pvbar .btn {
+  --h: 44px; --px: 12px; --r: 12px; --fs: var(--fs-sm); --edge-h: 0px;
+  --b: var(--surf); --b-hi: var(--hover); --rim: var(--line2);
+  min-width: var(--h); gap: 7px; font-weight: 700;
+}
+body.touch :is(.pvmenu, .pvbar button) { -webkit-tap-highlight-color: transparent; }
+body.touch :is(.pvmenu, .pvbar button):active { transform: scale(.96); filter: brightness(1.2); }
+body.touch .pvbar .btn .ic { width: 20px; height: 20px; stroke-width: 1.9; }
+body.touch #pvPad[aria-pressed=true] {
+  --ink: var(--tint-ink); --b: var(--tint); --b-hi: var(--tint);
+  --rim: color-mix(in srgb, var(--acc) 45%, var(--tint));
+}
+#pvPad[aria-pressed=true] .padOff { display: none; }
+@media (orientation: portrait) {
+  body.touch .pvbar .btn { width: var(--h); --px: 0; }
+  body.touch .pvbar .btn > span { display: none; }
+  body.touch .pvbar .btn .ic { width: 22px; height: 22px; }
+}
+@media (orientation: landscape) and (max-width: 620px) {
   body.touch .pvbar { gap: 6px; }
-  body.touch .pvbar .btn { --h: 44px; --px: 6px; --fs: var(--fs-sm); min-width: var(--h); }
-  body.touch #pvName, body.touch #pvBack span, body.touch .pvfam:empty { display: none; }
-  body.touch .pvfam:empty ~ .btn { flex: 1 1 auto; }
-  body.touch .pvfam:empty ~ .btn .ic { display: none; }
-  body.touch .pvfam:empty ~ #pvFull .bl { display: inline; }
-  body.touch .pvfam:not(:empty) ~ #pvSetBtn span { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+  body.touch .pvbar .btn { --px: 7px; gap: 5px; }
+}
+@media (orientation: landscape) and (max-width: 520px) {
+  body.touch .pvbar .btn { --px: 5px; --fs: var(--fs-xs); flex-shrink: 1; }
+  body.touch .pvbar .btn .ic { width: 18px; height: 18px; }
 }
 @media (max-height: 500px) { /* 휴대폰 가로: 높이가 낮으니 입력 칸과 버튼을 한 줄로 (대화가 보이는 자리를 넓게) */
   .colhead, .playbar { height: 40px; }
@@ -1230,6 +1256,7 @@ body:not([data-view=make],[data-view=home]) #setBtn { display: none; }
   <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></symbol>
   <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></symbol>
   <symbol id="i-display" viewBox="0 0 24 24"><path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></symbol>
+  <symbol id="i-gamepad" viewBox="0 0 24 24"><path d="M8 5.5h8c3.1 0 4.4 2 5 5l1.1 5.8c.5 2.8-2.5 4.1-4.3 2.3L15 15.7H9l-2.8 2.9C4.4 20.4 1.4 19.1 1.9 16.3L3 10.5c.6-3 1.9-5 5-5Z"/><path d="M5.8 10.8h4m-2-2v4"/><g stroke="none" fill="currentColor"><circle cx="14.8" cy="11.9" r="1.15"/><circle cx="17.4" cy="9.4" r="1.15"/></g></symbol>
   <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6 9h.1M10 9h.1M14 9h.1M18 9h.1M6 12h.1M10 12h.1M14 12h.1M18 12h.1M8 15.5h8"/></symbol>
   <symbol id="i-gear" viewBox="0 0 24 24"><path d="M10.14 5.05L10.50 2.52L13.50 2.52L13.86 5.05L15.60 5.76L17.64 4.23L19.77 6.36L18.24 8.40L18.95 10.14L21.48 10.50L21.48 13.50L18.95 13.86L18.24 15.60L19.77 17.64L17.64 19.77L15.60 18.24L13.86 18.95L13.50 21.48L10.50 21.48L10.14 18.95L8.40 18.24L6.36 19.77L4.23 17.64L5.76 15.60L5.05 13.86L2.52 13.50L2.52 10.50L5.05 10.14L5.76 8.40L4.23 6.36L6.36 4.23L8.40 5.76z"/><circle cx="12" cy="12" r="3"/></symbol>
   <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9L20 8.5"/><path d="M20 3.5v5h-5"/></symbol>
@@ -1446,7 +1473,9 @@ body:not([data-view=make],[data-view=home]) #setBtn { display: none; }
     <span class="pvhint">마우스를 맨 위로 올리면 이 줄이 다시 나와요 · 마우스가 갇히면 Esc</span>
     <div class="spacer"></div>
     <button id="pvSetBtn" class="btn btn-sm hidden"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg><span></span></button>
-    <button id="pvPad" class="btn btn-sm touchonly" title="게임 위에 조이스틱 · 버튼 보이기"></button>
+    <button id="pvPad" class="btn btn-sm touchonly" aria-label="가상 패드" title="화면에 조이스틱과 조작 버튼 표시">
+      <svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-gamepad"/><g class="padOff"><path d="M3 3l18 18" stroke="var(--b)" stroke-width="5"/><path d="M3 3l18 18"/></g></svg><span>가상 패드</span>
+    </button>
     <button id="pvFull" class="btn btn-sm" aria-label="전체 화면"><svg class="ic" aria-hidden="true"><use href="#i-expand"/></svg><span class="bl">전체 화면</span></button>
   </div>
   <div id="pvFresh" class="pvfresh hidden"><span id="pvFreshText">AI가 다 고쳤어요!</span><button id="pvRestart" class="btn btn-sm btn-play"><svg class="ic" aria-hidden="true"><use href="#i-portal"/><use href="#i-flash" class="flash"/><use href="#i-glint" class="glint"/></svg><span id="pvRestartText">고친 게임으로 다시 놀기</span></button></div>
@@ -1460,7 +1489,7 @@ body:not([data-view=make],[data-view=home]) #setBtn { display: none; }
 <div id="zoom" class="zoom hidden"><img id="zoomImg" alt=""></div>
 <div id="askBox" class="ask hidden"></div>
 
-<script>window.GB_BUILD = 'ad88dc0003cc';
+<script>window.GB_BUILD = 'fcf38d90545d';
 window.MaruText = { escapeHtml: function escapeHtml(value) {
   return String(value ?? '').replace(
     /[&<>"']/g,
@@ -3644,8 +3673,7 @@ window.GBKeys = (function () {
   }
   var padOn = () => localStorage.getItem("marucade.pad") !== "0";
   function drawPadBtn() {
-    $("pvPad").classList.toggle("on", padOn());
-    $("pvPad").innerHTML = `${padOn() ? "버튼 끄기" : "버튼 켜기"}`;
+    $("pvPad").setAttribute("aria-pressed", String(padOn()));
   }
   async function padTo(win, name, fresh) {
     if (!TOUCH || !win || !name) return;
@@ -3679,6 +3707,7 @@ window.GBKeys = (function () {
     button.classList.toggle("hidden", !setup && !keys);
     button.querySelector("use").setAttribute("href", keys ? "#i-keyboard" : "#i-gear");
     button.lastElementChild.textContent = setup ? keys ? "조작법 · 설정" : "설정" : "조작법";
+    button.setAttribute("aria-label", button.lastElementChild.textContent);
     button.title = setup ? keys ? "조작법 보기 · 키 바꾸기 · 소리 · 그래픽 (F1)" : "소리 · 그래픽" : "조작법 보기";
   }
   function openKeys() {
