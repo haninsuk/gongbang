@@ -676,7 +676,7 @@ body[data-view=home] #glow { opacity: 1; }
 .hero .cvt[data-f=brush] { left: 0; }
 .hero .cvgo::after { background: linear-gradient(15deg, rgba(8, 9, 12, .88) 12%, rgba(8, 9, 12, .26) 46%, transparent 62%) !important; }
 .hbtns { position: absolute; z-index: 2; left: 34px; bottom: 36px; display: flex; gap: 12px; }
-.hbtns .btn-play { --px: 40px; }
+.hbtns > :first-child { --px: 40px; }
 .cover.hero[data-at=top] .cvtag { left: auto; right: 14px; bottom: auto; top: 14px; }
 .tile { display: flex; flex-direction: column; padding: 24px 26px; border-radius: 18px; background: var(--surf); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
 .tile h2 { font-size: var(--fs-3xl); letter-spacing: -.035em; line-height: 1.22; white-space: normal; }
@@ -754,8 +754,6 @@ body[data-view=home] #glow { opacity: 1; }
 .gtile .mark.wip { right: auto; left: 8px; }
 /* 목록: 한 줄에 하나, 표처럼 (그림 · 이름과 소개 · 마지막으로 · 논 시간 · 만든 날 · 놀기 · 고치기). 휴대폰은 아래에서 간단하게 */
 .ggrid.list { --cols: 96px minmax(0, 1fr) 128px 104px 96px; --acts: 172px; display: grid; grid-template-columns: minmax(0, 1fr); }
-.ggrid.list .btn-play { --b: var(--cap); --b-hi: var(--cap-hi); --ink: var(--text); --edge: var(--cap-edge); --rim: var(--line); } /* 줄마다 초록이면 어느 것도 눈에 안 띈다: 그림만 초록 */
-.ggrid.list .btn-play .ic { color: var(--acc); }
 .ghead, .grow .gtile { display: grid; grid-template-columns: var(--cols); align-items: center; column-gap: 16px; padding: 9px var(--acts) 9px 0; }
 .ghead { padding-block: 0 8px; color: var(--dim); font-size: var(--fs-sm); font-weight: 650; border-bottom: 1px solid var(--line); }
 .ghead span:first-child { grid-column: 1 / 3; }
@@ -778,7 +776,13 @@ body[data-view=home] #glow { opacity: 1; }
 .gsheet .intro { margin: 8px 0 0; line-height: 1.6; max-height: 6.4em; overflow-y: auto; }
 .gacts { display: flex; gap: 10px; margin-top: 20px; }
 .gacts .btn { flex: 1; min-width: 0; }
-.gacts .btn-play { flex: 1.6; }
+/* 표지를 눌러 연 창, 목록, 소개에서 놀기와 고치기는 같은 테두리 버튼을 쓴다. */
+:is(.gacts, .racts, .detailActions) .btn {
+  --b: transparent; --b-hi: var(--well); --ink: var(--text); --edge-h: 0px;
+  border: 1px solid var(--line2); box-shadow: none;
+}
+:is(.gacts, .racts, .detailActions) .btn:active:not(:disabled) { box-shadow: none; transform: scale(.97); }
+:is(.gacts, .detailActions) .btn { --h: 48px; --px: 22px; --fs: var(--fs-lg); --r: 13px; }
 .gmeta { display: flex; gap: 6px 10px; flex-wrap: wrap; align-items: center; color: var(--dim); font-size: var(--fs-md); font-weight: 600; }
 .gmeta .btn-link { margin-left: auto; }
 .gorigin { display: flex; align-items: center; gap: 6px; margin-top: 8px; color: var(--dim); font-size: var(--fs-sm); }
@@ -804,13 +808,7 @@ body[data-view=home] #glow { opacity: 1; }
 .dbtns { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 26px; }
 .dbtns .btn-play { --px: 36px; }
 .detailActions { gap: 10px; flex-wrap: nowrap; margin-top: 22px; }
-.detailActions .btn {
-  --h: 48px; --px: 22px; --fs: var(--fs-lg); --r: 13px; --edge-h: 0px;
-  --b: transparent; --b-hi: var(--well); --ink: var(--text);
-  border: 1px solid var(--line2); box-shadow: none;
-}
 .detailActions .btn-icon { --ink: var(--dim); border: 0; }
-.detailActions .btn:active:not(:disabled) { box-shadow: none; transform: scale(.97); }
 .detailHeading { display: flex; align-items: center; gap: 8px; }
 .detailHeading .ic { color: var(--dim); width: 1.08em; height: 1.08em; }
 .dinfo :is(h1,.intro) { overflow-wrap: anywhere; }
@@ -1088,7 +1086,6 @@ body.offline #keepLine { display: none !important; }
   .hero .cvt[data-f=brush] { left: 0 !important; }
   .hbtns { left: 14px; right: 14px; bottom: 18px; gap: 10px; }
   .hbtns .btn { --h: 54px; flex: 1; --px: 0; }
-  .hbtns .btn-play { flex: 1; }
   .tile { padding: 18px 20px; }
   .tile h2 { font-size: var(--fs-2xl); }
   .tnew p { display: none; }
@@ -1110,7 +1107,7 @@ body.offline #keepLine { display: none !important; }
   .dinfo .intro { font-size: var(--fs-base); }
   .dbtns .btn:not(.btn-icon) { flex: 1 1 auto; }
   .detailActions { gap: 6px; }
-  .detailActions .btn { --px: 8px; --fs: var(--fs-base); gap: 6px; }
+  :is(.gacts, .detailActions) .btn { --px: 8px; --fs: var(--fs-base); gap: 6px; }
   .detail .ptrow { gap: 8px; grid-template-columns: minmax(42px, 24%) minmax(12px, 1fr) auto auto; }
   .detail .alone .ptrow { grid-template-columns: minmax(42px, 1fr) auto auto; }
   /* 창 */
@@ -1151,16 +1148,15 @@ body.offline #keepLine { display: none !important; }
   .pvbar b { font-size: var(--fs-base); max-width: 26vw; overflow: hidden; text-overflow: ellipsis; }
   .pvfam { flex: 1 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 }
-/* 좁은 휴대폰에서도 전체 화면을 비롯한 게임 메뉴가 옆으로 잘리지 않게 한다. */
+/* 휴대폰 게임 메뉴는 한 줄로 유지한다. 실험이 있으면 가운데 목록만 좌우로 민다. */
 @media (max-width: 540px) {
-  body.touch .pvbar { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; height: auto; padding-block: 8px; }
-  body.touch .pvbar .btn { --px: 8px; --h: 44px; }
-  body.touch #pvName { max-width: none; }
-  body.touch #pvFull { grid-area: 1 / 3; }
-  body.touch #pvFull .bl { display: inline; }
-  body.touch #pvSetBtn { grid-area: 2 / 1; }
-  body.touch #pvPad { grid-area: 2 / 3; }
-  body.touch .pvfam { grid-area: 2 / 2; }
+  body.touch .pvbar { gap: 6px; }
+  body.touch .pvbar .btn { --h: 44px; --px: 6px; --fs: var(--fs-sm); min-width: var(--h); }
+  body.touch #pvName, body.touch #pvBack span, body.touch .pvfam:empty { display: none; }
+  body.touch .pvfam:empty ~ .btn { flex: 1 1 auto; }
+  body.touch .pvfam:empty ~ .btn .ic { display: none; }
+  body.touch .pvfam:empty ~ #pvFull .bl { display: inline; }
+  body.touch .pvfam:not(:empty) ~ #pvSetBtn span { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
 }
 @media (max-height: 500px) { /* 휴대폰 가로: 높이가 낮으니 입력 칸과 버튼을 한 줄로 (대화가 보이는 자리를 넓게) */
   .colhead, .playbar { height: 40px; }
@@ -1444,7 +1440,7 @@ body:not([data-view=make],[data-view=home]) #setBtn { display: none; }
   <div id="pvTip" class="pvtip hidden">화면 맨 위에 마우스를 올리면 <b>게임 메뉴</b>가 보여요</div>
   <button id="pvMenu" class="pvmenu" aria-label="게임 메뉴"><svg class="ic" aria-hidden="true"><use href="#i-more"/></svg></button>
   <div id="pvBar" class="pvbar">
-    <button id="pvBack" class="btn btn-sm"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg>게임 닫기</button>
+    <button id="pvBack" class="btn btn-sm" aria-label="게임 닫기"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg><span>게임 닫기</span></button>
     <b id="pvName"></b>
     <div id="pvFam" class="pvfam"></div>
     <span class="pvhint">마우스를 맨 위로 올리면 이 줄이 다시 나와요 · 마우스가 갇히면 Esc</span>
@@ -1464,7 +1460,7 @@ body:not([data-view=make],[data-view=home]) #setBtn { display: none; }
 <div id="zoom" class="zoom hidden"><img id="zoomImg" alt=""></div>
 <div id="askBox" class="ask hidden"></div>
 
-<script>window.GB_BUILD = 'ca0f95a14eb7';
+<script>window.GB_BUILD = 'ad88dc0003cc';
 window.MaruText = { escapeHtml: function escapeHtml(value) {
   return String(value ?? '').replace(
     /[&<>"']/g,
@@ -4053,7 +4049,7 @@ window.GBKeys = (function () {
   var bindActs = (root, name, move = leave) => root.querySelectorAll("[data-act]").forEach((b) => {
     b.onclick = () => move(hashOf({ play: "play", make: "make", info: "game" }[b.dataset.act], name));
   });
-  var actsHtml = (p, size = "") => (p.hasGame ? `<button class="btn${size} btn-play" data-act="play">${ic("portal")}놀기</button>` : "") + (canFix() ? `<button class="btn${size}${p.hasGame ? "" : " btn-play"}" data-act="make">${p.hasGame ? `${ic("wrench")}고치기` : "이어서 만들기"}</button>` : "");
+  var actsHtml = (p, size = "") => (p.hasGame ? `<button class="btn${size}" data-act="play">${ic("portal")}놀기</button>` : "") + (canFix() ? `<button class="btn${size}" data-act="make">${p.hasGame ? `${ic("wrench")}고치기` : "이어서 만들기"}</button>` : "");
   function gameTile(p, c, r, i, hero) {
     const act = p.hasGame ? "play" : "make", small = (icon, a, say) => `<button class="btn btn-sm" data-act="${a}" title="${say}" aria-label="${escapeHtml(titleOf(p))} ${say}">${ic(icon)}${a === "info" ? "소개" : say}</button>`;
     const btns = hero ? `<div class="hbtns">${actsHtml(p, " btn-xl")}${canFix() ? `<button class="btn btn-xl" data-act="info" title="게임 소개" aria-label="${escapeHtml(titleOf(p))} 소개">${ic("info")}소개</button>` : ""}</div>` : canFix() ? `<div class="cvacts">${p.hasGame ? small("wrench", "make", "고치기") : ""}${small("info", "info", "게임 소개")}</div>` : "";
@@ -4265,7 +4261,7 @@ window.GBKeys = (function () {
       return `<div class="grow"><button class="gtile" data-p="${name}" title="${say}">${im}
       <span class="tx"><b><span>${say}</span>${badges(p)}${p.origin ? `<span class="badge">${ic("flask")}실험</span>` : n ? `<span class="badge" title="실험 ${n}개">${ic("flask")}${n}</span>` : ""}</b><i class="sub">${escapeHtml(sub)}</i><i class="why">${escapeHtml(p.intro || "아직 소개가 없어요.")}</i></span>
       <span class="c">${escapeHtml(playedWhen(p, s))}</span><span class="c">${s.ms >= 6e4 ? playText(s.ms) : "–"}</span><span class="c made">${escapeHtml(dayText(s.made))}</span></button>
-    <div class="racts">${p.hasGame ? `<button class="btn btn-sm btn-play rplay" data-go="play" title="바로 놀기" aria-label="${say} 바로 놀기">${ic("portal")}<span>놀기</span></button>` : ""}${canFix() ? `<button class="btn btn-sm btn-icon rfix" data-go="make" title="${p.hasGame ? "고치기" : "이어서 만들기"}" aria-label="${say} ${p.hasGame ? "고치기" : "이어서 만들기"}">${ic("wrench")}</button>` : ""}</div></div>`;
+    <div class="racts">${p.hasGame ? `<button class="btn btn-sm rplay" data-go="play" title="바로 놀기" aria-label="${say} 바로 놀기">${ic("portal")}<span>놀기</span></button>` : ""}${canFix() ? `<button class="btn btn-sm btn-icon rfix" data-go="make" title="${p.hasGame ? "고치기" : "이어서 만들기"}" aria-label="${say} ${p.hasGame ? "고치기" : "이어서 만들기"}">${ic("wrench")}</button>` : ""}</div></div>`;
     return `<button class="gtile" data-p="${name}" title="${say}">${im}<b>${say}</b><i>${escapeHtml(sub)}</i>${p.hasGame ? "" : '<span class="mark wip">만드는 중</span>'}${p.origin ? `<span class="mark">${ic("flask")}</span>` : n ? `<span class="mark" title="실험 ${n}개">${ic("flask")}${n}</span>` : ""}</button>`;
   }
   function drawTiles(joining = false) {
@@ -7769,8 +7765,8 @@ ${input.value}` : t;
       p.controls.split(" · ").map((s) => s.trim().replace(/ /g, " ")).join(" · ")
     )}</p>`}
       <div class="dbtns detailActions">
-        ${p.hasGame ? `<button class="btn btn-xl btn-play" id="dPlay">${ic("portal")}놀기</button>` : ""}
-        <button class="btn btn-xl${p.hasGame ? "" : " btn-play"}" id="dMake">${p.hasGame ? `${ic("wrench")}고치기` : "이어서 만들기"}</button>
+        ${p.hasGame ? `<button class="btn btn-xl" id="dPlay">${ic("portal")}놀기</button>` : ""}
+        <button class="btn btn-xl" id="dMake">${p.hasGame ? `${ic("wrench")}고치기` : "이어서 만들기"}</button>
         <button class="btn btn-xl btn-icon" id="dMore" title="더 보기" aria-label="더 보기" aria-haspopup="menu">${ic("more")}</button>
       </div>
       ${p.hasGame ? "" : '<p class="muted small">아직 할 수 있는 게임이 없어요. AI와 마저 만들어 봐요.</p>'}`;
