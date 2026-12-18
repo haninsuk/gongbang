@@ -470,6 +470,13 @@ body.eyes > :not(main), body.eyes main > :not(#playCol), body.eyes .stage > :not
 .bxhot b, .bxway b { flex: 1; min-width: 0; font-weight: 750; }
 .bxhot small, .bxway small { display: block; margin-top: 2px; font-weight: 500; font-size: var(--fs-sm); line-height: 1.4; }
 .bxhot i { flex: none; padding: 9px 16px; border-radius: 10px; background: var(--acc); color: var(--acc-ink); font-style: normal; font-weight: 750; font-size: var(--fs-md); }
+.newGameHead:has(+ .hint + #modelSearch) { margin-right: 0; }
+.modelResults { margin-top: 14px; overflow-wrap: anywhere; }
+.modelHit { display: flex; align-items: center; gap: 12px; padding: 14px 0; border-top: 1px solid var(--line); }
+.modelHit > div { flex: 1; min-width: 0; }
+.modelHit small, .modelOrigin { display: block; margin-top: 4px; color: var(--dim); font-size: var(--fs-sm); line-height: 1.45; }
+#modelSearch input { min-width: 0; flex: 1; }
+#bxFind { flex: none; }
 .boxLayer:has(.bxempty) .bxhead { display: none; }
 .bxlist .bxempty { max-width: 430px; margin: 9vh auto 0; }
 .bxempty > b { font-weight: 800; font-size: var(--fs-3xl); letter-spacing: -.035em; }
@@ -1442,7 +1449,7 @@ body:not([data-view=make],[data-view=home]) #setBtn { display: none; }
       </aside>
       <div id="workNote" class="worknote hidden" title="AI가 고치는 동안 이 화면은 자꾸 새로 고쳐져요. 놀고 싶으면 놀기를 눌러요 (마지막으로 다 고친 버전)"><span>AI가 고치는 중이에요</span><button id="workPlay" class="btn btn-sm btn-play"><svg class="ic" aria-hidden="true"><use href="#i-portal"/><use href="#i-flash" class="flash"/><use href="#i-glint" class="glint"/></svg>놀기</button></div>
       <!-- 🎨 재료 상자: 게임에 든 3D · 그림 · 소리 목록 (ui/app/materials/library.js) -->
-      <div id="boxLayer" class="boxLayer hidden"><div class="bxhead"><div id="boxChips" class="bxchips"></div><button id="bxMake" class="btn btn-sm" title="새로 만들기" aria-label="새로 만들기"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg><span>새로 만들기</span></button></div><div id="boxList" class="bxlist"></div></div>
+      <div id="boxLayer" class="boxLayer hidden"><div class="bxhead"><div id="boxChips" class="bxchips"></div><button id="bxFind" class="btn btn-sm hidden" aria-label="3D 모델 찾기"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>3D 모델 찾기</button><button id="bxMake" class="btn btn-sm" title="새로 만들기" aria-label="새로 만들기"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg><span>새로 만들기</span></button></div><div id="boxList" class="bxlist"></div></div>
       <!-- 🎬 장면만 틀어 보는 동안 게임 위에 놓이는 줄 (ui/app/materials/scenes.js) -->
       <div id="sceneBar" class="sceneBar hidden"><button id="scBack" class="lookBack"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg>재료 상자</button><b id="scName"></b><button id="scAgain" title="처음부터 다시"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg><span>다시</span></button><button id="scSlow" title="천천히 보기" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-slow"/></svg><span>천천히</span></button><button id="scPoint" title="게임을 멈추고, 고치고 싶은 곳을 눌러요"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg><span>가리키기</span></button></div>
       <div id="sceneEnd" class="sceneEnd hidden"><b>장면이 끝났어요</b><div><button id="scMore" class="btn btn-play"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg>다시 보기</button><button id="scList" class="btn">재료 상자로</button></div></div>
@@ -1529,7 +1536,7 @@ body:not([data-view=make],[data-view=home]) #setBtn { display: none; }
 <div id="zoom" class="zoom hidden"><img id="zoomImg" alt=""></div>
 <div id="askBox" class="ask hidden"></div>
 
-<script>window.GB_BUILD = 'ff024bc331be';
+<script>window.GB_BUILD = '404e42bdfb90';
 window.MaruText = { escapeHtml: function escapeHtml(value) {
   return String(value ?? '').replace(
     /[&<>"']/g,
@@ -6860,6 +6867,49 @@ ${input.value}` : t;
     phone.addEventListener("change", placeTalk);
   }
 
+  // ui/app/materials/find-model.js
+  function findModel() {
+    const project = state.project;
+    showModal(
+      `<div class="newGameHead"><h3>3D 모델 찾기</h3>
+ <button class="btn btn-icon btn-ghost" id="closeM" aria-label="닫기">${ic("x")}</button></div>
+ <p class="hint">이름으로 찾고 AI에게 보낼 부탁에 넣어 보세요. 직접 보내기 전까지 게임은 그대로예요.</p>
+ <form id="modelSearch" class="new"><input type="search" aria-label="물건 이름" maxlength="48" required placeholder="예: 축구공, 의자, tree" autocomplete="off">
+ <button class="btn" type="submit">${ic("search")}찾기</button></form>
+ <div class="modelResults" id="modelResults" aria-live="polite"></div>`,
+      true
+    );
+    const form = $("modelSearch"), field = form.querySelector("input"), results = $("modelResults");
+    let sequence = 0;
+    field.focus();
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      const query = field.value.trim(), current = ++sequence;
+      if (!query) return;
+      results.textContent = "3D 모델을 찾고 있어요…";
+      try {
+        const r = await net.get("/api/model-search?q=" + enc(query));
+        if (current !== sequence || !form.isConnected || project !== state.project) return;
+        if (r.error) throw Error(r.error);
+        results.innerHTML = (r.unavailable.length ? '<p class="hint">연결하지 못한 창고 · ' + escapeHtml(r.unavailable.join(", ")) + "</p>" : "") + (!r.items.length ? "<p>다른 이름이나 영어로 찾아보세요.</p>" : r.items.map(
+          (it, i) => `<div class="modelHit"><div><b>${escapeHtml(it.name)}</b><small>${escapeHtml(it.providerName)} · ${escapeHtml(it.license)} · ${escapeHtml(it.author)}</small>${it.faces ? "<small>원본 면 수 약 " + Number(it.faces).toLocaleString("ko-KR") + "개</small>" : ""}</div><button class="btn btn-sm" data-model="${i}">부탁에 넣기</button></div>`
+        ).join(""));
+        for (const button of results.querySelectorAll("button"))
+          button.onclick = () => {
+            if (project !== state.project) return;
+            const item = r.items[Number(button.dataset.model)], input2 = $("input");
+            input2.value += (input2.value.trim() ? "\n" : "") + "창고에서 “" + query + "” 3D 모델을 찾아 " + item.id + " 모델을 게임에 넣어 줘.";
+            input2.dispatchEvent(new Event("input", { bubbles: true }));
+            hideModal();
+            layout.tab("chat");
+            input2.focus();
+          };
+      } catch (err) {
+        if (current === sequence) results.textContent = err.message || "다시 찾아 주세요.";
+      }
+    };
+  }
+
   // ui/app/materials/library.js
   var actions7;
   var BOX_KINDS = [
@@ -6921,6 +6971,7 @@ ${input.value}` : t;
     const project = state.project, seq = ++box.seq;
     if (box.project !== project) Object.assign(box, { project, items: null, code: false, shots: {}, kind: "all" });
     if (!box.items) {
+      $("bxFind").classList.add("hidden");
       $("boxChips").innerHTML = "";
       $("boxList").innerHTML = '<p class="bxsay">재료를 모으는 중…</p>';
     }
@@ -6935,8 +6986,9 @@ ${input.value}` : t;
       if (!box.items) $("boxList").innerHTML = `<p class="bxsay">재료 상자를 못 열었어요: ${escapeHtml(r.error)}</p>`;
       return;
     }
-    const same = JSON.stringify([box.items, box.code, box.shots]) === JSON.stringify([r.items, !!r.code, r.shots || {}]);
-    Object.assign(box, { items: r.items, code: !!r.code, shots: r.shots || {} });
+    $("bxFind").classList.toggle("hidden", !r.modelSearch);
+    const same = box.modelSearch === !!r.modelSearch && JSON.stringify([box.items, box.code, box.shots]) === JSON.stringify([r.items, !!r.code, r.shots || {}]);
+    Object.assign(box, { modelSearch: !!r.modelSearch, items: r.items, code: !!r.code, shots: r.shots || {} });
     if (box.code && !scene.on)
       needGame().catch(() => {
         const w = $("boxList").querySelector(".bxwait");
@@ -6985,7 +7037,7 @@ ${input.value}` : t;
         return `<div class="bxt sound" data-n="${n}"><button class="bxp" aria-label="${escapeHtml(m.name)} 듣기">${ic("play")}</button><button class="bxo"><b>${escapeHtml(m.name)}</b><span class="bxw"><canvas width="240" height="36"></canvas><small>${many}</small></span></button></div>`;
       const url = m.kind === "scene" ? box.shots[m.name] : m.thumb ? `${m.files[0].key}.jpg` : "";
       const pic = url ? `<img data-src="/gb-files/${enc(state.project)}/thumbs/${escapeHtml(url)}" alt="">` : `<span class="bxem">${ic({ char: "people", thing: "cube", pic: "image", scene: "film" }[m.kind])}</span>`;
-      return `<div class="bxt ${m.kind}${m.art ? " art" : ""}" data-n="${n}"><button class="bxo"><span class="bxim">${pic}${m.kind === "scene" ? `<span class="bxp2">${ic("play")}</span>` : ""}</span><b>${escapeHtml(m.name)}</b></button></div>`;
+      return `<div class="bxt ${m.kind}${m.art ? " art" : ""}" data-n="${n}"><button class="bxo"><span class="bxim">${pic}${m.kind === "scene" ? `<span class="bxp2">${ic("play")}</span>` : ""}</span><b>${escapeHtml(m.name)}</b>${m.origin ? '<small class="modelOrigin">' + escapeHtml(m.origin) + "</small>" : ""}</button></div>`;
     };
     const part = ([k, t, more]) => {
       const list = items.filter((m) => groupOf(m) === k), wide2 = list.filter((m) => m.kind !== "sound"), snd2 = list.filter((m) => m.kind === "sound");
@@ -7000,11 +7052,12 @@ ${input.value}` : t;
       "캐릭터와 장면 꺼내기",
       "게임 속 캐릭터와 장면을 여기에서 볼 수 있게 해 달라고 해요"
     );
-    $("boxList").innerHTML = hot + wait + (items.length ? kinds.filter(([k]) => box.kind === "all" || box.kind === k).map(part).join("") + (box.code || box.kind !== "all" ? "" : `<div class="bxways one">${take}</div>`) : ask || wait ? "" : `<div class="bxempty"><b>아직 꺼내 놓은 재료가 없어요</b><p>이 게임은 캐릭터와 소리를 코드로 만들어서 파일이 따로 없어요.</p><div class="bxways">${box.code ? "" : take}${way("bxPoint", "pin", "게임 화면에서 고르기", "게임을 멈추고 고치고 싶은 곳을 눌러요")}${way("bxNew", "plus", "새로 만들기", "3D · 그림 · 소리를 만들어 달라고 하거나, 소리를 직접 녹음해요")}</div></div>`);
+    $("boxList").innerHTML = hot + wait + (items.length ? kinds.filter(([k]) => box.kind === "all" || box.kind === k).map(part).join("") + (box.code || box.kind !== "all" ? "" : `<div class="bxways one">${take}</div>`) : ask || wait ? "" : `<div class="bxempty"><b>아직 꺼내 놓은 재료가 없어요</b><p>이 게임은 캐릭터와 소리를 코드로 만들어서 파일이 따로 없어요.</p><div class="bxways">${box.code ? "" : take}${way("bxPoint", "pin", "게임 화면에서 고르기", "게임을 멈추고 고치고 싶은 곳을 눌러요")}${box.modelSearch ? way("bxFindEmpty", "search", "3D 모델 찾기", "외부 창고에서 물건을 찾아 AI에게 부탁해요") : ""}${way("bxNew", "plus", "새로 만들기", "3D · 그림 · 소리를 만들어 달라고 하거나, 소리를 직접 녹음해요")}</div></div>`);
     hydrate($("boxList"));
     if ($("bxHot")) $("bxHot").onclick = () => openLook(ask).catch(() => {
     });
     if ($("bxTake")) $("bxTake").onclick = askTake;
+    if ($("bxFindEmpty")) $("bxFindEmpty").onclick = findModel;
     if ($("bxNew")) $("bxNew").onclick = () => askMake();
     if ($("bxPoint"))
       $("bxPoint").onclick = () => {
@@ -7298,6 +7351,7 @@ ${input.value}` : t;
     $("midBox").onclick = () => {
       if (!box.hide && (!box.on || look.it || scene.on)) openBox();
     };
+    $("bxFind").onclick = findModel;
     $("bxMake").onclick = () => askMake();
     $("lookName").onclick = () => {
       const it = look.it, t = $("lookTitle");
@@ -7913,6 +7967,7 @@ ${input.value}` : t;
   var assetWarnings = {
     upload: "직접 올린 자료예요. 개인정보가 있거나 허락을 받지 못했다면 빼 주세요.",
     private: "가족용 재료예요. 공개할 수 있는 재료로 교체해 주세요.",
+    external: "외부 창고에서 가져온 모델이에요. CREDITS.txt에서 원본과 사용 조건을 확인해 주세요.",
     unknown: "출처와 사용 조건을 확인해 주세요.",
     embedded: "외부 주소나 파일 안에 넣은 자료가 있어요. 어디에서 왔는지 확인해 주세요.",
     draft: "아직 완성하지 않은 변경이 있어요. 완성본을 확인한 뒤 다시 검사해 주세요.",
@@ -8806,7 +8861,7 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
     ${"externalAssets" in s2 ? `<div class="field"><label class="h">외부 3D 모델</label>
       <div class="radio"><label><input type="radio" name="externalAssets" value="on" ${s2.externalAssets ? "checked" : ""}> 허용</label>
       <label><input type="radio" name="externalAssets" value="off" ${!s2.externalAssets ? "checked" : ""}> 차단</label></div>
-      <div class="hint">공방에서 확인한 CC0 모델만 가져와요. 차단해도 이미 게임에 넣은 모델은 남아요.</div></div>` : ""}
+      <div class="hint">기본 모델과 Poly Haven 등에서 CC0로 표시된 모델을 찾아요. 차단해도 이미 게임에 넣은 모델은 남아요.</div></div>` : ""}
     ${!s2.backupLast ? "" : `<div class="field"><label class="h">게임 백업</label>
       <div class="radio"><label><input type="radio" name="backup" value="on" ${s2.backup !== false ? "checked" : ""}> 저절로 (켤 때 · 다 고쳤을 때)</label>
       <label><input type="radio" name="backup" value="off" ${s2.backup === false ? "checked" : ""}> 직접 할 때만</label></div>
