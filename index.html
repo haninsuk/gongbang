@@ -1522,7 +1522,7 @@ body:not([data-view=make],[data-view=home]) #setBtn { display: none; }
 <div id="zoom" class="zoom hidden"><img id="zoomImg" alt=""></div>
 <div id="askBox" class="ask hidden"></div>
 
-<script>window.GB_BUILD = '10916f02463e';
+<script>window.GB_BUILD = 'af0b59f7c1b6';
 window.MaruText = { escapeHtml: function escapeHtml(value) {
   return String(value ?? '').replace(
     /[&<>"']/g,
@@ -4389,6 +4389,7 @@ window.GBKeys = (function () {
     showModal(`<div class="gsheet">${coverHtml(p)}
     <div class="gmeta">${badges(p)}<span>${escapeHtml(playedWhen(p, statOf(p)))}</span>${myPlay(p)}</div>${originHtml(p)}
     <p class="intro">${escapeHtml(p.intro || "아직 소개가 없어요.")}</p>
+    ${p.waitingRoom ? "<p>열린 방이 있어요. ‘놀기’를 누르면 방 코드 없이 ‘들어가기’를 선택할 수 있어요.</p>" : ""}
     <div class="gacts">${actsHtml(p, " btn-lg")}</div>
     ${exps.length ? `<h4>이 게임의 실험 ${exps.length}개</h4><div class="dexps">${exps.map((x) => `<button class="xchip" data-n="${escapeHtml(x.name)}">${ic("flask")}${escapeHtml(x.origin.idea || x.name)}</button>`).join("")}</div>` : ""}
     <div class="btns">${canFix() ? `<button class="btn" data-act="info">${ic("info")}게임 소개</button>` : ""}<button class="btn" id="closeM">닫기</button></div></div>`);
