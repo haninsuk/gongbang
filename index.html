@@ -136,9 +136,12 @@ body.remote .dadonly, body:not(.remote) .kidonly { display: none; }
 .sep { width: 1px; height: 22px; background: var(--line); margin: 0 4px; }
 .meter { display: flex; align-items: center; gap: 9px; margin-right: 6px; font-size: var(--fs-sm); font-weight: 600; color: var(--dim); white-space: nowrap; }
 .meter .bar { width: 54px; height: 5px; border-radius: 3px; background: var(--hover); overflow: hidden; }
-.meter .bar div { height: 100%; width: 0; border-radius: 3px; background: var(--dim); transition: width .4s; }
-.meter.warn { color: var(--warn); } .meter.warn .bar div { background: var(--warn); }
-.meter.over { color: var(--bad-ink); } .meter.over .bar div { background: var(--bad); }
+button.meter { background: transparent; padding: 6px; }
+button.meter:hover { background: var(--hover); }
+.meter .bar span { display: block; height: 100%; width: 0; border-radius: 3px; background: var(--dim); transition: width .4s; }
+.meter.warn { color: var(--warn); } .meter.warn .bar span { background: var(--warn); }
+.meter.over { color: var(--bad-ink); } .meter.over .bar span { background: var(--bad); }
+#spendDetail { white-space: pre-line; font-variant-numeric: tabular-nums; padding: 10px 12px; background: var(--well); border-radius: var(--r-md); }
 /* 작은 메뉴 (⋯, app/01 의 popMenu) */
 .pop { position: fixed; z-index: 40; min-width: 220px; padding: 6px; border-radius: var(--r-xl); background: var(--surf); box-shadow: 0 0 0 1px var(--line), var(--shade); animation: popIn .16s var(--ease) both; }
 .pop button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 8px 12px; border-radius: var(--r-sm); background: none; font-size: var(--fs-base); font-weight: 650; text-align: left; }
@@ -944,6 +947,8 @@ body[data-view=home] #glow { opacity: 1; }
 .mpick b { font-size: var(--fs-base); font-weight: 700; }
 .mpick b i { font-style: normal; font-weight: 700; font-size: var(--fs-xs); margin-left: 7px; padding: 2px 7px; border-radius: 6px; background: var(--tint); color: var(--tint-ink); }
 .mpick small { display: block; margin-top: 3px; color: var(--dim); font-size: var(--fs-sm); line-height: 1.5; }
+.mpick [data-price] { margin-left: auto; font-size: var(--fs-sm); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mpick [data-price]:empty { display: none; }
 /* 표지 고르기 */
 .modal .card:has(.pics, .fonts) { width: min(860px, 94vw); }
 .pics { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin: 14px 0; }
@@ -1345,10 +1350,10 @@ body:not([data-view=make],[data-view=home]) #setBtn { display: none; }
   <div class="spacer"></div>
   <div id="joinStatus" role="status"></div>
   <div id="nowWho" class="nowwho" aria-live="polite"></div>
-  <div id="meter" class="meter makeonly" title="오늘 쓴 AI 사용료 / 하루 예산">
+  <button id="meter" class="meter makeonly" aria-haspopup="dialog" aria-label="AI 사용 내역과 모델 변경" title="AI 사용 내역과 모델 변경">
     <span id="meterText">—</span>
-    <div class="bar"><div id="meterBar"></div></div>
-  </div>
+    <span class="bar"><span id="meterBar"></span></span>
+  </button>
   <button id="expBtn" class="btn btn-make makeonly hidden"></button>
   <button id="modelBtn" class="btn makeonly hidden" aria-haspopup="dialog" aria-label="AI 모델 변경"><svg class="ic" aria-hidden="true"><use href="#i-sparkle"/></svg><span class="bl">AI 모델</span></button>
   <button id="undoBtn" class="btn makeonly" aria-label="이전 버전으로 복원" title="저장된 버전 목록에서 이전 버전으로 복원하기"><svg class="ic" aria-hidden="true"><use href="#i-undo"/></svg><span class="bl">이전 버전</span></button>
@@ -1522,7 +1527,7 @@ body:not([data-view=make],[data-view=home]) #setBtn { display: none; }
 <div id="zoom" class="zoom hidden"><img id="zoomImg" alt=""></div>
 <div id="askBox" class="ask hidden"></div>
 
-<script>window.GB_BUILD = 'af0b59f7c1b6';
+<script>window.GB_BUILD = 'ebbc2ea98480';
 window.MaruText = { escapeHtml: function escapeHtml(value) {
   return String(value ?? '').replace(
     /[&<>"']/g,
@@ -7720,16 +7725,34 @@ ${input.value}` : t;
   }
 
   // ui/app/editor/model.js
+  function spending(u) {
+    const usd = (amount) => "$" + amount.toFixed(4);
+    const lines = [`오늘 사용 추정 ${usd(u.today)} / 하루 예산 $${u.budget}`];
+    if (u.remaining != null) {
+      lines.push(`오늘 진행 중 ${usd(u.active)} · 미확정 ${usd(u.unconfirmed)}`);
+      if (u.monthlyBudget != null && u.monthlyUnconfirmed > u.unconfirmed)
+        lines.push("이번 달 미확정 합계 " + usd(u.monthlyUnconfirmed));
+      lines.push("지금 쓸 수 있는 예산 " + usd(u.remaining));
+    }
+    if (u.lastRequest)
+      lines.push(`이 게임의 직전 요청 추정 ${usd(u.lastRequest.cost)} (사용량 확인 ${u.lastRequest.calls}회)`);
+    if (u.active || u.unconfirmed || u.monthlyBudget != null && u.monthlyUnconfirmed)
+      lines.push("진행 중과 미확정은 예산에서 잠시 빼 둔 금액이에요. 실제 청구액은 달라질 수 있어요.");
+    return lines.join("\n");
+  }
   function setUsage(u) {
     if (!u) return;
     state.mode = u.mode;
     $("status").classList.toggle("fake", u.mode === "fake");
     const pct = u.budget ? Math.min(100, u.today / u.budget * 100) : 0;
-    $("meterText").textContent = u.mode === "fake" ? "연습 모드 (돈 안 들어요)" : `오늘 $${u.today.toFixed(2)} / $${u.budget}`;
+    $("meterText").textContent = u.mode === "fake" ? "연습 모드 (돈 안 들어요)" : `오늘 약 $${u.today.toFixed(2)} / $${u.budget}` + (u.unconfirmed || u.monthlyBudget != null && u.monthlyUnconfirmed ? " · 미확정 있음" : u.active ? " · 예약 중" : "");
     $("meterBar").style.width = (u.mode === "fake" ? 0 : pct) + "%";
     $("meter").classList.toggle("over", pct >= 100);
     $("meter").classList.toggle("warn", pct >= 80 && pct < 100);
-    $("meter").title = `오늘 $${u.today.toFixed(3)} · 이 게임 누적 $${u.project.toFixed(3)} · ${u.model} (${u.effort})`;
+    $("meter").title = spending(u) + `
+이 게임 누적 $${u.project.toFixed(3)} · ${u.model} (${u.effort})`;
+    $("meter").onclick = pickModel;
+    if ($("spendDetail")) $("spendDetail").textContent = spending(u);
     const button = $("modelBtn");
     button.classList.toggle("hidden", !u.base);
     const label = u.auto && !u.pick ? "자동 선택" : u.model;
@@ -7751,10 +7774,24 @@ ${input.value}` : t;
     ];
     showModal(
       `<h3>AI 모델 변경</h3><p class="hint">이 게임에만 적용돼요. 다음 요청부터 선택한 모델을 사용해요.${list.some((m) => m.tag === "Anthropic") ? " 선택한 회사에 요청과 게임 자료가 전송돼요. 대화 기록은 회사별로 구분돼요." : ""}</p>
-    <div class="mpick">${list.map((m) => `<label><input type="radio" name="gmodel" value="${m.key}"${m.key === (u.pick || "") ? " checked" : ""}><span><b>${escapeHtml(m.name)}${m.tag ? `<i>${escapeHtml(m.tag)}</i>` : ""}</b><small>${escapeHtml(m.hint)}</small></span></label>`).join("")}</div>
+    <div class="hint" id="spendDetail" aria-live="polite">${escapeHtml(spending(u))}</div>
+    <p class="hint" id="priceNote">${u.mode === "fake" ? "연습은 무료예요. " : ""}이 게임의 대화와 출력 1,000토큰을 기준으로 한 제작용 AI 호출 1회의 예상 비용이에요. 한 요청에 여러 번 호출할 수 있어요. 모델을 바꾸면 캐시 할인을 못 받을 수 있어 할인 없이 계산했어요.</p>
+    <div class="mpick">${list.map((m) => `<label><input type="radio" name="gmodel" value="${m.key}"${m.key === (u.pick || "") ? " checked" : ""}><span><b>${escapeHtml(m.name)}${m.tag ? `<i>${escapeHtml(m.tag)}</i>` : ""}</b><small>${escapeHtml(m.hint)}</small></span><strong data-price="${m.key}"></strong></label>`).join("")}</div>
     <p class="hint" id="pickSay"></p><div class="btns"><button class="btn" id="closeM">닫기</button></div>`,
       true
     );
+    const note = $("priceNote");
+    net.get("/api/model-cost?project=" + enc(state.project)).then((prices) => {
+      if (!note.isConnected) return;
+      if (!prices || prices.error || !list.some((m) => prices[m.key]?.cost != null)) throw Error();
+      $("modalBody").querySelectorAll("[data-price]").forEach((row) => {
+        const price = prices[row.dataset.price];
+        if (price) row.textContent = "약 $" + price.cost.toFixed(3);
+      });
+    }).catch(() => {
+      if (note.isConnected)
+        note.textContent = "예상 비용을 불러오지 못했어요. 모델을 바꾸면 캐시 할인을 못 받을 수 있어요.";
+    });
     $("modalBody").querySelectorAll("[name=gmodel]").forEach(
       (x) => x.onchange = async () => {
         const r = await setModel(x.value);
@@ -8680,13 +8717,13 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
       <select id="effort" ${!s2.mixed && s2.provider && s2.provider !== "anthropic" ? "disabled" : ""}><option value="low">가볍게 (빠르고 싸요)</option><option value="medium">보통 (추천)</option><option value="high">꼼꼼하게 (느리고 비싸요)</option></select></div>
     <div class="field"><label class="h" for="budget">하루 예산 (달러)</label>
       <input type="number" id="budget" min="0" max="100" step="0.5" value="${s2.dailyBudget}">
-      <div class="hint">공방 전체의 추정 비용과 예약액을 합쳐 한도에 도달하면 다음 호출을 멈춰요. 진행 중인 호출로 한도를 넘을 수 있어요.</div></div>
+      <div class="hint">오늘 사용 추정 USD ${(s2.spending?.today ?? 0).toFixed(4)} · 진행 중 USD ${Math.max(0, (s2.spending?.held ?? 0) - (s2.spending?.unconfirmed ?? 0)).toFixed(4)} · 미확정 USD ${(s2.spending?.unconfirmed ?? 0).toFixed(4)}<br>지금 사용 가능 USD ${(s2.remaining ?? 0).toFixed(4)} · 미확정은 공급자 사용 내역을 확인한 뒤 정산해 주세요. 진행 중인 호출로 예산을 넘을 수 있어요.</div></div>
     <div class="field"><label class="h" for="monthlyBudget">월 예산 (달러, 비우면 제한 없음)</label>
       <input type="number" id="monthlyBudget" min="0" step="0.01" value="${s2.monthlyBudget ?? ""}">
       <div class="hint">이번 달 추정 USD ${(s2.spending?.monthly ?? 0).toFixed(4)} · 예약 USD ${(s2.spending?.monthlyHeld ?? 0).toFixed(4)}
       ${(s2.pendingCalls ?? []).map(
         (row) => `<p>${escapeHtml(row.project)} · ${escapeHtml(row.model)} · ${escapeHtml(new Date(row.at).toLocaleString())} · 예약 USD ${row.amount.toFixed(4)}
-      ${row.active ? "진행 중" : '<button class="btn" data-reconcile="' + escapeHtml(row.id) + '">미확정 비용 입력</button>'}</p>`
+      ${row.active ? "진행 중" : (row.reason === "cancelled" ? "중단 후 미확정 " : "사용량 미확정 ") + '<button class="btn" data-reconcile="' + escapeHtml(row.id) + '">미확정 비용 입력</button>'}</p>`
       ).join("")}</div></div>
     ${!s2.mixed && s2.provider && s2.provider !== "anthropic" ? '<div class="hint">이 공급자에서는 웹 검색과 꼼꼼함 설정을 지원하지 않아요.</div>' : !("searchOff" in s2) ? "" : `<div class="field"><label class="h">인터넷 검색</label>
       <div class="radio"><label><input type="radio" name="search" value="on" ${s2.search !== false ? "checked" : ""}> 켜기</label>
@@ -8882,7 +8919,7 @@ ${pick.map((i) => `· ${issues[i].title}`).join("\n")}`, {
       return `<tr class="${x.mode === "fake" ? "fake" : ""}">
       <td class="nw">${escapeHtml(when)}</td><td class="nm">${escapeHtml(sayName(x.project, list.projects))}</td>
       <td class="rq" title="${escapeHtml((x.who || []).join(", "))}: ${escapeHtml(x.text)}">${escapeHtml(x.text || "")}${x.kidDuring ? ` <small>+${x.kidDuring}</small>` : ""}${x.parts?.length ? `<small class="pt">부품: ${escapeHtml(x.parts.map((p) => p + (x.partsEdited?.includes(p) ? "(고침)" : x.partsGot?.includes(p) ? "(새로)" : "")).join(" · "))}</small>` : ""}</td>
-      <td class="nw">${escapeHtml(modelName(x.model))}${x.modelCalls?.length ? `<details><summary>호출별 비용</summary>${x.modelCalls.map((c) => `<small>${escapeHtml({ pick: "선택", plan: "기획", build: "제작", review: "검토" }[c.task] || "작업")} · ${escapeHtml(c.provider)} / ${escapeHtml(c.id)} · ${Number(c.cost).toFixed(6)}</small>`).join("")}</details>` : ""}<small>${escapeHtml({ big: "공들여", up: "한 단계 위" }[x.way] || EFFORT[x.effort] || x.effort || "")}</small></td>
+      <td class="nw">${escapeHtml(modelName(x.model))}${x.modelCalls?.length ? `<details><summary>호출별 비용</summary>${x.modelCalls.map((c) => `<small>${escapeHtml({ pick: "선택", explain: "짧은 설명", plan: "기획", build: "제작", review: "검토" }[c.task] || "작업")} · ${escapeHtml(c.provider)} / ${escapeHtml(c.id)} · ${Number(c.cost).toFixed(6)}</small>`).join("")}</details>` : ""}<small>${escapeHtml({ explain: "짧은 설명", big: "공들여", up: "한 단계 위" }[x.way] || EFFORT[x.effort] || x.effort || "")}</small></td>
       <td class="num" title="${escapeHtml(tools)}">${x.calls}${x.retries ? `<small>재시도 ${x.retries}</small>` : ""}</td>
       <td class="num" title="입력 ${tok.input} · 출력 ${tok.output} · 캐시 읽기 ${tok.cacheRead} · 캐시 쓰기 ${tok.cacheWrite} · 가장 긴 입력 ${x.ctxMax}">${x.mode === "fake" ? "–" : money(x.cost)}</td>
       <td class="num" title="AI ${dur(x.modelMs)} · 도구 ${dur(x.toolMs)}${x.cpu != null ? ` · 컴퓨터 CPU ${x.cpu}%` : ""}">${dur(x.ms)}</td>
