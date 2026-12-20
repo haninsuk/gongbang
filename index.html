@@ -1624,7 +1624,7 @@ body:not([data-view=make],[data-view=home]) #setBtn { display: none; }
 <div id="zoom" class="zoom hidden"><img id="zoomImg" alt=""></div>
 <div id="askBox" class="ask hidden" role="alert" aria-atomic="true"></div>
 
-<script>window.GB_BUILD = 'c7a81ea2d927';
+<script>window.GB_BUILD = 'f9f6fcb15544';
 window.MaruText = { escapeHtml: function escapeHtml(value) {
   return String(value ?? '').replace(
     /[&<>"']/g,
@@ -1648,6 +1648,23 @@ window.MaruText = { escapeHtml: function escapeHtml(value) {
 
   const NOT_ALLOWED = '아이 화면에서는 할 수 없는 일이에요';
 
+  // ── 실시간 소식 ──
+  // WebSocket 으로 듣는다. EventSource 는 브라우저가 한 주소에 열어 주는 연결 여섯 자리를 하나씩 붙잡아서,
+  // 숨은 창이나 멀리 있는 아이가 여섯이 되면 다른 부탁이 모두 멈췄다 (D66). 끊기면 저절로 다시 잇는 것은 여기서 한다
+  function listen(project, onEv, onErr, eyes) {
+    let ws = null, timer = 0;
+    const open = () => {
+      ws = new WebSocket(`${location.origin.replace('http', 'ws')}/api/events?project=${encodeURIComponent(project)}${eyes ? '&eyes=1' : ''}`);
+      ws.onmessage = (m) => onEv(JSON.parse(m.data));
+      ws.onclose = (e) => {
+        if (e.code !== 4404) timer = setTimeout(open, 3000); // 4404: 지워진 게임 (server/http/upgrade.mjs)
+        if (onErr) onErr();
+      };
+    };
+    open();
+    return { close() { clearTimeout(timer); ws.onmessage = ws.onclose = null; ws.close(); } };
+  }
+
   // ── 이 PC에서 ──
   const local = {
     remote: false,
@@ -1656,9 +1673,7 @@ window.MaruText = { escapeHtml: function escapeHtml(value) {
     post: (p, b) => fetch(p, jsonPost(p, b)).then((r) => r.json()),
     blob: (p) => fetch(p).then((r) => { if (!r.ok) throw new Error(`${r.status}`); return r.blob(); }),
     events(project, onEv, onErr) {
-      const es = new EventSource(`/api/events?project=${encodeURIComponent(project)}${new URLSearchParams(location.search).has('eyes') ? '&eyes=1' : ''}`);
-      es.onmessage = (m) => onEv(JSON.parse(m.data));
-      es.onerror = () => onErr && onErr();
+      const es = listen(project, onEv, onErr, new URLSearchParams(location.search).has('eyes'));
       return () => es.close();
     },
     imgSrc: (u) => Promise.resolve(u),
@@ -1948,12 +1963,7 @@ window.MaruText = { escapeHtml: function escapeHtml(value) {
       if (d.t === 'sub') {
         if (g.es) g.es.close();
         g.project = String(d.project || '');
-        g.es = new EventSource(`/api/events?project=${encodeURIComponent(g.project)}`);
-        g.es.onmessage = (m) => {
-          const data=JSON.stringify(JSON.parse(m.data),(key,value)=>key==='dad'?undefined:value);
-          send({ t: 'ev', data });
-        };
-        g.es.onerror = () => send({ t: 'ev_error' });
+        g.es = listen(g.project, (ev) => send({ t: 'ev', data: JSON.stringify(ev, (key, value) => key === 'dad' ? undefined : value) }), () => send({ t: 'ev_error' }));
         host.onChange();
       } else if (d.t === 'unsub') {
         if (g.es) g.es.close();
